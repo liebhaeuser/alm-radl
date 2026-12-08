@@ -37,7 +37,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 <div id="flash"></div><div id="big"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
-  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken</b></p>
+  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach unten = Wheelie</b></p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
@@ -317,7 +317,7 @@ for(const x of [-4.25,4.25]) for(let i=0;i<30;i++){ // Weidezaun
 }
 
 // Radl mit Fahrerin oder Fahrer
-const bike = new THREE.Group(); scene.add(bike);
+const bike = new THREE.Group(); scene.add(bike); bike.rotation.order = 'YXZ';
 const tyreG = new THREE.TorusGeometry(0.38,0.075,10,24), rimG = new THREE.TorusGeometry(0.31,0.022,6,24);
 const wheels = [-0.65,0.65].map(z=>{
   const w = new THREE.Group(); w.position.set(0,0.45,z); bike.add(w);
@@ -550,7 +550,7 @@ const KINDS = {
 };
 
 const DECK_H = 3;                                  // Höhe der Holzstege
-let floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
+let wheelie = 0, lastDuck = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
 try{ best = Number(localStorage.getItem('almradl-best')) || 0; }catch{}
@@ -676,7 +676,7 @@ function reset(seed=Date.now()|0){
   setSurface(0); nextSurface = 90; shake = 0;
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2);
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
-  floorY = deckEnd = hints = camLift = 0;
+  floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastDuck = -9;
   fill();
   hud();
 }
@@ -697,7 +697,7 @@ function pop(text,ms=900){
 }
 function hurt(){
   if(!net.race) lives--;   // im Rennen kostet ein Sturz nur Zeit
-  safe = 1.8;
+  safe = 1.8; wheelie = 0;
   $('flash').animate([{opacity:0.45},{opacity:0}],{duration:450});
   // Android vibriert (beim letzten Herz zweimal lang); Safari am iPhone kennt das nicht
   navigator.vibrate?.(lives ? 180 : [250,100,250]);
@@ -711,14 +711,26 @@ function rampAhead(){
     return t.used ? t.flew && wait>-0.1 : wait<0.4;
   });
 }
-function leap(){ vy = 12; duck = 0; pop('Juhu!',600); }
+function leap(){ vy = 12; duck = wheelie = 0; pop('Juhu!',600); }
 function jump(){
   if(state!=='run') return;
   const ramp = rampAhead();
   if(ramp){ ramp.boost = true; if(ramp.used) leap(); return; }
-  if(y<=floorY+0.001){ vy = 8.5; duck = 0; }
+  if(y<=floorY+0.001){ vy = 8.5; duck = wheelie = 0; }
 }
-function crouch(){ if(state==='run'){ duck = 0.9; if(y>floorY+0.01) vy = -10; } }   // in der Luft: schnell landen
+function crouch(){
+  if(state!=='run') return;
+  // zweimal kurz hintereinander = Wheelie; vor einer umgestürzten Tanne bleibt es beim Ducken
+  const treeAhead = things.some(t=>t.kind==='tree' && t.g.position.z>-speed*1.4 && t.g.position.z<1);
+  if(time-lastDuck<0.7 && y<=floorY+0.001 && !treeAhead){ wheelie = 1.3; duck = 0; lastDuck = -9; pop('Wheelie!',700); return; }
+  lastDuck = time; duck = 0.9; wheelie = 0;
+  if(y>floorY+0.01) vy = -10;   // in der Luft: schnell landen
+}
+// Rad um die Hinterachse kippen (Achse bei Höhe 0,45 und 0,65 hinter der Mitte)
+function tip(o,a,px,py){
+  const back = 0.65-(0.45*Math.sin(a)+0.65*Math.cos(a)), turn = o.rotation.y;
+  o.position.set(px+back*Math.sin(turn),py+0.45-(0.45*Math.cos(a)-0.65*Math.sin(a)),back*Math.cos(turn));
+}
 
 // Neigen: Schräglage der Querachse des Handys, funktioniert flach und aufrecht gehalten
 let tiltNow = null, tiltZero = 0;
@@ -779,7 +791,7 @@ el.addEventListener('pointerup',e=>{
 });
 el.addEventListener('pointercancel',()=>down=null);
 const keys = {};
-addEventListener('keydown',e=>{ keys[e.key]=true; if(e.key===' '||e.key==='ArrowUp') jump(); if(e.key==='ArrowDown') crouch(); });
+addEventListener('keydown',e=>{ keys[e.key]=true; if(e.repeat) return; if(e.key===' '||e.key==='ArrowUp') jump(); if(e.key==='ArrowDown') crouch(); });
 addEventListener('keyup',e=>keys[e.key]=false);
 
 function update(dt){
@@ -808,6 +820,7 @@ function update(dt){
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt);
   duck = Math.max(0,duck-dt);
+  wheelie = Math.max(0,wheelie-dt);
 
   for(const m of movers){ m.o.position.z += move; if(m.o.position.z>12) m.o.position.z -= m.wrap; }
   const under = surfaces(move,dt);
@@ -862,7 +875,7 @@ function update(dt){
   pedal(cadence);
   ponytail.rotation.x = -0.5+Math.sin(time*11)*0.12;
   bike.rotation.z = -dx*1.8 - curve*0.07;
-  bike.rotation.y = -Math.max(-0.35,Math.min(0.35,dx*3.5));
+  steerYaw = -Math.max(-0.35,Math.min(0.35,dx*3.5));
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;
   hud();
@@ -991,7 +1004,7 @@ function receive(m){
   net.heard = performance.now();
   if(m?.t==='ready'){ net.otherReady = true; if(!net.ready) note('Dein Mitspieler ist bereit.'); maybeStart(); }
   else if(m?.t==='start' && !net.host) beginRace(m.seed|0);
-  else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,d:!!m.d};
+  else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,d:!!m.d,w:!!m.w};
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
 function getReady(){
@@ -1056,12 +1069,14 @@ function duoFrame(now){
   finishArch.visible = finishArch.position.z>-100 && finishArch.position.z<6;
   const o = net.opp, gz = -(o.s-s);
   ghost.visible = linked() && gz>-80 && gz<4.5;
-  ghost.position.set(ghost.position.x+(o.x-ghost.position.x)*0.3,o.y,gz);
+  const a = ghost.rotation.x += ((o.w?0.8:0)-ghost.rotation.x)*0.25, gx = ghost.position.x+(o.x-ghost.position.x)*0.3;
+  ghost.rotation.order = 'YXZ'; ghost.rotation.y = a*0.85;
+  tip(ghost,a,gx,o.y); ghost.position.z += gz;
   ghost.scale.y = o.d ? 0.75 : 1;
 }
 setInterval(()=>{
   if(!linked()) return;
-  if(net.race) send({t:'pos',s,x,y,d:duck>0}); else send({t:'ping'});
+  if(net.race) send({t:'pos',s,x,y,d:duck>0,w:wheelie>0}); else send({t:'ping'});
   if(performance.now()-net.heard>10000) lost();
 },100);
 
@@ -1090,10 +1105,12 @@ renderer.setAnimationLoop(now=>{
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);
-  bike.position.set(x,y+shake,0);
-  rider.rotation.x += ((duck>0?-1.1:0)-rider.rotation.x)*Math.min(1,dt*20);
+  nose += ((wheelie>0 ? 0.8*Math.min(1,wheelie/0.3) : 0)-nose)*Math.min(1,dt*12);
+  bike.rotation.y = steerYaw + nose*0.85;   // leicht schräg, sonst sieht man das Wheelie von hinten kaum
+  tip(bike,nose,x,y+shake);
+  rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:0)-rider.rotation.x)*Math.min(1,dt*20);
   arms();
-  bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1;
+  bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose;
   bend.value.set(curve*0.0022,hill*0.0011);
   range.position.x = -curve*14;
   // Kamera steigt mit auf den Steg
