@@ -1,6 +1,6 @@
 # Alm-Radl
 
-3D-Radlspiel fürs Handy (three.js). Alles steckt in `index.html`; three.js wird von jsDelivr geladen.
+3D-Radlspiel fürs Handy (Babylon.js). Alles steckt in `index.html`; Babylon.js wird von jsDelivr geladen. Die frühere three.js-Fassung liegt als `index-three.html` daneben.
 
 ## Steuerung
 - Neigen oder Wischen: lenken
