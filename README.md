@@ -19,6 +19,9 @@ Kurz vor der Rampenkante nach oben wischen (oder tippen), sonst gibt es nur eine
 
 Die Verbindung läuft über den kostenlosen Dienst PeerJS (WebRTC). Beide Handys brauchen Internet; manche Netze blockieren die Verbindung, dann hilft ein gemeinsames WLAN.
 
+### Verbindung debuggen
+Die Adresse mit `?debug` öffnen (`https://liebhaeuser.github.io/alm-radl/?debug`). Im Menü erscheint dann ein Protokoll des Verbindungsaufbaus. QR-Code und Link des Gastgebers geben `debug` weiter.
+
 ## Veröffentlichen mit GitHub Pages
 1. Repository auf GitHub anlegen und diesen Ordner hochladen.
 2. Im Repository: Settings > Pages > Deploy from a branch > `main`, Ordner `/ (root)`.

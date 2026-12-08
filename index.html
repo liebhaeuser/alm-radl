@@ -26,6 +26,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 #joinbox,#invite{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .row{display:flex;gap:8px}
 #code{flex:1;width:0;min-width:0;font:700 22px system-ui;text-align:center;border:2px solid #2f6b45;border-radius:12px;user-select:text;-webkit-user-select:text}
+#log{margin:0;max-height:32vh;overflow:auto;text-align:left;font:11px/1.35 ui-monospace,monospace;background:#1d2b1f;color:#d8f0d0;border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;touch-action:pan-y}
 #qr svg{width:180px;height:180px;background:#fff}
 #codeshow{font:800 34px system-ui;letter-spacing:6px}
 #flash{position:fixed;inset:0;background:#d1202f;opacity:0;pointer-events:none}
@@ -48,6 +49,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
   <button id="duo" class="duo">Zu zweit spielen</button>
   <button id="back" class="plain" hidden>Zurück</button>
   <p id="note"></p>
+  <pre id="log" hidden></pre>
 </div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
@@ -917,12 +919,44 @@ const load = url => loaded[url] ||= new Promise((ok,fail)=>{
   el.onerror = ()=>{ delete loaded[url]; fail(); }; document.head.append(el);
 });
 async function newPeer(id){
+  log(`WebRTC ${window.RTCPeerConnection?'vorhanden':'FEHLT'}, ${isSecureContext?'sichere Seite':'KEINE sichere Seite'}, ${navigator.onLine?'online':'OFFLINE'}`);
   if(!window.RTCPeerConnection) throw 0;
-  await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js');
+  await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js').catch(e=>{ log('PeerJS konnte nicht geladen werden'); throw e; });
+  log('PeerJS geladen, melde beim Vermittler an …');
   const peer = new window.Peer(id,window.PEER_OPTS);   // PEER_OPTS nur zum Testen
+  peer.on('open',()=>log('beim Vermittler angemeldet'));
+  peer.on('error',e=>log(`Fehler: ${e.type} – ${e.message}`));
+  peer.on('disconnected',()=>log('Vermittler getrennt'));
   // z. B. nach dem Teilen des Links: wieder beim Vermittler anmelden
   peer.on('disconnected',()=>setTimeout(()=>{ if(!peer.destroyed && peer.disconnected) peer.reconnect(); },1000));
   return peer;
+}
+// Verbindungsprotokoll: Adresse mit ?debug öffnen. Zeigt Schritte und Verbindungsarten, keine IP-Adressen.
+const DEBUG = new URLSearchParams(location.search).has('debug');
+function log(text){
+  if(!DEBUG) return;
+  const line = `${(performance.now()/1000).toFixed(1).padStart(6)}  ${text}`;
+  console.log('[Alm-Radl]',line);
+  $('log').hidden = false; $('log').textContent += line+'\n'; $('log').scrollTop = 1e6;
+}
+function watch(conn){
+  const pc = conn.peerConnection;
+  if(!DEBUG || !pc) return;
+  const found = new Set();
+  pc.addEventListener('icecandidate',e=>{
+    const type = e.candidate?.type;
+    if(type && !found.has(type)){ found.add(type); log(`eigener Weg gefunden: ${type}`); }
+    if(!e.candidate) log(`Wegsuche fertig (${[...found].join(', ')||'nichts gefunden'})`);
+  });
+  pc.addEventListener('icecandidateerror',e=>log(`Server nicht erreichbar: ${e.url||'?'} (${e.errorCode})`));
+  pc.addEventListener('iceconnectionstatechange',()=>log(`Direktverbindung: ${pc.iceConnectionState}`));
+}
+// Welcher Weg wurde genommen? host = im selben Netz, srflx = übers Internet direkt, relay = über Umleitung
+async function route(conn){
+  if(!DEBUG || !conn.peerConnection) return;
+  const stats = await conn.peerConnection.getStats();
+  for(const r of stats.values()) if(r.type==='candidate-pair' && r.nominated && r.state==='succeeded')
+    log(`genutzter Weg: ich ${stats.get(r.localCandidateId)?.candidateType} / Gegner ${stats.get(r.remoteCandidateId)?.candidateType}`);
 }
 const NO_LINK = 'Keine Verbindung möglich. Prüfe das Internet, am besten beide Handys ins selbe WLAN.';
 
@@ -949,7 +983,8 @@ async function host(tries=0){
     peer.on('open',()=>{
       if(net!==me) return;
       clearTimeout(me.timer);
-      me.url = `${location.origin}${location.pathname}?r=${code}`;
+      me.url = `${location.origin}${location.pathname}?r=${code}${DEBUG?'&debug':''}`;
+      log(`Rennen ${code} eröffnet, warte auf Mitspieler`);
       screenText('Dein Rennen','Mit der Kamera des zweiten Handys scannen oder dort „Zu zweit“ wählen und den Code eingeben:');
       $('codeshow').textContent = code; $('qr').textContent = ''; view('host'); note('Warte auf den Mitspieler …');
       load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(()=>{
@@ -973,8 +1008,8 @@ async function join(code){
     const peer = await newPeer();
     if(net!==me) return peer.destroy();
     me.peer = peer;
-    me.timer = setTimeout(()=>{ if(!linked()) note(NO_LINK); },15000);
-    peer.on('open',()=>{ if(net===me && !me.conn) bind(peer.connect('almradl-'+code,{reliable:true})); });
+    me.timer = setTimeout(()=>{ if(!linked()){ log('nach 15 s keine Verbindung'); note(NO_LINK); } },15000);
+    peer.on('open',()=>{ if(net===me && !me.conn) { log(`suche Rennen ${code}`); bind(peer.connect('almradl-'+code,{reliable:true})); } });
     peer.on('error',e=>{
       if(net!==me || linked()) return;
       me.conn = null;
@@ -984,7 +1019,11 @@ async function join(code){
 }
 function bind(conn){
   const me = net; me.conn = conn;
+  log(me.host ? 'Mitspieler meldet sich, baue Verbindung auf' : 'baue Verbindung zum Mitspieler auf');
+  watch(conn);
+  conn.on('error',e=>log(`Verbindungsfehler: ${e.type||''} ${e.message}`));
   conn.on('open',()=>{
+    log('VERBUNDEN'); setTimeout(()=>route(conn),500);
     if(net!==me) return;
     clearTimeout(me.timer); me.heard = performance.now();
     screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${FINISH} m schafft, gewinnt. Wähle deine Steuerung.`);
@@ -995,6 +1034,7 @@ function bind(conn){
 }
 function lost(){
   if(!net.conn) return;
+  log('Verbindung beendet oder 10 s nichts gehört');
   const done = net.myTime;
   leave(); lobby();
   note(done ? `Der Mitspieler ist weg. Deine Zeit: ${seconds(done)}.` : 'Die Verbindung zum Mitspieler ist abgebrochen.');
