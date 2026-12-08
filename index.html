@@ -38,7 +38,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 <div id="flash"></div><div id="big"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
-  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie</b></p>
+  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen</b></p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
@@ -717,9 +717,11 @@ function leap(){ vy = 12; duck = wheelie = 0; pop('Juhu!',600); }
 function jump(){
   if(state!=='run') return;
   const ramp = rampAhead();
-  if(ramp){ ramp.boost = true; if(ramp.used) leap(); return; }
+  if(ramp){ ramp.boost = true; wheelie = 0; if(ramp.used) leap(); return; }
+  // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
+  if(wheelie){ wheelie = 0; lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
-  if(time-lastJump<0.7){ wheelie = 1.6; lastJump = -9; pop('Wheelie!',700); return; }
+  if(time-lastJump<0.7){ wheelie = 1; lastJump = -9; pop('Wheelie!',700); return; }
   if(y<=floorY+0.001){ vy = 8.5; duck = wheelie = 0; lastJump = time; }
 }
 function crouch(){
@@ -821,7 +823,6 @@ function update(dt){
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt);
   duck = Math.max(0,duck-dt);
-  wheelie = Math.max(0,wheelie-dt);
 
   for(const m of movers){ m.o.position.z += move; if(m.o.position.z>12) m.o.position.z -= m.wrap; }
   const under = surfaces(move,dt);
@@ -1164,7 +1165,7 @@ renderer.setAnimationLoop(now=>{
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);
-  nose += ((wheelie>0 ? 0.8*Math.min(1,wheelie/0.3) : 0)-nose)*Math.min(1,dt*12);
+  nose += ((wheelie ? 0.8 : 0)-nose)*Math.min(1,dt*12);
   bike.rotation.y = steerYaw + nose*0.85;   // leicht schräg, sonst sieht man das Wheelie von hinten kaum
   tip(bike,nose,x,y+shake);
   rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:0)-rider.rotation.x)*Math.min(1,dt*20);

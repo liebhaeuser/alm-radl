@@ -6,7 +6,7 @@
 - Neigen oder Wischen: lenken
 - Tippen oder nach oben wischen: springen
 - Nach unten wischen: ducken
-- Zweimal kurz nacheinander nach oben (oder zweimal tippen): Wheelie
+- Zweimal kurz nacheinander nach oben (oder zweimal tippen): Wheelie, es bleibt bis zum nächsten Wischen
 - Am Computer: Pfeiltasten (unten = ducken) und Leertaste
 
 ## Rampen und Holzstege
