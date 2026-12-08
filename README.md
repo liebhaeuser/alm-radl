@@ -9,6 +9,13 @@
 - Zweimal kurz nacheinander nach oben (oder zweimal tippen): Wheelie, es bleibt bis zum nächsten Wischen
 - Am Computer: Pfeiltasten (unten = ducken) und Leertaste
 
+## Tricks
+- Wheelie: 20 Punkte pro Sekunde, gutgeschrieben beim Absetzen per Wisch; bei einem Sturz sind sie weg
+- Im hohen Rampensprung nach oben wischen: Salto (+100)
+- Im hohen Rampensprung nach unten wischen: freihändig (+50)
+
+Trickpunkte beeinflussen das Rennen zu zweit nicht.
+
 ## Rampen und Holzstege
 Kurz vor der Rampenkante nach oben wischen (oder tippen), sonst gibt es nur einen kleinen Hopser. Mit dem hohen Sprung landet man bei manchen Rampen auf einem Holzsteg.
 

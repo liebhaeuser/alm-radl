@@ -29,16 +29,17 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 #log{margin:0;max-height:32vh;overflow:auto;text-align:left;font:11px/1.35 ui-monospace,monospace;background:#1d2b1f;color:#d8f0d0;border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;touch-action:pan-y}
 #qr svg{width:180px;height:180px;background:#fff}
 #codeshow{font:800 34px system-ui;letter-spacing:6px}
+#trick{position:fixed;left:0;right:0;top:52px;text-align:center;font:800 18px system-ui,sans-serif;color:#ffe45c;text-shadow:0 2px 5px #000a;pointer-events:none}
 #flash{position:fixed;inset:0;background:#d1202f;opacity:0;pointer-events:none}
-#big{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:64px;font-weight:800;color:#fff;text-shadow:0 3px 8px #0008;pointer-events:none}
+#big{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:min(56px,11vw);font-weight:800;color:#fff;text-shadow:0 3px 8px #0008;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><button id="pause" aria-label="Pause">II</button></div>
-<div id="flash"></div><div id="big"></div>
+<div id="flash"></div><div id="big"></div><div id="trick"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
-  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen</b></p>
+  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen<br>Im hohen Rampensprung: hoch = Salto, runter = freihändig</b></p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
@@ -396,6 +397,7 @@ function pedal(angle){
   }
 }
 pedal(0);
+let spread = 0;   // 0 = Hände am Lenker, 1 = freihändig
 const armsOfRider = [-1,1].map(s=>({s,
   upper:part(bike,cylG,C.jersey,0.14,1,0.14,0,0,0), cuff:part(bike,ballG,C.white,0.15,0.1,0.15,0,0,0),
   lower:part(bike,cylG,C.skin,0.095,1,0.095,0,0,0), hand:part(bike,ballG,C.black,0.13,0.12,0.14,s*0.37,1.2,-0.5)
@@ -405,7 +407,11 @@ function arms(){
   for(const a of armsOfRider){
     const shoulder = [a.s*0.25,1.15+0.55*cos+0.18*sin,0.18+0.55*sin-0.18*cos];
     const elbow = [a.s*(0.37+Math.abs(sin)*0.1),(shoulder[1]+1.2)/2-0.07,(shoulder[2]-0.5)/2+0.03];
-    place(a.upper,shoulder,elbow); place(a.lower,elbow,[a.s*0.37,1.2,-0.5]); a.cuff.position.fromArray(elbow);
+    // freihändig: Arme seitlich nach oben
+    const hand = [a.s*0.37,1.2,-0.5];
+    const wide = [a.s*0.62,shoulder[1]+0.12,shoulder[2]], high = [a.s*0.9,shoulder[1]+0.42,shoulder[2]];
+    for(let i=0;i<3;i++){ elbow[i] += (wide[i]-elbow[i])*spread; hand[i] += (high[i]-hand[i])*spread; }
+    place(a.upper,shoulder,elbow); place(a.lower,elbow,hand); a.cuff.position.fromArray(elbow); a.hand.position.fromArray(hand);
   }
 }
 arms();
@@ -552,6 +558,7 @@ const KINDS = {
 };
 
 const DECK_H = 3;                                  // Höhe der Holzstege
+let points = 0, held = 0, big = false, flip = -1, free = -1, didFlip = false, didFree = false;
 let wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
@@ -679,10 +686,13 @@ function reset(seed=Date.now()|0){
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2);
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
+  points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
   fill();
   hud();
 }
 function hud(){
+  const running = wheelie ? Math.round(held*20) : 0;
+  $('trick').textContent = (points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '';
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     $('score').textContent = `${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`;
@@ -699,7 +709,7 @@ function pop(text,ms=900){
 }
 function hurt(){
   if(!net.race) lives--;   // im Rennen kostet ein Sturz nur Zeit
-  safe = 1.8; wheelie = 0;
+  stopWheelie(false); safe = 1.8;
   $('flash').animate([{opacity:0.45},{opacity:0}],{duration:450});
   // Android vibriert (beim letzten Herz zweimal lang); Safari am iPhone kennt das nicht
   navigator.vibrate?.(lives ? 180 : [250,100,250]);
@@ -713,20 +723,30 @@ function rampAhead(){
     return t.used ? t.flew && wait>-0.1 : wait<0.4;
   });
 }
-function leap(){ vy = 12; duck = wheelie = 0; pop('Juhu!',600); }
+function leap(){ stopWheelie(true); vy = 12; duck = 0; big = true; didFlip = didFree = false; pop('Juhu!',600); }
+// Tricks: Wheelie zählt 20 Punkte pro Sekunde und wird erst beim sauberen Absetzen gutgeschrieben
+function stopWheelie(clean){
+  if(!wheelie) return;
+  const n = Math.round(held*20); wheelie = 0; held = 0;
+  if(!n) return;
+  if(clean){ points += n; pop(`Wheelie +${n}`); } else pop('Punkte weg');
+}
+const highUp = () => big && y>floorY+0.01;
 function jump(){
   if(state!=='run') return;
   const ramp = rampAhead();
-  if(ramp){ ramp.boost = true; wheelie = 0; if(ramp.used) leap(); return; }
+  if(ramp){ ramp.boost = true; stopWheelie(true); if(ramp.used) leap(); return; }
+  if(highUp()){ if(!didFlip){ didFlip = true; flip = 0; } return; }   // Salto
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
-  if(wheelie){ wheelie = 0; lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
+  if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
-  if(time-lastJump<0.7){ wheelie = 1; lastJump = -9; pop('Wheelie!',700); return; }
-  if(y<=floorY+0.001){ vy = 8.5; duck = wheelie = 0; lastJump = time; }
+  if(time-lastJump<0.7){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
+  if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; }
 }
 function crouch(){
   if(state!=='run') return;
-  duck = 0.9; wheelie = 0; lastJump = -9;
+  if(highUp()){ if(!didFree){ didFree = true; free = 0; } return; }   // freihändig
+  stopWheelie(true); duck = 0.9; lastJump = -9;
   if(y>floorY+0.01) vy = -10;   // in der Luft: schnell landen
 }
 // Rad um die Hinterachse kippen (Achse bei Höhe 0,45 und 0,65 hinter der Mitte)
@@ -820,6 +840,10 @@ function update(dt){
   }
   if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ y = floorY; vy = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
+  if(big && vy<=0 && y<=floorY+0.001) big = false;
+  if(wheelie) held += dt;
+  if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1; points += 100; pop('Salto +100'); }
+  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt);
   duck = Math.max(0,duck-dt);
@@ -881,13 +905,13 @@ function update(dt){
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;
   hud();
-  if(net.race){ if(s>=FINISH_S) finish(); }
+  if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
   else if(lives===0){
     state = 'over';
     const m = Math.floor(dist), record = m>best;
     if(record){ best = m; try{ localStorage.setItem('almradl-best',m); }catch{} }
     bike.visible = true;
-    showMenu(record?'Neuer Rekord!':'Geschafft',`${m} m und ${apples} Äpfel. Beste Strecke: ${best} m.`);
+    showMenu(record?'Neuer Rekord!':'Geschafft',`${m} m, ${apples} Äpfel und ${points} Trickpunkte. Beste Strecke: ${best} m.`);
     $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
   }
 }
@@ -1097,7 +1121,7 @@ function finish(){
 }
 function result(){
   const a = net.myTime, b = net.otherTime, tie = Math.abs(a-b)<0.05;
-  screenText(tie?'Unentschieden!':a<b?'Gewonnen! 🏆':'Knapp daneben',`Du: ${seconds(a)} · Mitspieler: ${seconds(b)} · 🍎 ${apples}`);
+  screenText(tie?'Unentschieden!':a<b?'Gewonnen! 🏆':'Knapp daneben',`Du: ${seconds(a)} · Mitspieler: ${seconds(b)} · 🍎 ${apples} · ⭐ ${points}`);
   note(net.otherReady?'Dein Mitspieler will eine Revanche.':''); labels('Revanche'); view('ready');
 }
 
@@ -1169,11 +1193,18 @@ renderer.setAnimationLoop(now=>{
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);
   nose += ((wheelie ? 0.8 : 0)-nose)*Math.min(1,dt*12);
-  bike.rotation.y = steerYaw + nose*0.85;   // leicht schräg, sonst sieht man das Wheelie von hinten kaum
+  const spin = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, side = Math.sin(spin/2);
+  // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
+  bike.rotation.y = steerYaw + nose*0.85 + side*0.9;
   tip(bike,nose,x,y+shake);
-  rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:0)-rider.rotation.x)*Math.min(1,dt*20);
+  // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)
+  bike.position.x -= Math.sin(spin)*Math.sin(bike.rotation.y);
+  bike.position.y += 1-Math.cos(spin);
+  bike.position.z -= Math.sin(spin)*Math.cos(bike.rotation.y);
+  spread += ((free>=0 && free<0.5 ? 1 : 0)-spread)*Math.min(1,dt*14);
+  rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
   arms();
-  bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose;
+  bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose+spin;
   bend.value.set(curve*0.0022,hill*0.0011);
   range.position.x = -curve*14;
   // Kamera steigt mit auf den Steg
