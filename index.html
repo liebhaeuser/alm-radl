@@ -16,7 +16,8 @@ canvas{display:block}
 #lives{color:#d1202f}
 button{font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:13px 18px;background:#c8442f;color:#fff}
 button.alt{background:#2f6b45}
-#pause{padding:6px 12px;background:#0006}
+#pause,#mute{padding:6px 12px;background:#0006}
+#mute{pointer-events:auto}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0005;padding:16px}
 #card{background:#fffaf0;border-radius:18px;padding:20px;max-width:340px;width:100%;max-height:calc(100% - 8px);overflow:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #card h1{margin:0;font-size:30px}
@@ -37,11 +38,11 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 </style>
 </head>
 <body>
-<div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><button id="pause" aria-label="Pause">II</button></div>
+<div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span><button id="mute" aria-label="Ton">🔊</button> <button id="pause" aria-label="Pause">II</button></span></div>
 <div id="flash"></div><div id="big"></div><div id="trick"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
-  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen<br>Im hohen Rampensprung: hoch = Salto, runter = freihändig, zweimal runter = Rückwärtssalto</b></p>
+  <p id="text">Weiche Kühen, Bullen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen<br>Im hohen Rampensprung: hoch = Salto, runter = freihändig, zweimal runter = Rückwärtssalto</b></p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
@@ -133,10 +134,12 @@ function limb(g,[px,py,pz],offset,amp,build,reach=py){
   (g.userData.limbs ||= []).push(mesh);
 }
 // Vierbeiner gehen im Viertakt: hinten links, vorne links, hinten rechts, vorne rechts
-function fourLegs(g,color,x0,dx,dz,h,r,amp,hoof){
+function fourLegs(g,color,x0,dx,dz,h,r,amp,hoof,up=0.32,top=color){
   [[-1,-1,0],[1,-1,0.5],[-1,1,1],[1,1,1.5]].forEach(([sx,sz,o])=>
     limb(g,[x0+sx*dx,h,sz*dz],o*Math.PI,amp,t=>{
-      part(t,cylG,color,r,h,r,x0+sx*dx,h/2,sz*dz);
+      part(t,cylG,color,r,h+up,r,x0+sx*dx,(h+up)/2,sz*dz);                              // reicht in den Körper
+      part(t,ballG,top,r*2.1,up*2.2,r*2.1,x0+sx*dx-sx*r*0.2,h+up*0.35,sz*dz*0.95);     // Oberschenkel / Schulter
+      part(t,ballG,color,r*1.25,r*1.1,r*1.25,x0+sx*dx,h*0.42,sz*dz);                   // Knie
       if(hoof!==undefined) part(t,cylG,hoof,r*1.18,h*0.16,r*1.18,x0+sx*dx,h*0.08,sz*dz);
     }));
 }
@@ -223,6 +226,32 @@ let surface = 0, coming = 0, nextSurface = 0;
 function setSurface(i){
   surface = coming = i; road.map = SURFACES[i].map; nextMap.value = SURFACES[i].map; edge.value = -1000;
 }
+// Staubwölkchen: kleine Kugeln, die aufsteigen, wachsen und verblassen
+const DUST = ['#c9a477','#c8c3b7',null,'#9fbf6e'];
+const dustG = new THREE.SphereGeometry(0.5,7,5), puffs = [];
+for(let i=0;i<40;i++){
+  const m = new THREE.Mesh(dustG,bendable(new THREE.MeshLambertMaterial({transparent:true,depthWrite:false})));
+  m.visible = false; scene.add(m); puffs.push({m,life:0});
+}
+let nextPuff = 0, dustColor = DUST[0];
+function dustAt(px,py,n,size){
+  if(!dustColor) dustColor = '#b8b2a6';
+  for(let i=0;i<n;i++){
+    const p = puffs.find(q=>q.life<=0); if(!p) return;
+    p.life = p.max = 0.45+Math.random()*0.4; p.size = size*(0.6+Math.random()*0.6);
+    p.v = [(Math.random()-0.5)*2.5,0.6+Math.random()*1.2,(Math.random()-0.3)*2];
+    p.m.material.color.set(dustColor); p.m.position.set(px+(Math.random()-0.5)*0.5,py+0.15,0.7+Math.random()*0.3); p.m.visible = true;
+  }
+}
+function dust(move,dt,grounded){
+  if(grounded && dustColor && speed>14 && (nextPuff -= dt)<=0){ nextPuff = 0.09; dustAt(x,y,1,0.45); }
+  for(const p of puffs) if(p.life>0){
+    p.life -= dt; const k = 1-p.life/p.max;
+    p.m.position.x += p.v[0]*dt; p.m.position.y += p.v[1]*dt; p.m.position.z += p.v[2]*dt+move;
+    p.m.scale.setScalar(p.size*(0.4+k*1.4)); p.m.material.opacity = 0.55*(1-k);
+    if(p.life<=0) p.m.visible = false;
+  }
+}
 function surfaces(move,dt){
   for(const f of [meadow,...SURFACES.map(f=>f.map)]) f.offset.y = (f.offset.y+move*f.repeat.y/240)%1;
   if(edge.value>-1000){
@@ -234,6 +263,7 @@ function surfaces(move,dt){
     nextMap.value = SURFACES[coming].map; edge.value = -100;
   }
   const under = SURFACES[edge.value>0 ? coming : surface];
+  dustColor = DUST[edge.value>0 ? coming : surface];
   return under;
 }
 for(const x of [-4.15,4.15]){   // Grasränder
@@ -321,6 +351,16 @@ for(let i=0;i<90;i++){ // Blumen und Steine
   else { part(g,boxG,0x3f7d2c,0.05,0.25,0.05,0,0.12,0,false);
     part(g,ballG,[0xffffff,0xffd93b,0xe4507a,0x7a6ae0][i%4],0.2,0.12,0.2,0,0.28,0,false); }
   g.position.set((i%2?1:-1)*(4.7+Math.random()*5),0,10-i*1.2); mover(g,108);
+}
+for(let i=0;i<90;i++){ // Grasbüschel in der Wiese und am Wegrand
+  const g = new THREE.Group(), n = 4+Math.floor(Math.random()*4), dark = Math.random()<0.5;
+  for(let j=0;j<n;j++){
+    const a = j/n*Math.PI*2, b = part(g,coneG,j%2?(dark?0x3f7f2c:0x4f8f33):(dark?0x5a9a3a:0x78b84c),0.16,0.4+Math.random()*0.35,0.16,Math.cos(a)*0.08,0.18,Math.sin(a)*0.08,false);
+    b.rotation.set(Math.sin(a)*0.45,0,-Math.cos(a)*0.45); b.position.y = b.scale.y/2-0.04;
+  }
+  g.scale.setScalar(0.8+Math.random()*0.9);
+  const near = i%3===0;
+  g.position.set((i%2?1:-1)*(near ? 4.0+Math.random()*0.45 : 4.8+Math.random()*9),0,10-i*1.2); mover(g,108);
 }
 for(const x of [-4.25,4.25]) for(let i=0;i<30;i++){ // Weidezaun
   const g = new THREE.Group();
@@ -445,18 +485,22 @@ function eyes(g,x,y,z,dz,r){
     part(g,ballG,0x14100e,r*0.62,r*0.72,r*0.62,x+r*0.34,y,z+k*dz*1.04);
   }
 }
-function makeCow(g){
-  const white = 0xf7f3ea, brown = 0x6b432b, pink = 0xeaa9a6, dark = 0x33241a;
+function makeCow(g,bull=false){
+  const white = bull ? 0x6e4630 : 0xf7f3ea, brown = bull ? 0x3e2518 : 0x6b432b, pink = bull ? 0xb88a78 : 0xeaa9a6, dark = 0x1d1612;
   part(g,ballG,white,1.7,1.05,0.95,-0.05,1.08,0);
   part(g,ballG,white,0.8,0.9,0.82,0.45,1.15,0);                          // Brust
   part(g,ballG,white,0.75,0.82,0.86,-0.55,1.18,0);                       // Hinterteil
   for(const [x,y,z,w,h] of [[-0.45,1.38,0.22,0.62,0.45],[-0.6,1.15,-0.24,0.5,0.55],[0.15,1.22,0.3,0.46,0.5],[0.2,1.42,-0.18,0.55,0.35]])
     part(g,ballG,brown,w,h,0.46,x,y,z);                                  // Flecken
-  part(g,ballG,pink,0.5,0.3,0.46,-0.35,0.62,0);                          // Euter
-  for(const [x,z] of [[-0.46,0.12],[-0.46,-0.12],[-0.24,0.12],[-0.24,-0.12]]) part(g,cylG,pink,0.07,0.14,0.07,x,0.45,z);
+  if(!bull){
+    part(g,ballG,pink,0.5,0.3,0.46,-0.35,0.62,0);                        // Euter
+    for(const [x,z] of [[-0.46,0.12],[-0.46,-0.12],[-0.24,0.12],[-0.24,-0.12]]) part(g,cylG,pink,0.07,0.14,0.07,x,0.45,z);
+  } else part(g,ballG,white,1.0,0.85,1.0,0.35,1.38,0);   // mächtiger Nacken
   tube(g,white,[0.6,1.25,0.02],[0.98,1.55,0.12],0.42);                   // Hals
-  tube(g,0x9b2f22,[0.77,1.35,0.07],[0.85,1.42,0.09],0.46);               // Glockenband
-  part(g,cylG,0xd9a520,0.2,0.22,0.2,0.92,1.08,0.2); part(g,ballG,0x8a6a14,0.08,0.08,0.08,0.92,0.95,0.2);
+  if(!bull){
+    tube(g,0x9b2f22,[0.77,1.35,0.07],[0.85,1.42,0.09],0.46);             // Glockenband
+    part(g,cylG,0xd9a520,0.2,0.22,0.2,0.92,1.08,0.2); part(g,ballG,0x8a6a14,0.08,0.08,0.08,0.92,0.95,0.2);
+  }
   tube(g,brown,[-0.9,1.35,0],[-1.06,0.62,0],0.07); part(g,ballG,dark,0.16,0.3,0.16,-1.07,0.5,0);   // Schwanz mit Quaste
   const head = g.children.length;
   part(g,ballG,white,0.52,0.54,0.5,1.05,1.62,0.14);
@@ -467,12 +511,14 @@ function makeCow(g){
     part(g,ballG,0x7a3b3b,0.05,0.07,0.08,1.47,1.48,0.14+k*0.09);         // Nüstern
     part(g,ballG,brown,0.14,0.16,0.34,0.97,1.76,0.14+k*0.37).rotation.x = -k*0.25;   // Ohren
     part(g,ballG,pink,0.1,0.09,0.22,1.03,1.76,0.14+k*0.38).rotation.x = -k*0.25;
-    part(g,coneG,0xe8dcb8,0.11,0.28,0.11,1.0,1.97,0.14+k*0.17).rotation.x = k*0.55;  // Hörner
+    if(bull){ part(g,coneG,0xf2ead6,0.2,0.62,0.2,1.0,1.9,0.14+k*0.44).rotation.x = k*1.2; part(g,coneG,0x2a2018,0.09,0.16,0.09,1.0,1.96,0.14+k*0.76).rotation.x = k*1.2; }   // lange Hörner
+    else part(g,coneG,0xe8dcb8,0.11,0.28,0.11,1.0,1.97,0.14+k*0.17).rotation.x = k*0.55;  // Hörner
   }
   part(g,ballG,0xc9a06a,0.22,0.16,0.2,1.08,1.9,0.14);                    // Schopf
   eyes(g,1.25,1.69,0.14,0.15,0.11);
+  if(bull) tube(g,0xd9b13a,[1.47,1.44,0.06],[1.47,1.44,0.22],0.05).scale.set(0.05,0.18,0.05);   // Nasenring
   turn(g,head,0.95,0.12,-0.55);
-  fourLegs(g,white,0,0.52,0.28,0.72,0.2,0.35,dark);
+  fourLegs(g,white,0,0.52,0.28,0.72,bull?0.24:0.2,0.35,dark);
 }
 function makeSheep(g){
   const wool = 0xf3efe4, shade = 0xe2dccc, face = 0x3a332f;
@@ -528,7 +574,8 @@ function makeHikerDog(g){
 
 // Hindernisse: w = halbe Breite, d = halbe Länge, h = Höhe, über die man kommen muss
 const KINDS = {
-  cow:{w:0.8,d:0.55,h:2.2,make:makeCow},   // nur mit der Rampe zu überspringen
+  cow:{w:0.8,d:0.55,h:2.2,make:g=>makeCow(g)},
+  bull:{w:0.85,d:0.6,h:2.2,make(g){ makeCow(g,true); g.scale.set(1.12,1.12,1.15); }},   // nur mit der Rampe zu überspringen
   sheep:{w:0.55,d:0.4,h:0.9,make:makeSheep},
   hiker:{w:0.4,d:0.35,h:2.2,make:g=>makeHiker(g)},   // Arme und Beine sind beweglich
   hikerdog:{w:0.9,d:0.35,h:2.2,make:makeHikerDog},
@@ -619,7 +666,8 @@ function spawnRow(z,at){
   else if(dist>40 && rnd()<0.18) addWalker(z);
   else lanes.forEach((lx,i)=>{
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
-    add(['cow','sheep','hiker','hikerdog','hay','log','puddle'][Math.floor(rnd()*7)],lx,z);
+    const k = rnd();   // ab und zu ein Bulle
+    add(k<0.05 ? 'bull' : ['cow','sheep','hiker','hikerdog','hay','log','puddle'][Math.floor(k*7.37)%7],lx,z);
   });
   if(rnd()<0.6){
     const high = rnd()<0.3 && !low;
@@ -659,9 +707,9 @@ function addDeck(lx,z,len){
   figure.children[0].material = see; g.add(figure); g.position.set(lx,0,z); scene.add(g);
   things.push({kind:'deck',g,figure,limbs:[],len,see});
 }
-const PACE = {cow:0.9,sheep:1.2,hiker:1.25,hikerdog:1.15};   // gemächliches Gehtempo
+const PACE = {cow:0.9,sheep:1.2,hiker:1.25,hikerdog:1.15,bull:0.8};   // gemächliches Gehtempo
 function addWalker(z){
-  const dir = rnd()<0.5 ? -1 : 1, kind = Object.keys(PACE)[Math.floor(rnd()*4)];
+  const dir = rnd()<0.5 ? -1 : 1, pick = rnd(), kind = pick<0.1 ? 'bull' : Object.keys(PACE)[Math.floor(pick*4.44)%4];
   const walker = add(kind,-dir*3.2,z);          // wartet am Wegrand, innerhalb vom Zaun
   walker.vx = dir*PACE[kind]*(0.85+rnd()*0.3);
   walker.way = 3.2+(rnd()<0.5?0:2.5);           // so weit ist sie, wenn du ankommst
@@ -730,7 +778,46 @@ function pop(text,ms=900){
   $('big').textContent = text; clearTimeout(popTimer);
   popTimer = setTimeout(()=>$('big').textContent='',ms);
 }
+// Töne
+let audio = null, muted = false;
+try{ muted = localStorage.getItem('almradl-mute')==='1'; }catch{}
+function sound(){
+  if(muted) return null;
+  audio ||= new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended') audio.resume();
+  return audio;
+}
+function tone(freq,len,{type='sine',to=freq,vol=0.18,delay=0}={}){
+  const a = sound(); if(!a) return;
+  const t = a.currentTime+delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq,t); o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+len);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+len+0.02);
+}
+function noise(len,{vol=0.25,freq=900,delay=0}={}){
+  const a = sound(); if(!a) return;
+  const t = a.currentTime+delay, buf = a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1-i/d.length);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+  src.connect(f).connect(g).connect(a.destination); src.start(t);
+}
+const SFX = {
+  jump(){ tone(300,0.16,{to:620,type:'triangle',vol:0.12}); },
+  land(){ noise(0.12,{vol:0.22,freq:500}); },
+  apple(){ tone(880,0.09,{vol:0.1}); tone(1320,0.14,{vol:0.1,delay:0.07}); },
+  crash(){ noise(0.35,{vol:0.4,freq:1400}); tone(160,0.3,{to:60,type:'sawtooth',vol:0.1}); },
+  trick(){ [523,659,784,1046].forEach((f,i)=>tone(f,0.12,{type:'triangle',vol:0.1,delay:i*0.07})); },
+  lost(){ tone(330,0.25,{to:200,type:'triangle',vol:0.12}); },
+  beep(high){ tone(high?880:440,high?0.35:0.15,{type:'square',vol:0.06}); },
+  moo(bull){ tone(bull?120:170,0.7,{to:bull?95:140,type:'sawtooth',vol:0.05}); },
+  win(){ [523,659,784,659,784,1046].forEach((f,i)=>tone(f,0.16,{type:'triangle',vol:0.11,delay:i*0.11})); }
+};
+function setMute(m){ muted = m; $('mute').textContent = m ? '🔇' : '🔊'; try{ localStorage.setItem('almradl-mute',m?'1':'0'); }catch{} }
+$('mute').onclick = ()=>{ setMute(!muted); if(!muted) SFX.apple(); };
+setMute(muted);
 function hurt(){
+  SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race) lives--;   // im Rennen kostet ein Sturz nur Zeit
   stopWheelie(false); safe = 1.8;
   $('flash').animate([{opacity:0.45},{opacity:0}],{duration:450});
@@ -746,13 +833,13 @@ function rampAhead(){
     return t.used ? t.flew && wait>-0.1 : wait<0.4;
   });
 }
-function leap(){ stopWheelie(true); vy = 12; duck = 0; big = true; didFlip = didFree = false; pop('Juhu!',600); }
+function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; big = true; didFlip = didFree = false; pop('Juhu!',600); }
 // Tricks: Wheelie zählt 20 Punkte pro Sekunde und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
   if(!wheelie) return;
   const n = Math.round(held*20); wheelie = 0; held = 0;
   if(!n) return;
-  if(clean){ points += n; pop(`Wheelie +${n}`); } else pop('Punkte weg');
+  if(clean){ points += n; pop(`Wheelie +${n}`); SFX.trick(); } else { pop('Punkte weg'); SFX.lost(); }
 }
 const highUp = () => big && y>floorY+0.01;
 function jump(){
@@ -764,7 +851,7 @@ function jump(){
   if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
   if(time-lastJump<0.7){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
-  if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; }
+  if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; SFX.jump(); }
 }
 function crouch(){
   if(state!=='run') return;
@@ -794,6 +881,7 @@ function onTilt(e){
   tiltNow = Math.asin(Math.max(-1,Math.min(1,v)))/r;
 }
 async function start(wanted){
+  sound();
   $('note').textContent = '';
   if(wanted==='tilt'){
     try{
@@ -865,13 +953,13 @@ function update(dt){
     const p = t.g.position;
     if(p.z>=-0.4 && p.z-t.len<=0.4 && Math.abs(p.x-x)<1.3){ if(y>=DECK_H-0.8) floorY = DECK_H; else below = true; }
   }
-  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ y = floorY; vy = 0; } }
+  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,8,0.7); } y = floorY; vy = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
   if(big && vy<=0 && y<=floorY+0.001) big = false;
   if(wheelie) held += dt;
   if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1;
-    if(flipDir>0){ points += 150; pop('Rückwärtssalto +150'); } else { points += 100; pop('Salto +100'); } }
-  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); }
+    SFX.trick(); if(flipDir>0){ points += 150; pop('Rückwärtssalto +150'); } else { points += 100; pop('Salto +100'); } }
+  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); SFX.trick(); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt);
   duck = Math.max(0,duck-dt);
@@ -890,13 +978,14 @@ function update(dt){
     p.z += step;
     if(t.ramp && !t.ramp.used && t.ramp.g.position.z<1.2) p.z = t.ramp.g.position.z-1-speed*t.at;   // Flugbahn passt zum Tempo
     if(t.vx) walk(t,dt);
+    if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
     let gone = p.z>10;
     if(t.kind==='apple'){
       t.g.rotation.y += dt*3;
       if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<-8;   // von unten stünden sie riesig vor der Kamera
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
-        apples++; gone = true;
+        apples++; gone = true; SFX.apple();
         if(apples%25===0 && lives<3){ lives++; pop('+ ❤'); }
       }
     } else if(t.kind==='ramp'){
@@ -925,6 +1014,7 @@ function update(dt){
 
   for(const w of wheels) w.rotation.x -= (3+speed*0.22)*dt;
   const grounded = y<=floorY+0.001;
+  dust(move,dt,grounded && floorY===0);
   if(grounded) cadence += (2.5+speed*0.14)*dt;   // in der Luft wird nicht getreten
   pedal(cadence);
   ponytail.rotation.x = -0.5+Math.sin(time*11)*0.12;
@@ -1141,7 +1231,7 @@ function beginRace(seed,isGirl){
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
 function finish(){
-  state = 'over';
+  state = 'over'; SFX.win();
   net.myTime = (performance.now()-net.t0)/1000;
   send({t:'finish',time:net.myTime});
   bike.visible = true; $('big').textContent = '';
@@ -1150,6 +1240,7 @@ function finish(){
 }
 function result(){
   const a = net.myTime, b = net.otherTime, tie = Math.abs(a-b)<0.05;
+  if(a<b) SFX.win();
   screenText(tie?'Unentschieden!':a<b?'Gewonnen! 🏆':'Knapp daneben',`Du: ${seconds(a)} · Mitspieler: ${seconds(b)} · 🍎 ${apples} · ⭐ ${points}`);
   note(net.otherReady?'Dein Mitspieler will eine Revanche.':''); labels('Revanche'); view('ready');
 }
@@ -1222,7 +1313,9 @@ renderer.setAnimationLoop(now=>{
   const real = Math.min(net.race?0.25:0.05,(now-last)/1000), dt = Math.min(0.05,real); last = now;
   if(state==='count'){   // 3, 2, 1: Zeit, das Handy ruhig zu halten
     count -= real;
-    $('big').textContent = count>0 ? Math.ceil(count/0.8) : '';
+    const shown = count>0 ? Math.ceil(count/0.8) : '';
+    if(shown!==$('big').textContent){ if(shown) SFX.beep(false); else SFX.beep(true); }
+    $('big').textContent = shown;
     if(count<=0){ state = 'run'; net.t0 = now; if(tiltNow!==null) tiltZero = tiltNow; pop('Los!',600); }
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));

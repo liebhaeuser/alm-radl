@@ -9,6 +9,9 @@
 - Zweimal kurz nacheinander nach oben (oder zweimal tippen): Wheelie, es bleibt bis zum nächsten Wischen
 - Am Computer: Pfeiltasten (unten = ducken) und Leertaste
 
+## Ton
+Die Töne werden im Browser erzeugt (keine Audiodateien). Mit 🔊 oben rechts stumm schalten; die Einstellung bleibt gespeichert.
+
 ## Fahrer
 Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahren immer beide verschieden.
 
