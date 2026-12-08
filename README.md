@@ -5,7 +5,8 @@
 ## Steuerung
 - Neigen oder Wischen: lenken
 - Tippen oder nach oben wischen: springen
-- Am Computer: Pfeiltasten und Leertaste
+- Nach unten wischen: ducken
+- Am Computer: Pfeiltasten (unten = ducken) und Leertaste
 
 ## Veröffentlichen mit GitHub Pages
 1. Repository auf GitHub anlegen und diesen Ordner hochladen.
