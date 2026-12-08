@@ -919,13 +919,15 @@ const load = url => loaded[url] ||= new Promise((ok,fail)=>{
   const el = document.createElement('script'); el.src = url; el.onload = ok;
   el.onerror = ()=>{ delete loaded[url]; fail(); }; document.head.append(el);
 });
+// Die voreingestellten TURN-Adressen von PeerJS sind nicht erreichbar, darum nur STUN
+const ICE = {config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
 async function newPeer(id){
   log(`WebRTC ${window.RTCPeerConnection?'vorhanden':'FEHLT'}, ${isSecureContext?'sichere Seite':'KEINE sichere Seite'}, ${navigator.onLine?'online':'OFFLINE'}`);
   log(`Browser: ${navigator.userAgent}`);
   if(!window.RTCPeerConnection) throw 0;
   await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js').catch(e=>{ log('PeerJS konnte nicht geladen werden'); throw e; });
   log('PeerJS geladen, melde beim Vermittler an …');
-  const peer = new window.Peer(id,window.PEER_OPTS);   // PEER_OPTS nur zum Testen
+  const peer = new window.Peer(id,window.PEER_OPTS||ICE);   // PEER_OPTS nur zum Testen
   peer.on('open',()=>log('beim Vermittler angemeldet'));
   peer.on('error',e=>log(`Fehler: ${e.type} – ${e.message}`));
   peer.on('disconnected',()=>log('Vermittler getrennt'));
@@ -969,6 +971,7 @@ function watch(conn){
     if(conn.open) return;
     const pairs = [...(await pc.getStats()).values()].filter(r=>r.type==='candidate-pair').map(r=>r.state);
     log(`NACH 15 s OHNE VERBINDUNG: eigene Wege ${sent.size}, vom Gegner ${got}, Stand ${pc.signalingState}/${pc.iceGatheringState}/${pc.iceConnectionState}, Prüfpaare: ${pairs.join(', ')||'keine'}`);
+    if(!sent.size) log('Dieses Gerät findet keinen eigenen Netzwerkweg: VPN, Firewall- oder Werbeblocker-App ausschalten.');
     log(`Browser: ${navigator.userAgent}`);
   },15000);
 }
