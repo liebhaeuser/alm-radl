@@ -1119,7 +1119,7 @@ function receive(m){
   net.heard = performance.now();
   if(m?.t==='ready'){ net.otherReady = true; if(!net.ready) note('Dein Mitspieler ist bereit.'); maybeStart(); }
   else if(m?.t==='start' && !net.host) beginRace(m.seed|0,!!m.girl);
-  else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,d:!!m.d,w:!!m.w};
+  else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,v:+m.v||0,at:performance.now(),d:!!m.d,w:!!m.w};
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
 function getReady(){
@@ -1134,7 +1134,7 @@ function maybeStart(){
   send({t:'start',seed,girl:!me}); beginRace(seed,me);
 }
 function beginRace(seed,isGirl){
-  Object.assign(net,{race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
+  Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
   state = 'count'; count = 2.4; $('menu').hidden = true; $('pause').textContent = '✕'; note('');
@@ -1183,16 +1183,22 @@ function duoFrame(now){
   if(!net.race) return;
   finishArch.position.z = -(FINISH_S-s);
   finishArch.visible = finishArch.position.z>-100 && finishArch.position.z<6;
-  const o = net.opp, gz = -(o.s-s);
+  // zwischen den Meldungen (alle 0,1 s) mit seinem Tempo weiterfahren, Abweichungen sanft ausgleichen
+  const o = net.opp, ahead = o.s + (o.v||0)*Math.min(0.3,o.at ? (now-o.at)/1000 : 0);
+  const step = Math.min(0.1,(now-(net.drawn||now))/1000); net.drawn = now;
+  if(net.shownS===undefined || Math.abs(ahead-net.shownS)>15) net.shownS = ahead;
+  net.shownS += (o.v||0)*step; net.shownS += (ahead-net.shownS)*Math.min(1,step*8);
+  net.shownY = (net.shownY??o.y) + (o.y-(net.shownY??o.y))*Math.min(1,step*15);
+  const gz = -(net.shownS-s);
   ghost.visible = linked() && gz>-80 && gz<4.5;
-  const a = ghost.rotation.x += ((o.w?0.8:0)-ghost.rotation.x)*0.25, gx = ghost.position.x+(o.x-ghost.position.x)*0.3;
+  const a = ghost.rotation.x += ((o.w?0.8:0)-ghost.rotation.x)*Math.min(1,step*12), gx = (net.shownX??o.x)+(o.x-(net.shownX??o.x))*Math.min(1,step*12); net.shownX = gx;
   ghost.rotation.order = 'YXZ'; ghost.rotation.y = a*0.85;
-  tip(ghost,a,gx,o.y); ghost.position.z += gz;
+  tip(ghost,a,gx,net.shownY); ghost.position.z += gz;
   ghost.scale.y = o.d ? 0.75 : 1;
 }
 setInterval(()=>{
   if(!linked()) return;
-  if(net.race) send({t:'pos',s,x,y,d:duck>0,w:wheelie>0}); else send({t:'ping'});
+  if(net.race) send({t:'pos',s,x,y,v:speed,d:duck>0,w:wheelie>0}); else send({t:'ping'});
   if(performance.now()-net.heard>10000) lost();
 },100);
 
