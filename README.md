@@ -39,6 +39,11 @@ Die Adresse mit `?debug` öffnen (`https://liebhaeuser.github.io/alm-radl/?debug
 ## Tiere und Heuballen
 Kühe, Bullen und Schafe laufen manchmal auf dem Weg dem Radl entgegen oder von ihm weg. Springst du mit der Rampe über einen Heuballenstapel, kippt er um (+10 Punkte).
 
+## Traktor, Wippe und schmale Stege
+- Ab und zu fährt ein Traktor (manchmal mit Heuanhänger) langsam vor dir her. Man überholt ihn auf einer anderen Spur; ein Zusammenstoß kostet ein Herz.
+- Die Wippe liegt auf dem Weg: Man fährt unten auf, in der Mitte kippt sie und man rollt auf der anderen Seite hinunter. Sie tut nicht weh, gibt aber einen kleinen Hüpfer.
+- Später werden manche Holzstege schmal (nur etwa 1 m breit). Rutscht man seitlich hinunter, kostet das ein Herz.
+
 ## Veröffentlichen mit GitHub Pages
 1. Repository auf GitHub anlegen und diesen Ordner hochladen.
 2. Im Repository: Settings > Pages > Deploy from a branch > `main`, Ordner `/ (root)`.
