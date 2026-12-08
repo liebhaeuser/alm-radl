@@ -37,7 +37,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 <div id="flash"></div><div id="big"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
-  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach unten = Wheelie</b></p>
+  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie</b></p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
@@ -550,7 +550,7 @@ const KINDS = {
 };
 
 const DECK_H = 3;                                  // Höhe der Holzstege
-let wheelie = 0, lastDuck = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
+let wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
 try{ best = Number(localStorage.getItem('almradl-best')) || 0; }catch{}
@@ -676,7 +676,7 @@ function reset(seed=Date.now()|0){
   setSurface(0); nextSurface = 90; shake = 0;
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2);
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
-  floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastDuck = -9;
+  floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   fill();
   hud();
 }
@@ -716,14 +716,13 @@ function jump(){
   if(state!=='run') return;
   const ramp = rampAhead();
   if(ramp){ ramp.boost = true; if(ramp.used) leap(); return; }
-  if(y<=floorY+0.001){ vy = 8.5; duck = wheelie = 0; }
+  // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
+  if(time-lastJump<0.7){ wheelie = 1.6; lastJump = -9; pop('Wheelie!',700); return; }
+  if(y<=floorY+0.001){ vy = 8.5; duck = wheelie = 0; lastJump = time; }
 }
 function crouch(){
   if(state!=='run') return;
-  // zweimal kurz hintereinander = Wheelie; vor einer umgestürzten Tanne bleibt es beim Ducken
-  const treeAhead = things.some(t=>t.kind==='tree' && t.g.position.z>-speed*1.4 && t.g.position.z<1);
-  if(time-lastDuck<0.7 && y<=floorY+0.001 && !treeAhead){ wheelie = 1.3; duck = 0; lastDuck = -9; pop('Wheelie!',700); return; }
-  lastDuck = time; duck = 0.9; wheelie = 0;
+  duck = 0.9; wheelie = 0; lastJump = -9;
   if(y>floorY+0.01) vy = -10;   // in der Luft: schnell landen
 }
 // Rad um die Hinterachse kippen (Achse bei Höhe 0,45 und 0,65 hinter der Mitte)
