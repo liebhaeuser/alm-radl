@@ -920,6 +920,7 @@ const load = url => loaded[url] ||= new Promise((ok,fail)=>{
 });
 async function newPeer(id){
   log(`WebRTC ${window.RTCPeerConnection?'vorhanden':'FEHLT'}, ${isSecureContext?'sichere Seite':'KEINE sichere Seite'}, ${navigator.onLine?'online':'OFFLINE'}`);
+  log(`Browser: ${navigator.userAgent}`);
   if(!window.RTCPeerConnection) throw 0;
   await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js').catch(e=>{ log('PeerJS konnte nicht geladen werden'); throw e; });
   log('PeerJS geladen, melde beim Vermittler an …');
@@ -939,17 +940,36 @@ function log(text){
   console.log('[Alm-Radl]',line);
   $('log').hidden = false; $('log').textContent += line+'\n'; $('log').scrollTop = 1e6;
 }
+// Art eines Wegs ohne Adresse: z. B. "host udp (.local)"
+function kind(candidate){
+  const p = String(candidate||'').split(' ');
+  return `${p[p.indexOf('typ')+1]} ${(p[2]||'').toLowerCase()}${/\.local$/.test(p[4]||'')?' (.local)':''}`;
+}
 function watch(conn){
   const pc = conn.peerConnection;
-  if(!DEBUG || !pc) return;
-  const found = new Set();
+  if(!DEBUG || !pc) return log(pc ? '' : 'keine PeerConnection');
+  const sent = new Set(); let got = 0;
   pc.addEventListener('icecandidate',e=>{
-    const type = e.candidate?.type;
-    if(type && !found.has(type)){ found.add(type); log(`eigener Weg gefunden: ${type}`); }
-    if(!e.candidate) log(`Wegsuche fertig (${[...found].join(', ')||'nichts gefunden'})`);
+    const c = e.candidate?.candidate;
+    if(c && !sent.has(kind(c))){ sent.add(kind(c)); log(`eigener Weg gefunden: ${kind(c)}`); }
+    if(!e.candidate) log('Wegsuche fertig');
   });
-  pc.addEventListener('icecandidateerror',e=>log(`Server nicht erreichbar: ${e.url||'?'} (${e.errorCode})`));
+  pc.addEventListener('icecandidateerror',e=>log(`Server nicht erreichbar: ${e.url||'?'} (${e.errorCode} ${e.errorText||''})`));
   pc.addEventListener('iceconnectionstatechange',()=>log(`Direktverbindung: ${pc.iceConnectionState}`));
+  pc.addEventListener('signalingstatechange',()=>log(`Austausch: ${pc.signalingState}`));
+  // mitschreiben, was vom anderen Gerät ankommt
+  const add = pc.addIceCandidate.bind(pc), remote = pc.setRemoteDescription.bind(pc);
+  pc.addIceCandidate = c=>{ got++; log(`vom Gegner erhalten: ${kind(c?.candidate)}`);
+    return add(c).catch(e=>{ log(`Weg des Gegners abgelehnt: ${e.message}`); throw e; }); };
+  pc.setRemoteDescription = d=>{ log(`vom Gegner erhalten: ${d.type}`);
+    return remote(d).catch(e=>{ log(`${d.type} abgelehnt: ${e.message}`); throw e; }); };
+  if(pc.remoteDescription) log(`vom Gegner erhalten: ${pc.remoteDescription.type}`);
+  setTimeout(async()=>{
+    if(conn.open) return;
+    const pairs = [...(await pc.getStats()).values()].filter(r=>r.type==='candidate-pair').map(r=>r.state);
+    log(`NACH 15 s OHNE VERBINDUNG: eigene Wege ${sent.size}, vom Gegner ${got}, Stand ${pc.signalingState}/${pc.iceGatheringState}/${pc.iceConnectionState}, Prüfpaare: ${pairs.join(', ')||'keine'}`);
+    log(`Browser: ${navigator.userAgent}`);
+  },15000);
 }
 // Welcher Weg wurde genommen? host = im selben Netz, srflx = übers Internet direkt, relay = über Umleitung
 async function route(conn){
