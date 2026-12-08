@@ -416,6 +416,19 @@ function arms(){
 }
 arms();
 
+// Mädchen oder Bub: eigene Farben, der Bub ohne Pferdeschwanz
+const BOY = {jersey:0x2456d6,helmet:0xff7a1a,pack:0x3b3f46,hair:0xc79a4a};
+const outfit = Object.keys(BOY).map(key=>{
+  const parts = []; bike.traverse(m=>{ if(m.isMesh && m.material===mat(C[key])) parts.push(m); });
+  return {key,parts};
+});
+let girl = true;
+function setRider(isGirl){
+  girl = isGirl;
+  for(const {key,parts} of outfit) for(const m of parts) m.material = mat(girl ? C[key] : BOY[key]);
+  ponytail.visible = girl;
+}
+
 // Tiere (schauen nach +x)
 function eyes(g,x,y,z,dz,r){
   for(const k of [-1,1]){
@@ -679,6 +692,7 @@ function terrain(move,dt){
 // Grundtempo wächst mit der Spielzeit: Start 11, Höchstwert 34 nach gut zweieinhalb Minuten
 const pace = () => Math.min(34,11+time*0.15);
 function reset(seed=Date.now()|0){
+  setRider(Math.random()<0.5);
   time = 0; s = 0; nextAt = 30; finishArch.visible = false;
   things?.forEach(t=>scene.remove(t.g));
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
@@ -1090,7 +1104,7 @@ function lost(){
 function receive(m){
   net.heard = performance.now();
   if(m?.t==='ready'){ net.otherReady = true; if(!net.ready) note('Dein Mitspieler ist bereit.'); maybeStart(); }
-  else if(m?.t==='start' && !net.host) beginRace(m.seed|0);
+  else if(m?.t==='start' && !net.host) beginRace(m.seed|0,!!m.girl);
   else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,d:!!m.d,w:!!m.w};
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
@@ -1102,12 +1116,13 @@ function getReady(){
 function maybeStart(){
   if(!net.host || !net.ready || !net.otherReady) return;
   const seed = Math.floor(Math.random()*1e9);
-  send({t:'start',seed}); beginRace(seed);
+  const me = Math.random()<0.5;   // der Mitspieler fährt immer als das andere
+  send({t:'start',seed,girl:!me}); beginRace(seed,me);
 }
-function beginRace(seed){
+function beginRace(seed,isGirl){
   Object.assign(net,{race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
-  makeGhost(); finishArch.visible = true;
+  setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
   state = 'count'; count = 2.4; $('menu').hidden = true; $('pause').textContent = '✕'; note('');
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
@@ -1127,17 +1142,17 @@ function result(){
 
 // Gegner: halb durchsichtiges Radl
 let ghost = null;
+// Gegner: durchsichtige Kopie vom Radl, so wie es gerade aussieht
 function makeGhost(){
-  if(!ghost){
-    ghost = bike.clone(true);
-    ghost.traverse(m=>{
-      if(!m.isMesh) return;
-      m.material = bendable(m.material.clone()); m.material.transparent = true;
-      m.material.opacity = 0.45; m.material.depthWrite = false; m.castShadow = false;
-    });
-    scene.add(ghost);
-  }
-  ghost.position.set(0,0,0); ghost.rotation.set(0,0,0); ghost.visible = true;
+  if(ghost){ scene.remove(ghost); ghost.traverse(m=>{ if(m.isMesh) m.material.dispose(); }); }
+  bike.rotation.set(0,0,0); bike.position.set(0,0,0); bike.visible = true;
+  ghost = bike.clone(true);
+  ghost.traverse(m=>{
+    if(!m.isMesh) return;
+    m.material = bendable(m.material.clone()); m.material.transparent = true;
+    m.material.opacity = 0.45; m.material.depthWrite = false; m.castShadow = false;
+  });
+  scene.add(ghost);
 }
 // Zielbogen
 const finishArch = new THREE.Group(); finishArch.visible = false; scene.add(finishArch);

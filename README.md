@@ -9,6 +9,9 @@
 - Zweimal kurz nacheinander nach oben (oder zweimal tippen): Wheelie, es bleibt bis zum nächsten Wischen
 - Am Computer: Pfeiltasten (unten = ducken) und Leertaste
 
+## Fahrer
+Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahren immer beide verschieden.
+
 ## Tricks
 - Wheelie: 20 Punkte pro Sekunde, gutgeschrieben beim Absetzen per Wisch; bei einem Sturz sind sie weg
 - Im hohen Rampensprung nach oben wischen: Salto (+100)
