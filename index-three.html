@@ -59,8 +59,9 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
 const $ = id => document.getElementById(id);
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const renderer = new THREE.WebGLRenderer({antialias:devicePixelRatio<2,powerPreference:'high-performance'});   // bei hoher Pixeldichte braucht es kein Antialiasing
+let pixelRatio = Math.min(devicePixelRatio,2);
+renderer.setPixelRatio(pixelRatio);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fd3f5);
@@ -1371,7 +1372,10 @@ reset();
 const invited = new URLSearchParams(location.search).get('r');
 if(invited){ lobby(); $('code').value = invited; join(invited); history.replaceState(null,'',location.pathname); }
 let last = performance.now();
+let slowAcc = 0, slowCnt = 0;
 renderer.setAnimationLoop(now=>{
+  // adaptive resolution: stays slow -> render with fewer pixels (one-way, so it never flickers)
+  if(last && now>last){ slowAcc += now-last; if(++slowCnt===45){ if(slowAcc/slowCnt>24 && pixelRatio>1){ pixelRatio = Math.max(1,pixelRatio-0.25); renderer.setPixelRatio(pixelRatio); resize(); } slowAcc = 0; slowCnt = 0; } }
   // im Rennen holen langsame Handys in Teilschritten auf
   const real = Math.min(net.race?0.25:0.05,(now-last)/1000), dt = Math.min(0.05,real); last = now;
   if(state==='count'){   // 3, 2, 1: Zeit, das Handy ruhig zu halten

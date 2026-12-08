@@ -311,11 +311,11 @@ const THREE = {Vector3:V3,Quaternion:class extends Quat{},Group:Obj,Mesh:MeshObj
 // Babylon: Engine, Licht, Schatten, Weltkrümmung
 // ---------------------------------------------------------------
 const canvas = document.createElement('canvas'); document.body.prepend(canvas);
-const engine = new B.Engine(canvas,true,{antialias:true,stencil:false});
+const engine = new B.Engine(canvas,devicePixelRatio<2,{stencil:false,powerPreference:'high-performance'});   // bei hoher Pixeldichte braucht es kein Antialiasing
 engine.setHardwareScalingLevel(1/Math.min(devicePixelRatio,2));
 const bs = new B.Scene(engine); window.__bs = bs; window.__engine = engine;
 bs.useRightHandedSystem = true;
-bs.autoClear = true; bs.skipPointerMovePicking = true; bs.pointerMovePredicate = ()=>false;
+bs.autoClear = false; bs.autoClearDepthAndStencil = true;   // the sky layer covers the whole screen bs.skipPointerMovePicking = true; bs.pointerMovePredicate = ()=>false;
 bs.detachControl?.();
 const ip = bs.imageProcessingConfiguration; ip.isEnabled = true; ip.toneMappingEnabled = false; ip.exposure = 1.0001;
 bs.clearColor = new B.Color4(0.62,0.83,0.96,1);
@@ -391,6 +391,7 @@ function bMat(m){
   if(m.polygonOffset) b.zOffset = -2;
   if(!m.fog) b.fogEnabled = false;
   new WorldPlugin(b,m.road,m.bend);
+  if(!m.transparent && !m.road && !m.map) b.freeze();   // unchanging material: skip per-frame dirty checks
   return b;
 }
 const enc = v => v<=0.0031308 ? v*12.92 : 1.055*Math.pow(v,1/2.4)-0.055;
