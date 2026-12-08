@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Alm-Radl (Babylon.js Test)</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd4f5;touch-action:none;font-family:system-ui,sans-serif}
+canvas{width:100%;height:100%;display:block;outline:none}
+#hud{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;color:#fff;font-weight:700;font-size:20px;text-shadow:0 2px 4px #0006;pointer-events:none}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:26px;font-weight:700;text-shadow:0 2px 6px #0008;white-space:pre-line}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="sc">0 m</span><span id="ap">🍎 0</span></div>
+<div id="msg">Alm-Radl · Babylon.js-Test
+Tippen zum Starten
+Links/rechts wischen oder Handy kippen · hoch wischen = Sprung</div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@7.30.0/babylon.js"></script>
+<script>
+const B = BABYLON;
+const canvas = document.getElementById('c');
+const engine = new B.Engine(canvas, true, {adaptToDeviceRatio:true});
+const scene = new B.Scene(engine);
+scene.clearColor = new B.Color4(0.62,0.83,0.96,1);
+scene.fogMode = B.Scene.FOGMODE_LINEAR; scene.fogColor = new B.Color3(0.62,0.83,0.96);
+scene.fogStart = 40; scene.fogEnd = 130;
+
+// seeded random so the track is the same on every device
+function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const SEED = +(new URLSearchParams(location.search).get('seed')) || 1234;
+
+const cam = new B.FreeCamera('cam', new B.Vector3(0,4,-8), scene);
+cam.fov = 1.0; cam.minZ = 0.1; cam.maxZ = 200;
+const sun = new B.DirectionalLight('sun', new B.Vector3(-0.5,-1,0.4), scene);
+sun.position = new B.Vector3(20,40,-20); sun.intensity = 1.1;
+const hemi = new B.HemisphericLight('h', new B.Vector3(0,1,0), scene);
+hemi.intensity = 0.55; hemi.groundColor = new B.Color3(0.45,0.5,0.4);
+const shadows = new B.ShadowGenerator(1024, sun);
+shadows.useBlurExponentialShadowMap = true; shadows.blurKernel = 16; shadows.darkness = 0.45;
+
+function mat(hex, rough){ const m = new B.StandardMaterial('m'+hex, scene); m.diffuseColor = B.Color3.FromHexString(hex); m.specularColor = new B.Color3(0.05,0.05,0.05); return m; }
+const M = { grass:mat('#6fae45'), path:mat('#c9a56a'), trunk:mat('#6b4a2b'), leaf:mat('#2f7d3a'), leaf2:mat('#3f9a47'),
+  white:mat('#f4f1ea'), dark:mat('#2a2523'), red:mat('#d33a2c'), skin:mat('#f0c29a'), shirt:mat('#2f80ed'), rock:mat('#8d8d88'), apple:mat('#e53935') };
+
+// ground strips follow the road; world is moved toward the camera (rider stays at z=0)
+const SEG = 12, SEGLEN = 10;
+const road = [];
+for (let i=0;i<SEG;i++){
+  const g = B.MeshBuilder.CreateGround('g'+i, {width:80, height:SEGLEN}, scene); g.material = M.grass; g.receiveShadows = true;
+  const p = B.MeshBuilder.CreateGround('p'+i, {width:7, height:SEGLEN}, scene); p.material = M.path; p.position.y = 0.01; p.receiveShadows = true;
+  road.push({g,p});
+}
+
+// rider
+const rider = new B.TransformNode('rider', scene);
+const frame = B.MeshBuilder.CreateBox('frame',{width:0.12,height:0.1,depth:1.1},scene); frame.parent = rider; frame.position.y = 0.55; frame.material = M.red;
+for (const z of [-0.55,0.55]){
+  const w = B.MeshBuilder.CreateTorus('wheel',{diameter:0.8,thickness:0.1,tessellation:20},scene);
+  w.rotation.z = Math.PI/2; w.parent = rider; w.position.set(0,0.4,z); w.material = M.dark; shadows.addShadowCaster(w);
+}
+const body = B.MeshBuilder.CreateCapsule('body',{height:0.9,radius:0.2},scene); body.parent = rider; body.position.set(0,1.25,0.05); body.rotation.x = 0.35; body.material = M.shirt;
+const head = B.MeshBuilder.CreateSphere('head',{diameter:0.38},scene); head.parent = rider; head.position.set(0,1.85,0.25); head.material = M.skin;
+const hair = B.MeshBuilder.CreateSphere('hair',{diameter:0.4,slice:0.5},scene); hair.parent = head; hair.position.y = 0.04; hair.material = M.dark;
+[body,head,frame].forEach(m=>shadows.addShadowCaster(m));
+
+// things in the world, spawned along track position s
+const things = [];
+const R = rng(SEED);
+let nextAt = 20;
+function tree(x,s){
+  const n = new B.TransformNode('tree',scene);
+  const t = B.MeshBuilder.CreateCylinder('t',{height:1.6,diameterTop:0.3,diameterBottom:0.45},scene); t.parent=n; t.position.y=0.8; t.material=M.trunk;
+  const k = 1+R()*0.6;
+  for (let i=0;i<3;i++){ const c = B.MeshBuilder.CreateCylinder('c',{height:1.6,diameterTop:0,diameterBottom:(2.4-i*0.6)*k,tessellation:10},scene); c.parent=n; c.position.y=2+i*0.9; c.material = i%2?M.leaf2:M.leaf; shadows.addShadowCaster(c); }
+  shadows.addShadowCaster(t);
+  n.position.x = x; return {n, s, x, kind:'tree', sway:R()*6};
+}
+function cow(x,s){
+  const n = new B.TransformNode('cow',scene);
+  const b = B.MeshBuilder.CreateBox('b',{width:0.8,height:0.8,depth:1.5},scene); b.parent=n; b.position.y=1; b.material=M.white;
+  const sp = B.MeshBuilder.CreateBox('sp',{width:0.82,height:0.4,depth:0.5},scene); sp.parent=n; sp.position.set(0,1.1,-0.2); sp.material=M.dark;
+  const h = B.MeshBuilder.CreateBox('h',{width:0.5,height:0.5,depth:0.55},scene); h.parent=n; h.position.set(0,1.3,0.95); h.material=M.white;
+  const legs = [];
+  for (const [lx,lz] of [[-.28,-.55],[.28,-.55],[-.28,.55],[.28,.55]]){ const l = B.MeshBuilder.CreateCylinder('l',{height:0.7,diameter:0.16},scene); l.parent=n; l.position.set(lx,0.35,lz); l.material=M.white; legs.push(l); shadows.addShadowCaster(l); }
+  [b,sp,h].forEach(m=>shadows.addShadowCaster(m));
+  n.position.x = x; return {n, s, x, kind:'cow', legs, ph:R()*6, r:1};
+}
+function rock(x,s){
+  const r = B.MeshBuilder.CreateIcoSphere('rock',{radius:0.7,subdivisions:1,flat:true},scene); r.material=M.rock; r.scaling.y=0.7; r.position.set(x,0.4,0); shadows.addShadowCaster(r);
+  return {n:r, s, x, kind:'rock', r:0.8};
+}
+function apple(x,s){
+  const a = B.MeshBuilder.CreateSphere('apple',{diameter:0.5},scene); a.material=M.apple; a.position.set(x,0.9,0); shadows.addShadowCaster(a);
+  return {n:a, s, x, kind:'apple', r:0.7};
+}
+function spawn(){
+  while (nextAt < dist + 110){
+    const r = R();
+    for (const side of [-1,1]) things.push(tree(side*(6+R()*10), nextAt+R()*4));
+    const lane = (Math.floor(R()*3)-1)*2;
+    if (r < 0.35) things.push(cow(lane, nextAt));
+    else if (r < 0.6) things.push(rock(lane, nextAt));
+    else if (r < 0.85) for (let k=0;k<4;k++) things.push(apple(lane, nextAt+k*2));
+    nextAt += 9;
+  }
+}
+
+// dust
+const dustPS = new B.ParticleSystem('dust', 200, scene);
+dustPS.particleTexture = new B.Texture('data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><circle cx="16" cy="16" r="16" fill="url(#g)"/></svg>'), scene);
+dustPS.emitter = new B.Vector3(0,0.1,0.3); dustPS.minEmitBox = new B.Vector3(-0.1,0,0); dustPS.maxEmitBox = new B.Vector3(0.1,0,0);
+dustPS.color1 = new B.Color4(0.85,0.75,0.55,0.5); dustPS.color2 = new B.Color4(0.8,0.7,0.5,0.3); dustPS.colorDead = new B.Color4(0.8,0.7,0.5,0);
+dustPS.minSize = 0.2; dustPS.maxSize = 0.5; dustPS.minLifeTime = 0.4; dustPS.maxLifeTime = 0.9; dustPS.emitRate = 40;
+dustPS.direction1 = new B.Vector3(-0.3,0.5,1); dustPS.direction2 = new B.Vector3(0.3,1,2); dustPS.gravity = new B.Vector3(0,-0.5,0);
+dustPS.start();
+
+// game state
+let dist = 0, speed = 0, x = 0, targetLane = 0, jumpY = 0, vy = 0, apples = 0, running = false, over = false, tilt = 0, time = 0;
+const msg = document.getElementById('msg'), sc = document.getElementById('sc'), ap = document.getElementById('ap');
+
+function reset(){ for (const t of things) t.n.dispose(); things.length = 0; dist = 0; speed = 11; x = 0; targetLane = 0; jumpY = 0; vy = 0; apples = 0; nextAt = 20; over = false; running = true; msg.textContent = ''; }
+
+// controls: swipe or keyboard, optional tilt
+let tx = 0, ty = 0;
+canvas.addEventListener('pointerdown', e => { tx = e.clientX; ty = e.clientY; if (!running) reset(); });
+canvas.addEventListener('pointerup', e => {
+  const dx = e.clientX-tx, dy = e.clientY-ty;
+  if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) targetLane = Math.max(-2, Math.min(2, targetLane + (dx>0?2:-2)));
+  else if (dy < -30) jump();
+});
+addEventListener('keydown', e => { if (!running) reset();
+  if (e.key==='ArrowLeft') targetLane = Math.max(-2,targetLane-2);
+  if (e.key==='ArrowRight') targetLane = Math.min(2,targetLane+2);
+  if (e.key==='ArrowUp'||e.key===' ') jump(); });
+function jump(){ if (jumpY <= 0.01) vy = 7.5; }
+
+engine.runRenderLoop(() => {
+  const dt = Math.min(engine.getDeltaTime()/1000, 0.05); time += dt;
+  if (running) {
+    speed = Math.min(22, speed + dt*0.15);
+    dist += speed*dt;
+    x += (targetLane - x) * Math.min(1, dt*8);
+    vy -= 20*dt; jumpY = Math.max(0, jumpY + vy*dt); if (jumpY === 0 && vy < 0) vy = 0;
+    spawn();
+    for (let i = things.length-1; i >= 0; i--) {
+      const t = things[i], z = t.s - dist;
+      if (z < -8) { t.n.dispose(); things.splice(i,1); continue; }
+      if (t.kind==='cow'){ t.n.position.z = z; t.legs.forEach((l,j)=>{ l.rotation.x = Math.sin(time*6+t.ph+(j%2)*Math.PI)*0.35; }); }
+      else if (t.kind==='tree'){ t.n.position.z = z; t.n.rotation.z = Math.sin(time*1.3+t.sway)*0.03; }
+      else t.n.position.z = z;
+      if (!t.hit && (t.kind==='cow'||t.kind==='rock'||t.kind==='apple') && Math.abs(z) < 0.9 && Math.abs(t.x - x) < t.r) {
+        if (t.kind==='apple'){ t.hit = true; apples++; t.n.setEnabled(false); ap.textContent = '🍎 '+apples; }
+        else if (jumpY < 0.8){ running = false; over = true; msg.textContent = 'Autsch! '+Math.floor(dist)+' m\nTippen für neuen Versuch'; }
+      }
+    }
+    sc.textContent = Math.floor(dist)+' m';
+  }
+  // road tiles scroll
+  const base = Math.floor(dist/SEGLEN)*SEGLEN;
+  road.forEach((r,i) => { const z = base - dist + (i-2)*SEGLEN; r.g.position.z = r.p.position.z = z; });
+  rider.position.set(x, jumpY, 0); rider.rotation.z = (targetLane - x) * -0.08;
+  cam.position.set(x*0.5, 3.6+jumpY*0.3, -6.5); cam.setTarget(new B.Vector3(x*0.4, 1.4, 6));
+  scene.render();
+});
+addEventListener('resize', () => engine.resize());
+window.__game = { reset, get dist(){return dist}, get running(){return running}, jump, setLane(l){targetLane=l} };
+</script></body></html>
