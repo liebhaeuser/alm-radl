@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Alm-Radl</title>
+<meta name="claude:search" content="Alm-Radl ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block}
+#hud{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;
+  font-weight:700;font-size:18px;text-shadow:0 1px 0 #fff;pointer-events:none}
+#pause{pointer-events:auto}
+button{font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:13px 18px;background:#c8442f;color:#fff}
+button.alt{background:#2f6b45}
+#pause{padding:6px 12px;background:#0006}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0005;padding:16px}
+#card{background:#fffaf0;border-radius:18px;padding:20px;max-width:340px;width:100%;text-align:center;display:grid;gap:10px}
+#card h1{margin:0;font-size:30px}
+#card p{margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><button id="pause" aria-label="Pause">II</button></div>
+<div id="menu"><div id="card">
+  <h1 id="title">Alm-Radl</h1>
+  <p id="text">Weiche Kühen und Heuballen aus. Spring über Baumstämme, Lacken und Gräben.<br><b>Nach oben wischen oder tippen = springen</b></p>
+  <button id="tilt">Start mit Neigen</button>
+  <button id="touch" class="alt">Start mit Wischen</button>
+  <p id="note"></p>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
+const $ = id => document.getElementById(id);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fd3f5);
+scene.fog = new THREE.Fog(0x9fd3f5,45,95);
+const camera = new THREE.PerspectiveCamera(65,1,0.1,200);
+function resize(){
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+scene.add(new THREE.HemisphereLight(0xffffff,0x4a6b3a,2.2));
+const sun = new THREE.DirectionalLight(0xffffff,1.4); sun.position.set(5,10,4); scene.add(sun);
+
+const mats = {};
+const mat = c => mats[c] ||= new THREE.MeshLambertMaterial({color:c});
+const boxG = new THREE.BoxGeometry(1,1,1);
+const ballG = new THREE.SphereGeometry(0.5,10,8);
+const cylG = new THREE.CylinderGeometry(0.5,0.5,1,12);
+const coneG = new THREE.ConeGeometry(0.5,1,8);
+function part(group,geo,color,sx,sy,sz,x,y,z){
+  const m = new THREE.Mesh(geo,mat(color));
+  m.scale.set(sx,sy,sz); m.position.set(x,y,z); group.add(m); return m;
+}
+
+// Boden und Weg
+part(scene,boxG,0x6cab4a,160,1,240,0,-1.52,-90);
+part(scene,boxG,0xc29a68,8,1,240,0,-0.5,-90);
+
+// Landschaft, wandert mit und wird hinten neu angesetzt
+const scenery = [];
+for(let i=0;i<48;i++){
+  const g = new THREE.Group();
+  if(i%6===0){ // Berg
+    part(g,coneG,0x7d8a8f,22,16,22,0,6,0); part(g,coneG,0xffffff,7.2,5.2,7.2,0,11.5,0);
+    g.position.x = (i%12?1:-1)*(32+Math.random()*10);
+  } else {
+    part(g,cylG,0x6b4a2b,0.4,1,0.4,0,0,0); part(g,coneG,0x2f6b45,2,3,2,0,1.8,0);
+    g.position.x = (i%2?1:-1)*(6+Math.random()*9);
+  }
+  g.position.z = -i*2.2; scene.add(g); scenery.push(g);
+}
+const stripes = [];
+for(let i=0;i<24;i++) stripes.push(part(scene,boxG,0xa8814f,0.25,0.02,1.6,0,0.01,8-i*4.5));
+for(const x of [-4.2,4.2]) for(let i=0;i<24;i++) stripes.push(part(scene,boxG,0x7a5a36,0.2,1,0.2,x,0.4,8-i*4.5));
+
+// Radl mit Fahrerin oder Fahrer
+const bike = new THREE.Group(); scene.add(bike);
+const wheels = [-0.65,0.65].map(z=>{
+  const w = new THREE.Group(); w.position.set(0,0.45,z); bike.add(w);
+  const t = new THREE.Mesh(new THREE.TorusGeometry(0.38,0.08,8,20),mat(0x222222)); t.rotation.y = Math.PI/2; w.add(t);
+  part(w,boxG,0xbbbbbb,0.04,0.72,0.04,0,0,0); part(w,boxG,0xbbbbbb,0.04,0.04,0.72,0,0,0);
+  return w;
+});
+part(bike,boxG,0xc8442f,0.1,0.1,1.3,0,0.65,0);
+part(bike,boxG,0xc8442f,0.1,0.55,0.1,0,0.8,0.3);
+part(bike,boxG,0x222222,0.8,0.08,0.08,0,1.15,-0.55);
+part(bike,boxG,0x2457a6,0.5,0.7,0.35,0,1.45,0.15).rotation.x = -0.35;
+part(bike,ballG,0xf0c29a,0.42,0.42,0.42,0,2,-0.05);
+part(bike,ballG,0xf2c230,0.48,0.3,0.48,0,2.18,-0.05);
+for(const x of [-0.17,0.17]) part(bike,boxG,0x333333,0.15,0.7,0.15,x,0.8,0.15);
+const shadow = part(scene,cylG,0x6e5534,0.9,0.01,1.7,0,0.02,0);
+
+// Hindernisse: w = halbe Breite, d = halbe Länge, h = Höhe, über die man kommen muss
+const KINDS = {
+  cow:{w:0.8,d:0.6,h:9,make(g){
+    part(g,boxG,0xf5f1e8,1.6,0.9,0.9,0,1,0); part(g,boxG,0x4a3326,0.6,0.5,0.92,-0.3,1.15,0);
+    part(g,boxG,0xf5f1e8,0.55,0.55,0.55,0.85,1.55,0.3); part(g,boxG,0xe8a0a0,0.4,0.22,0.1,0.85,1.4,0.6);
+    for(const x of [-0.6,0.6]) for(const z of [-0.3,0.3]) part(g,boxG,0x4a3326,0.2,0.6,0.2,x,0.3,z);
+  }},
+  hay:{w:0.8,d:0.6,h:9,make(g){
+    for(const y of [0.55,1.65]){ part(g,boxG,0xe3c04f,1.6,1.05,1.1,0,y,0); part(g,boxG,0x8a6d1f,0.12,1.08,1.13,0,y,0); }
+  }},
+  log:{w:1.2,d:0.3,h:0.55,make(g){ part(g,cylG,0x6b4a2b,0.6,2.4,0.6,0,0.3,0).rotation.z = Math.PI/2; }},
+  puddle:{w:1,d:0.9,h:0.15,make(g){ part(g,cylG,0x3f86c4,2,0.04,1.8,0,0.02,0); }},
+  ditch:{w:4,d:0.9,h:0.3,make(g){ part(g,boxG,0x33251a,8,0.04,1.8,0,0.03,0); }}
+};
+
+let rnd, things, dist, apples, lives, speed, x, y, vy, safe, nextRow, steer = 0;
+let state = 'menu', mode = 'touch', best = 0;
+try{ best = Number(localStorage.getItem('almradl-best')) || 0; }catch{}
+// Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
+const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
+  t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; };
+
+function add(kind,px,pz,py){
+  const g = new THREE.Group();
+  if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); }
+  else KINDS[kind].make(g);
+  g.position.set(px,py||0,pz); scene.add(g); things.push({kind,g});
+}
+function spawnRow(z){
+  const lanes = [-2.5,0,2.5], free = Math.floor(rnd()*3), hard = Math.min(dist/800,1);
+  if(dist>120 && rnd()<0.14) add('ditch',0,z);
+  else lanes.forEach((lx,i)=>{
+    if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
+    add(['cow','hay','log','puddle'][Math.floor(rnd()*4)],lx,z);
+  });
+  if(rnd()<0.6){
+    const high = rnd()<0.3;
+    for(let i=0;i<3;i++) add('apple',lanes[free],z+4.5-i*1.3,high?2.4:0.9);
+  }
+}
+function reset(){
+  things?.forEach(t=>scene.remove(t.g));
+  things = []; rnd = seeded(Date.now()|0);
+  dist = apples = x = y = vy = safe = steer = 0; lives = 3; speed = 11; nextRow = 0;
+  for(let z=-30;z>=-90;z-=15) spawnRow(z);
+  hud();
+}
+function hud(){
+  $('score').textContent = `${Math.floor(dist)} m · 🍎 ${apples}`;
+  $('lives').textContent = '❤'.repeat(lives) + '♡'.repeat(3-lives);
+}
+function jump(){ if(state==='run' && y===0) vy = 8.5; }
+
+// Neigen: Schräglage der Querachse des Handys, funktioniert flach und aufrecht gehalten
+let tiltNow = null, tiltZero = 0;
+function onTilt(e){
+  if(e.gamma===null || e.beta===null) return;
+  const r = Math.PI/180;
+  let v = Math.cos(e.beta*r)*Math.sin(e.gamma*r);
+  const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+  if(angle===90) v = Math.sin(e.beta*r);
+  if(angle===270 || angle===-90) v = -Math.sin(e.beta*r);
+  tiltNow = Math.asin(Math.max(-1,Math.min(1,v)))/r;
+}
+async function start(wanted){
+  $('note').textContent = '';
+  if(wanted==='tilt'){
+    try{
+      if(!window.DeviceOrientationEvent) throw 0;
+      // iPhone: Erlaubnis nur direkt nach einem Tipp möglich
+      if(DeviceOrientationEvent.requestPermission &&
+         await DeviceOrientationEvent.requestPermission()!=='granted') throw 0;
+      tiltNow = null;
+      addEventListener('deviceorientation',onTilt);
+      await new Promise(done=>setTimeout(done,500));
+      if(tiltNow===null) throw 0;
+      tiltZero = tiltNow;   // aktuelle Haltung = geradeaus
+    }catch{
+      $('note').textContent = 'Neigen ist hier nicht verfügbar oder nicht erlaubt. Starte mit Wischen.';
+      return;
+    }
+  }
+  mode = wanted;
+  if(state!=='pause') reset();
+  state = 'run'; $('menu').hidden = true;
+}
+function showMenu(title,text){
+  $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false;
+}
+$('tilt').onclick = ()=>start('tilt');
+$('touch').onclick = ()=>start('touch');
+function pause(){ if(state==='run'){ state='pause'; showMenu('Pause','Zum Weiterfahren eine Steuerung wählen.'); } }
+$('pause').onclick = pause;
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
+
+let down = null;
+const el = renderer.domElement;
+el.addEventListener('pointerdown',e=>{ down = {x:e.clientX,y:e.clientY,last:e.clientX,t:performance.now(),jumped:false}; el.setPointerCapture(e.pointerId); });
+el.addEventListener('pointermove',e=>{
+  if(!down) return;
+  if(mode==='touch' && state==='run') steer = Math.max(-2.9,Math.min(2.9,steer+(e.clientX-down.last)*9/innerWidth));
+  down.last = e.clientX;
+  const up = down.y-e.clientY;
+  if(!down.jumped && up>35 && up>Math.abs(e.clientX-down.x)){ jump(); down.jumped = true; }
+});
+el.addEventListener('pointerup',e=>{
+  if(down && !down.jumped && Math.hypot(e.clientX-down.x,e.clientY-down.y)<12 && performance.now()-down.t<300) jump();
+  down = null;
+});
+el.addEventListener('pointercancel',()=>down=null);
+const keys = {};
+addEventListener('keydown',e=>{ keys[e.key]=true; if(e.key===' '||e.key==='ArrowUp') jump(); });
+addEventListener('keyup',e=>keys[e.key]=false);
+
+function update(dt){
+  speed = Math.min(26,11+dist/60) * (safe>0.8?0.55:1);   // nach einem Sturz kurz langsamer
+  const move = speed*dt;
+  dist += move*0.6;
+  if(mode==='tilt' && tiltNow!==null){
+    // 18 Grad Neigung = ganz am Rand
+    const target = Math.max(-1,Math.min(1,(tiltNow-tiltZero)/18))*2.9;
+    steer += (target-steer)*Math.min(1,dt*10);
+  } else {
+    steer = Math.max(-2.9,Math.min(2.9,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
+  }
+  const dx = (steer-x)*Math.min(1,dt*12); x += dx;
+  if(y>0 || vy>0){ vy -= 22*dt; y = Math.max(0,y+vy*dt); if(y===0) vy = 0; }
+  safe = Math.max(0,safe-dt);
+
+  for(const s of scenery){ s.position.z += move; if(s.position.z>12) s.position.z -= 105.6; }
+  for(const s of stripes){ s.position.z += move; if(s.position.z>12.5) s.position.z -= 108; }
+  for(let i=things.length-1;i>=0;i--){
+    const t = things[i], p = t.g.position;
+    p.z += move;
+    let gone = p.z>10;
+    if(t.kind==='apple'){
+      t.g.rotation.y += dt*3;
+      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){ apples++; gone = true; }
+    } else {
+      const k = KINDS[t.kind];
+      if(safe===0 && Math.abs(p.z)<k.d+0.5 && Math.abs(p.x-x)<k.w+0.25 && y<k.h){ lives--; safe = 1.8; }
+    }
+    if(gone){ scene.remove(t.g); things.splice(i,1); }
+  }
+  nextRow += move;
+  while(nextRow>=15){ nextRow -= 15; spawnRow(-90+nextRow); }
+
+  for(const w of wheels) w.rotation.x -= move/0.45;
+  bike.rotation.z = -dx*1.8;
+  bike.visible = safe===0 || Math.floor(safe*10)%2===0;
+  hud();
+  if(lives===0){
+    state = 'over';
+    const m = Math.floor(dist), record = m>best;
+    if(record){ best = m; try{ localStorage.setItem('almradl-best',m); }catch{} }
+    bike.visible = true;
+    showMenu(record?'Neuer Rekord!':'Geschafft',`${m} m und ${apples} Äpfel. Beste Strecke: ${best} m.`);
+    $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
+  }
+}
+
+reset();
+let last = performance.now();
+renderer.setAnimationLoop(now=>{
+  const dt = Math.min(0.05,(now-last)/1000); last = now;
+  if(state==='run') update(dt);
+  bike.position.set(x,y,0);
+  shadow.position.x = x;
+  camera.position.set(x*0.55,4.2,6.5);
+  camera.lookAt(x*0.55,1,-6);
+  renderer.render(scene,camera);
+});
+window.game = {get info(){ return {state,dist,lives,apples,x,y}; }};
+</script>
+</body>
+</html>
