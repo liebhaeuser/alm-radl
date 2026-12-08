@@ -12,6 +12,8 @@ canvas{display:block}
 #hud{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;
   font-weight:700;font-size:16px;text-shadow:0 1px 0 #fff;pointer-events:none}
 #pause{pointer-events:auto}
+#score,#lives{background:#fffd;color:#1d2b1f;border-radius:14px;padding:4px 10px;box-shadow:0 1px 4px #0003}
+#lives{color:#d1202f}
 button{font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:13px 18px;background:#c8442f;color:#fff}
 button.alt{background:#2f6b45}
 #pause{padding:6px 12px;background:#0006}
@@ -39,7 +41,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 <div id="flash"></div><div id="big"></div><div id="trick"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
-  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen<br>Im hohen Rampensprung: hoch = Salto, runter = freihändig</b></p>
+  <p id="text">Weiche Kühen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen<br>Im hohen Rampensprung: hoch = Salto, runter = freihändig, zweimal runter = Rückwärtssalto</b></p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
@@ -65,7 +67,9 @@ scene.fog = new THREE.Fog(0x9fd3f5,45,95);
 const camera = new THREE.PerspectiveCamera(65,1,0.1,200);
 function resize(){
   renderer.setSize(innerWidth,innerHeight);
-  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  camera.aspect = innerWidth/innerHeight;
+  camera.fov = camera.aspect>1 ? Math.max(52,65-(camera.aspect-1)*12) : 65;   // quer: Fahrerin nicht winzig
+  camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize); resize();
 scene.add(new THREE.HemisphereLight(0xffffff,0x4a6b3a,2.2));
@@ -162,14 +166,20 @@ scene.fog = new THREE.Fog(0x7d9f90,55,105);
 
 // Gesprenkelte Böden, deren Muster mit dem Tempo mitläuft
 function texture(base,dots,w,count=900,size=2,extra){
-  const t = paint(w,128,g=>{
+  const t = paint(w*2,256,g=>{
+    g.scale(2,2);
     g.fillStyle = base; g.fillRect(0,0,w,128);
     extra?.(g);
     for(let i=0;i<count*w/128;i++){
-      g.fillStyle = dots[i%dots.length];
-      g.fillRect(Math.random()*(w-size),Math.random()*126,size+Math.random()*size,size);
+      const r = (size+Math.random()*size)*0.45, x = Math.random()*w, y = Math.random()*128;
+      g.globalAlpha = 0.55+Math.random()*0.45; g.fillStyle = dots[i%dots.length];
+      for(const [dx,dy] of [[0,0],[w,0],[-w,0],[0,128],[0,-128]]){   // nahtlos über den Rand
+        g.beginPath(); g.ellipse(x+dx,y+dy,r,r*0.8,Math.random()*3,0,Math.PI*2); g.fill();
+      }
     }
+    g.globalAlpha = 1;
   });
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 function ground(map,w,rx,y,material){
@@ -358,8 +368,7 @@ const torsoG = new THREE.CylinderGeometry(0.25,0.18,0.56,14);
 const torso = part(rider,torsoG,C.jersey,1,1,0.75,0,0.31,-0.09); torso.rotation.x = -0.3;
 part(rider,ballG,C.shorts,0.38,0.24,0.32,0,0.03,0);
 part(rider,ballG,C.jersey,0.58,0.24,0.34,0,0.56,-0.17);                               // Schultern
-part(rider,ballG,C.pack,0.34,0.4,0.22,0,0.37,0.1).rotation.x = -0.3;                  // Rucksack
-part(rider,boxG,C.white,0.2,0.04,0.03,0,0.38,0.215).rotation.x = -0.3;                // Reflektor
+part(rider,boxG,C.white,0.4,0.09,0.2,0,0.32,0.03).rotation.x = -0.3;   // Trikotstreifen
 tube(rider,C.skin,[0,0.6,-0.2],[0,0.74,-0.22],0.13);                                  // Hals
 part(rider,ballG,C.skin,0.35,0.37,0.35,0,0.86,-0.23);
 for(const s of [-1,1]) part(rider,ballG,C.skin,0.07,0.1,0.07,s*0.18,0.84,-0.23);      // Ohren
@@ -417,7 +426,7 @@ function arms(){
 arms();
 
 // Mädchen oder Bub: eigene Farben, der Bub ohne Pferdeschwanz
-const BOY = {jersey:0x2456d6,helmet:0xff7a1a,pack:0x3b3f46,hair:0xc79a4a};
+const BOY = {jersey:0x2456d6,helmet:0xff7a1a,hair:0xc79a4a};
 const outfit = Object.keys(BOY).map(key=>{
   const parts = []; bike.traverse(m=>{ if(m.isMesh && m.material===mat(C[key])) parts.push(m); });
   return {key,parts};
@@ -571,7 +580,7 @@ const KINDS = {
 };
 
 const DECK_H = 3;                                  // Höhe der Holzstege
-let points = 0, held = 0, big = false, flip = -1, free = -1, didFlip = false, didFree = false;
+let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, free = -1, didFlip = false, didFree = false;
 let wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
@@ -750,7 +759,7 @@ function jump(){
   if(state!=='run') return;
   const ramp = rampAhead();
   if(ramp){ ramp.boost = true; stopWheelie(true); if(ramp.used) leap(); return; }
-  if(highUp()){ if(!didFlip){ didFlip = true; flip = 0; } return; }   // Salto
+  if(highUp()){ if(!didFlip){ didFlip = true; flip = 0; flipDir = -1; } return; }   // Vorwärtssalto
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
   if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
@@ -759,7 +768,11 @@ function jump(){
 }
 function crouch(){
   if(state!=='run') return;
-  if(highUp()){ if(!didFree){ didFree = true; free = 0; } return; }   // freihändig
+  if(highUp()){
+    if(didFree && !didFlip && time-lastDown<0.6){ free = -1; didFlip = true; flip = 0; flipDir = 1; }   // zweimal: Rückwärtssalto
+    else if(!didFree){ didFree = true; free = 0; lastDown = time; }   // einmal: freihändig
+    return;
+  }
   stopWheelie(true); duck = 0.9; lastJump = -9;
   if(y>floorY+0.01) vy = -10;   // in der Luft: schnell landen
 }
@@ -856,7 +869,8 @@ function update(dt){
   else if(y<floorY){ y = floorY; vy = 0; }
   if(big && vy<=0 && y<=floorY+0.001) big = false;
   if(wheelie) held += dt;
-  if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1; points += 100; pop('Salto +100'); }
+  if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1;
+    if(flipDir>0){ points += 150; pop('Rückwärtssalto +150'); } else { points += 100; pop('Salto +100'); } }
   if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt);
@@ -1208,7 +1222,7 @@ renderer.setAnimationLoop(now=>{
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);
   nose += ((wheelie ? 0.8 : 0)-nose)*Math.min(1,dt*12);
-  const spin = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, side = Math.sin(spin/2);
+  const turn = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, spin = turn*flipDir, side = Math.sin(turn/2);
   // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
   bike.rotation.y = steerYaw + nose*0.85 + side*0.9;
   tip(bike,nose,x,y+shake);

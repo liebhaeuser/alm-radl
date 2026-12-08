@@ -14,8 +14,9 @@ Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahr
 
 ## Tricks
 - Wheelie: 20 Punkte pro Sekunde, gutgeschrieben beim Absetzen per Wisch; bei einem Sturz sind sie weg
-- Im hohen Rampensprung nach oben wischen: Salto (+100)
+- Im hohen Rampensprung nach oben wischen: Salto vorwärts (+100)
 - Im hohen Rampensprung nach unten wischen: freihändig (+50)
+- Im hohen Rampensprung zweimal nach unten wischen: Rückwärtssalto (+150)
 
 Trickpunkte beeinflussen das Rennen zu zweit nicht.
 
