@@ -133,12 +133,19 @@ function limb(g,[px,py,pz],offset,amp,build,reach=py){
   mesh.userData = {offset,amp,rate:Math.PI/(2*reach*Math.sin(amp))};   // Schritte passen zur Gehstrecke
   (g.userData.limbs ||= []).push(mesh);
 }
+// Kinder ab Index "from" werden zu einem eigenen Teil mit Drehpunkt (für Kopf oder Schwanz)
+function detach(g,from,[px,py,pz],role){
+  const parts = new THREE.Group(), pivot = new THREE.Vector3(px,py,pz);
+  for(const m of g.children.slice(from)){ m.position.sub(pivot); parts.add(m); }
+  const mesh = bake(parts); mesh.position.copy(pivot); mesh.userData = {role};
+  (g.userData.extra ||= []).push(mesh);
+}
 // Vierbeiner gehen im Viertakt: hinten links, vorne links, hinten rechts, vorne rechts
 function fourLegs(g,color,x0,dx,dz,h,r,amp,hoof,up=0.32,top=color){
   [[-1,-1,0],[1,-1,0.5],[-1,1,1],[1,1,1.5]].forEach(([sx,sz,o])=>
     limb(g,[x0+sx*dx,h,sz*dz],o*Math.PI,amp,t=>{
       part(t,cylG,color,r,h+up,r,x0+sx*dx,(h+up)/2,sz*dz);                              // reicht in den Körper
-      part(t,ballG,top,r*2.1,up*2.2,r*2.1,x0+sx*dx-sx*r*0.2,h+up*0.35,sz*dz*0.95);     // Oberschenkel / Schulter
+      part(t,ballG,top,r*1.7,up*1.9,r*1.6,x0+sx*dx-sx*r*0.15,h+up*0.25,sz*dz*0.9);     // Oberschenkel / Schulter
       part(t,ballG,color,r*1.25,r*1.1,r*1.25,x0+sx*dx,h*0.42,sz*dz);                   // Knie
       if(hoof!==undefined) part(t,cylG,hoof,r*1.18,h*0.16,r*1.18,x0+sx*dx,h*0.08,sz*dz);
     }));
@@ -326,9 +333,10 @@ for(let i=0;i<6;i++){
 
 // Alles, was am Weg vorbeizieht
 const movers = [];   // {o, wrap}
-function mover(group,wrap){
+function mover(group,wrap,sway=0){
   const o = new THREE.Group(); o.add(bake(group));
-  o.position.copy(group.position); o.scale.copy(group.scale); scene.add(o); movers.push({o,wrap});
+  o.position.copy(group.position); o.scale.copy(group.scale); scene.add(o);
+  movers.push({o,wrap,sway,phase:Math.random()*6.3,rate:1.1+Math.random()*0.6});
 }
 for(let i=0;i<44;i++){
   const g = new THREE.Group(), side = i%2?1:-1;
@@ -343,7 +351,7 @@ for(let i=0;i<44;i++){
     [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,j===1?0x2f7348:0x2a6640,w,h,w,0,y,0));
     g.scale.setScalar(k); g.position.x = side*(6+Math.random()*10);
   }
-  g.position.z = 10-i*2.4; mover(g,105.6);
+  g.position.z = 10-i*2.4; mover(g,105.6,i%15===7 ? 0 : 1);
 }
 for(let i=0;i<90;i++){ // Blumen und Steine
   const g = new THREE.Group();
@@ -501,7 +509,6 @@ function makeCow(g,bull=false){
     tube(g,0x9b2f22,[0.77,1.35,0.07],[0.85,1.42,0.09],0.46);             // Glockenband
     part(g,cylG,0xd9a520,0.2,0.22,0.2,0.92,1.08,0.2); part(g,ballG,0x8a6a14,0.08,0.08,0.08,0.92,0.95,0.2);
   }
-  tube(g,brown,[-0.9,1.35,0],[-1.06,0.62,0],0.07); part(g,ballG,dark,0.16,0.3,0.16,-1.07,0.5,0);   // Schwanz mit Quaste
   const head = g.children.length;
   part(g,ballG,white,0.52,0.54,0.5,1.05,1.62,0.14);
   part(g,ballG,brown,0.34,0.36,0.52,0.98,1.7,0.14);                      // braune Wangen, helle Blesse
@@ -518,7 +525,11 @@ function makeCow(g,bull=false){
   eyes(g,1.25,1.69,0.14,0.15,0.11);
   if(bull) tube(g,0xd9b13a,[1.47,1.44,0.06],[1.47,1.44,0.22],0.05).scale.set(0.05,0.18,0.05);   // Nasenring
   turn(g,head,0.95,0.12,-0.55);
-  fourLegs(g,white,0,0.52,0.28,0.72,bull?0.24:0.2,0.35,dark);
+  detach(g,head,[0.82,1.42,0.08],'head');
+  const tail = g.children.length;   // Schwanz mit Quaste
+  tube(g,brown,[-0.9,1.35,0],[-1.06,0.62,0],0.07); part(g,ballG,dark,0.16,0.3,0.16,-1.07,0.5,0);
+  detach(g,tail,[-0.9,1.35,0],'tail');
+  fourLegs(g,white,0,0.52,0.26,0.72,bull?0.24:0.2,0.35,dark,0.26);
 }
 function makeSheep(g){
   const wool = 0xf3efe4, shade = 0xe2dccc, face = 0x3a332f;
@@ -536,7 +547,8 @@ function makeSheep(g){
   for(const k of [-1,1]) part(g,ballG,face,0.1,0.09,0.26,0.52,0.98,0.08+k*0.24).rotation.x = k*0.45;   // hängende Ohren
   eyes(g,0.71,0.98,0.08,0.09,0.085);
   turn(g,head,0.5,0.08,-0.6);
-  fourLegs(g,face,0,0.26,0.17,0.52,0.11,0.4,0x1d1a18);
+  detach(g,head,[0.42,0.92,0.05],'head');
+  fourLegs(g,face,0,0.26,0.15,0.52,0.11,0.4,0x1d1a18,0.2);
 }
 
 // Wanderer und Hund (schauen nach +x)
@@ -567,8 +579,11 @@ function makeHikerDog(g){
   for(const k of [-1,1]) part(g,ballG,ear,0.13,0.27,0.09,0.84,0.88,k*0.17).rotation.x = -k*0.25;
   eyes(g,1.04,0.91,0,0.08,0.08);
   turn(g,head,0.86,0,-0.4);
-  fourLegs(g,fur,0.48,0.22,0.1,0.44,0.1,0.45,light);
-  tube(g,fur,[0.16,0.6,0],[-0.04,0.9,0],0.08); part(g,ballG,light,0.1,0.12,0.1,-0.05,0.92,0);   // Rute
+  detach(g,head,[0.8,0.72,0],'head');
+  fourLegs(g,fur,0.48,0.22,0.09,0.44,0.1,0.45,light,0.1);
+  const tail = g.children.length;   // Rute
+  tube(g,fur,[0.16,0.6,0],[-0.04,0.9,0],0.08); part(g,ballG,light,0.1,0.12,0.1,-0.05,0.92,0);
+  detach(g,tail,[0.16,0.6,0],'tail');
   tube(g,0xc8442f,[-0.2,1.05,0.3],[0.75,0.68,0.05],0.03);     // Leine
 }
 
@@ -641,7 +656,8 @@ function model(kind){
   const g = new THREE.Group();
   if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); }
   else KINDS[kind].make(g);
-  const whole = new THREE.Group(); whole.add(bake(g),...(g.userData.limbs||[]));
+  const whole = new THREE.Group(); whole.add(bake(g),...(g.userData.limbs||[]),...(g.userData.extra||[]));
+  whole.scale.copy(g.scale);
   return whole;
 }
 // Weicher Kontaktschatten: dunkler Fleck mit verlaufendem Rand direkt am Boden
@@ -657,7 +673,8 @@ function add(kind,px,pz,py){
   if(BLOB[kind]){
     const b = new THREE.Mesh(blobG,blobMat); b.scale.set(BLOB[kind][0],1,BLOB[kind][1]); b.position.y = 0.03-(py||0); b.renderOrder = 1; g.add(b); g.userData.blob = b;
   }
-  g.position.set(px,py||0,pz); scene.add(g); const thing = {kind,g,figure,limbs:figure.children.filter(c=>'offset' in c.userData),walked:0}; things.push(thing); return thing;
+  g.position.set(px,py||0,pz); scene.add(g); const thing = {kind,g,figure,limbs:figure.children.filter(c=>'offset' in c.userData),walked:0,phase:Math.random()*6.3,
+    head:figure.children.find(c=>c.userData.role==='head'),tail:figure.children.find(c=>c.userData.role==='tail')}; things.push(thing); return thing;
 }
 const lanes3 = [-2.5,0,2.5];
 function spawnRow(z,at){
@@ -726,6 +743,16 @@ function addWalker(z){
   walker.g.scale.x = dir;                       // Kopf in Gehrichtung
 }
 // Losgehen, am anderen Wegrand stehen bleiben, Beine passend zur Strecke schwingen
+// Schwanz wedelt immer, Kopf nickt im Schritt oder grast im Stehen
+function alive(t,moving){
+  const k = time+t.phase;
+  if(t.tail) t.tail.rotation.x = t.kind==='hikerdog' ? Math.sin(k*11)*0.5 : Math.sin(k*2.3)*0.35+Math.sin(k*5.1)*0.08;
+  if(t.head){
+    const rate = t.limbs[0]?.userData.rate || 3;
+    const goal = moving ? Math.sin(t.walked*rate*2)*0.09 : -0.12+Math.sin(k*0.8)*0.1;
+    t.head.rotation.z += (goal-t.head.rotation.z)*0.15;
+  }
+}
 function walk(t,dt){
   const p = t.g.position;
   t.going ||= p.z > -speed*t.way/Math.abs(t.vx);
@@ -735,6 +762,7 @@ function walk(t,dt){
     const u = l.userData, goal = moving ? u.amp*Math.sin(t.walked*u.rate+u.offset) : 0;
     l.rotation.z += (goal-l.rotation.z)*Math.min(1,dt*(moving?25:6));
   }
+  t.moving = moving;
   t.figure.position.y = moving && t.limbs.length ? Math.abs(Math.cos(t.walked*t.limbs[0].userData.rate))*0.035 : 0;
 }
 // Reihen bis zum Sichtende auffüllen
@@ -974,7 +1002,13 @@ function update(dt){
   safe = Math.max(0,safe-dt);
   duck = Math.max(0,duck-dt);
 
-  for(const m of movers){ m.o.position.z += move; if(m.o.position.z>12) m.o.position.z -= m.wrap; }
+  for(const m of movers){
+    m.o.position.z += move; if(m.o.position.z>12) m.o.position.z -= m.wrap;
+    if(m.sway){   // Wind: langsames Schwanken plus kleine Böen, Drehpunkt am Stamm
+      const w = Math.sin(time*m.rate+m.phase), gust = Math.sin(time*0.37+m.phase*0.5);
+      m.o.rotation.z = (w*0.035+Math.max(0,gust)*0.03)*m.sway; m.o.rotation.x = Math.sin(time*m.rate*0.7+m.phase)*0.02;
+    }
+  }
   const under = surfaces(move,dt);
   for(const c of clouds){ c.position.x += dt*0.8; if(c.position.x>90) c.position.x = -90; }
   for(let i=things.length-1;i>=0;i--){
@@ -989,6 +1023,7 @@ function update(dt){
     p.z += step;
     if(t.ramp && !t.ramp.used && t.ramp.g.position.z<1.2) p.z = t.ramp.g.position.z-1-speed*t.at;   // Flugbahn passt zum Tempo
     if(t.vx) walk(t,dt);
+    if(t.head||t.tail) alive(t,t.moving);
     if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
     let gone = p.z>10;
     if(t.kind==='apple'){
