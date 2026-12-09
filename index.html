@@ -943,6 +943,31 @@ function makeSheep(g){
   fourLegs(g,face,0,0.26,0.15,0.52,0.11,0.4,0x1d1a18,0.2);
 }
 
+// Huhn und Hahn (schauen nach +x): Kopf nickt beim Picken, Schwanz wippt
+function makeChicken(g,rooster){
+  const s = rooster ? 1.3 : 1, col = rooster ? 0x9c3d1e : 0xc48a4a, breast = rooster ? 0xb8501f : 0xe0b27a, neck = rooster ? 0xd9892b : 0xd8a35e;
+  part(g,ballG,col,0.56*s,0.42*s,0.38*s,0,0.44*s,0);
+  part(g,ballG,breast,0.3*s,0.34*s,0.32*s,0.2*s,0.42*s,0);
+  for(const k of [-1,1]) part(g,ballG,rooster?0x7f2f17:0xa8723a,0.36*s,0.26*s,0.08*s,-0.02*s,0.46*s,k*0.19*s);
+  const tail = g.children.length;
+  if(rooster){
+    for(const [c,y,r] of [[0x2d6a4f,0.78,0.9],[0x1d3f7a,0.7,0.6],[0xd9892b,0.64,0.3]]) part(g,ballG,c,0.5*s,0.14*s,0.1*s,-0.36*s,y*s,0).rotation.z = r;
+  } else part(g,ballG,0x9a6a33,0.28*s,0.3*s,0.12*s,-0.3*s,0.58*s,0).rotation.z = 0.5;
+  detach(g,tail,[-0.28*s,0.5*s,0],'tail');
+  const head = g.children.length;
+  part(g,ballG,neck,0.2*s,0.34*s,0.2*s,0.3*s,0.64*s,0);
+  part(g,ballG,rooster?0xd9892b:0xd8a35e,0.2*s,0.2*s,0.18*s,0.38*s,0.84*s,0);
+  part(g,coneG,0xf0a020,0.08*s,0.14*s,0.08*s,0.52*s,0.82*s,0).rotation.z = -Math.PI/2;
+  part(g,ballG,0xd8231c,0.07*s,(rooster?0.2:0.11)*s,0.12*s,0.37*s,0.98*s,0);            // Kamm
+  part(g,ballG,0xd8231c,0.05*s,0.1*s,0.05*s,0.5*s,0.72*s,0);                             // Kinnlappen
+  for(const k of [-1,1]) part(g,ballG,0x14100e,0.04*s,0.05*s,0.04*s,0.47*s,0.87*s,k*0.1*s);
+  detach(g,head,[0.3*s,0.6*s,0],'head');
+  [-1,1].forEach((z,i)=>limb(g,[0,0.27*s,z*0.1*s],i*Math.PI,0.55,t=>{
+    part(t,cylG,0xe8b13a,0.045*s,0.3*s,0.045*s,0,0.13*s,z*0.1*s);
+    part(t,boxG,0xe8b13a,0.16*s,0.03*s,0.1*s,0.05*s,0.015*s,z*0.1*s);
+  }));
+}
+
 // Wanderer und Hund (schauen nach +x)
 function makeHiker(g,x=0,shirt=0xd1432c,swing=true){
   [-0.14,0.14].forEach((z,i)=>limb(g,[x,0.88,z],i*Math.PI,0.42,t=>{
@@ -1030,6 +1055,8 @@ const KINDS = {
   cow:{w:0.8,d:0.55,h:2.2,make:g=>makeCow(g)},
   bull:{w:0.85,d:0.6,h:2.2,make(g){ makeCow(g,true); g.scale.set(1.12,1.12,1.15); }},   // nur mit der Rampe zu überspringen
   sheep:{w:0.55,d:0.4,h:0.9,make:makeSheep},
+  hen:{w:0.3,d:0.3,h:0.5,make:g=>makeChicken(g,false)},
+  rooster:{w:0.36,d:0.36,h:0.8,make:g=>makeChicken(g,true)},
   hiker:{w:0.4,d:0.35,h:2.2,make:g=>makeHiker(g)},   // Arme und Beine sind beweglich
   hikerdog:{w:0.9,d:0.35,h:2.2,make:makeHikerDog},
   hay:{w:0.8,d:0.6,h:2.2,make(g){
@@ -1104,7 +1131,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
     r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hiker:[0.95,0.95],hikerdog:[2.1,0.9],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3]};
+const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3]};
 function add(kind,px,pz,py){
   const g = new THREE.Group();
   const figure = (models[kind] ||= model(kind)).clone(); g.add(figure);
@@ -1128,14 +1155,17 @@ function spawnRow(z,at){
   let low = false;
   if(dist>120 && rnd()<0.14) add('ditch',0,z);
   else if(dist>60 && rnd()<0.14){ add('tree',0,z); low = true; }
-  else if(dist>40 && rnd()<0.18) addWalker(z);
+  else if(dist>40 && rnd()<0.18) addWalker(z,dist);
+  else if(dist>45 && rnd()<0.1) addFlock(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // Hühner mit Hahn
   else if(dist>35 && rnd()<0.09) addSeesaw(z,lanes[Math.floor(rnd()*3)]);
-  else if(dist>50 && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3]);   // fährt langsam vor einem her, man überholt
+  else if(dist>200 && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // fährt langsam vor einem her, man überholt
   else lanes.forEach((lx,i)=>{
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
-    const k = rnd(), name = k<0.05 ? 'bull' : ['cow','sheep','hiker','hikerdog','hay','log','puddle'][Math.floor(k*7.37)%7];   // ab und zu ein Bulle
+    const k = rnd(), pool = ['cow','hay','log','puddle'];   // Neues kommt erst nach und nach dazu
+    if(dist>60) pool.push('sheep'); if(dist>100) pool.push('hiker'); if(dist>180) pool.push('hikerdog');
+    const name = k<0.05 && dist>150 ? 'bull' : pool[Math.floor(k*pool.length)%pool.length];   // ab und zu ein Bulle
     const th = add(name,lx,z);
-    if((name==='cow'||name==='bull'||name==='sheep') && rnd()<0.4){   // läuft dem Radl entgegen oder von ihm weg
+    if((name==='cow'||name==='bull'||name==='sheep') && dist>100 && rnd()<0.4){   // läuft dem Radl entgegen oder von ihm weg
       th.vz = (rnd()<0.5 ? -1 : 1)*(1.3+rnd()*1.2); th.g.rotation.y = th.vz>0 ? -Math.PI/2 : Math.PI/2;
     }
   });
@@ -1177,13 +1207,22 @@ function addDeck(lx,z,len,narrow){
   figure.children[0].material = see; g.add(figure); g.position.set(lx,0,z); scene.add(g);
   things.push({kind:'deck',g,figure,limbs:[],len,see,narrow,wheels:[]});
 }
-const PACE = {cow:0.9,sheep:1.2,hiker:1.25,hikerdog:1.15,bull:0.8};   // gemächliches Gehtempo
-function addSeesaw(z,lx){ const th = add('seesaw',lx,z); th.plank.rotation.x = -SW_PHI; }
-function addTractor(z,lx){
-  const th = add(rnd()<0.4 ? 'trailer' : 'tractor',lx,z); th.vz = -(3+rnd()*2.2);
+const PACE = {cow:0.9,sheep:1.2,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1,rooster:0.9};   // gemächliches Gehtempo
+function addSeesaw(z,lx){ const th = add('seesaw',lx,z); th.plank.rotation.x = SW_PHI; }   // the end facing the rider starts low
+function addFlock(z,lx,dist){   // ein Hahn mit zwei, drei Hühnern; später laufen sie auch auf dem Weg
+  const roam = dist>100 && rnd()<0.4, v = (rnd()<0.5 ? -1 : 1)*(1+rnd()*0.8), n = 2+Math.floor(rnd()*2);
+  for(let i=0;i<=n;i++){
+    const th = add(i===0 ? 'rooster' : 'hen',lx+(i===0 ? 0 : (i%2?-1:1)*(0.45+rnd()*0.35)),z+(i===0 ? 0 : (rnd()-0.5)*2.2));
+    th.g.rotation.y = roam ? (v>0 ? -Math.PI/2 : Math.PI/2) : (rnd()-0.5)*2.4;
+    if(roam) th.vz = v*(0.9+rnd()*0.2);
+  }
 }
-function addWalker(z){
-  const dir = rnd()<0.5 ? -1 : 1, pick = rnd(), kind = pick<0.1 ? 'bull' : Object.keys(PACE)[Math.floor(pick*4.44)%4];
+function addTractor(z,lx,dist){
+  const th = add(rnd()<0.4 && dist>300 ? 'trailer' : 'tractor',lx,z); th.vz = -(3+rnd()*2.2);
+}
+function addWalker(z,dist){
+  const pool = ['cow']; if(dist>60) pool.push('sheep'); if(dist>100) pool.push('hiker'); if(dist>180) pool.push('hikerdog');
+  const dir = rnd()<0.5 ? -1 : 1, pick = rnd(), kind = pick<0.1 && dist>150 ? 'bull' : pool[Math.floor(pick*pool.length)%pool.length];
   const walker = add(kind,-dir*3.2,z);          // wartet am Wegrand, innerhalb vom Zaun
   walker.vx = dir*PACE[kind]*(0.85+rnd()*0.3);
   walker.way = 3.2+(rnd()<0.5?0:2.5);           // so weit ist sie, wenn du ankommst
@@ -1196,14 +1235,29 @@ function alive(t,moving){
   if(t.tail) t.tail.rotation.x = t.kind==='hikerdog' ? Math.sin(k*11)*0.5 : Math.sin(k*2.3)*0.35+Math.sin(k*5.1)*0.08;
   if(t.head){
     const rate = t.limbs[0]?.userData.rate || 3;
-    const goal = moving ? Math.sin(t.walked*rate*2)*0.09 : -0.12+Math.sin(k*0.8)*0.1;
+    const bird = t.kind==='hen'||t.kind==='rooster';
+    const goal = moving ? Math.sin(t.walked*rate*2)*(bird?0.25:0.09) : bird ? -0.6*Math.max(0,Math.sin(k*4)) : -0.12+Math.sin(k*0.8)*0.1;   // Hühner picken
     t.head.rotation.z += (goal-t.head.rotation.z)*0.15;
   }
+}
+// steht etwas Großes in Gehrichtung dicht davor? Dann bleibt es stehen (der Traktor überfährt keine Tiere)
+function blocked(t){
+  const p = t.g.position, k = KINDS[t.kind], s = Math.sign(t.vz), turned = !k.long;
+  const ext = turned ? k.w : k.d, lat = turned ? k.d : k.w;
+  for(const o of things){
+    if(o===t || !o.g || o.kind==='deck' || o.kind==='seesaw') continue;
+    const ko = KINDS[o.kind]; if(!ko || !(ko.h>=0.45)) continue;
+    const oturn = o.vz && !ko.long, oext = oturn ? ko.w : ko.d, olat = oturn ? ko.d : ko.w, op = o.g.position;
+    if(Math.abs(op.x-p.x)>lat+olat+0.1) continue;
+    const gap = (op.z-p.z)*s-(ext+oext);
+    if(gap>-0.3 && gap<1.4) return true;
+  }
+  return false;
 }
 function walk(t,dt){
   const p = t.g.position;
   if(t.vz){   // geht auf dem Weg entgegen oder davon, sobald es in Sichtweite ist
-    const moving = p.z>-45; t.dz = moving ? t.vz*dt : 0; p.z += t.dz; if(moving) t.walked += Math.abs(t.vz)*dt;
+    const moving = p.z>-45 && !blocked(t); t.dz = moving ? t.vz*dt : 0; p.z += t.dz; if(moving) t.walked += Math.abs(t.vz)*dt;
     for(const l of t.limbs){
       const u = l.userData, goal = moving ? u.amp*Math.sin(t.walked*u.rate+u.offset) : 0;
       l.rotation.z += (goal-l.rotation.z)*Math.min(1,dt*(moving?25:6));
@@ -1305,6 +1359,7 @@ const SFX = {
   lost(){ tone(330,0.25,{to:200,type:'triangle',vol:0.12}); },
   beep(high){ tone(high?880:440,high?0.35:0.15,{type:'square',vol:0.06}); },
   moo(bull){ tone(bull?120:170,0.7,{to:bull?95:140,type:'sawtooth',vol:0.05}); },
+  crow(){ tone(520,0.18,{to:700,type:'square',vol:0.04}); tone(640,0.16,{to:880,type:'square',vol:0.04,delay:0.2}); tone(720,0.5,{to:420,type:'square',vol:0.04,delay:0.4}); },
   win(){ [523,659,784,659,784,1046].forEach((f,i)=>tone(f,0.16,{type:'triangle',vol:0.11,delay:i*0.11})); }
 };
 function setMute(m){ muted = m; $('mute').textContent = m ? '🔇' : '🔊'; try{ localStorage.setItem('almradl-mute',m?'1':'0'); }catch{} }
@@ -1455,8 +1510,8 @@ function update(dt){
   for(const t of things) if(t.kind==='seesaw'){
     const p = t.g.position;
     if(Math.abs(p.x-x)<0.95 && Math.abs(p.z)<SW_L/2){
-      const a = SW_L/2-p.z, half = SW_L/2;
-      if(a>=half && t.tipT===undefined){ t.tipT = 0; SFX.land(); dustAt(x,0,5,0.6); shake = Math.max(shake,0.15); }
+      const a = SW_L/2-p.z, half = SW_L/2;   // a runs from SW_L (rider reaches the plank) down to 0
+      if(a<=half && t.tipT===undefined){ t.tipT = 0; SFX.land(); dustAt(x,0,5,0.6); shake = Math.max(shake,0.15); }
       bump = Math.max(bump,a<half ? SW_H*a/half : SW_H*(1-(a-half)/half));
     }
   }
@@ -1494,8 +1549,9 @@ function update(dt){
     if(t.ramp && !t.ramp.used && t.ramp.g.position.z<1.2) p.z = t.ramp.g.position.z-1-speed*t.at;   // Flugbahn passt zum Tempo
     if(t.vx||t.vz) walk(t,dt);
     for(const w of t.wheels) w.rotation.x += (t.dz||0)/w.userData.spin;
-    if(t.plank && t.tipT!==undefined && t.tipT<1){ t.tipT = Math.min(1,t.tipT+dt*5); const e = t.tipT*t.tipT*(3-2*t.tipT); t.plank.rotation.x = SW_PHI*(2*e-1); }
+    if(t.plank && t.tipT!==undefined && t.tipT<1){ t.tipT = Math.min(1,t.tipT+dt*5); const e = t.tipT*t.tipT*(3-2*t.tipT); t.plank.rotation.x = SW_PHI*(1-2*e); }
     if(t.head||t.tail) alive(t,t.moving);
+    if(t.kind==='rooster' && !t.crowed && p.z>-16){ t.crowed = true; if(Math.random()<0.6) SFX.crow(); }
     if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
     let gone = p.z>10;
     if(t.kind==='apple'){
@@ -1529,7 +1585,10 @@ function update(dt){
         t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10; pop('Umgeworfen +10',700);
       }
       if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall); t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*0.35; }
-      else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : y<k.h))hurt();
+      else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : y<k.h)){
+        if(t.kind==='hay'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,5,0.5); }   // the stack topples when hit
+        hurt();
+      }
     }
     if(gone){ scene.remove(t.g); things.splice(i,1); }
   }
