@@ -1724,7 +1724,7 @@ function update(dt){
   }
   fill();
 
-  for(const w of wheels) w.rotation.x -= (3+speed*0.22)*dt;
+  for(const w of wheels) if(!(wheelie>0 && w===wheels[0])) w.rotation.x -= (3+speed*0.22)*dt;   // the lifted front wheel stands still during a wheelie
   const grounded = y<=floorY+0.001;
   dust(move,dt,grounded && floorY<1);
   if(grounded) cadence += (2.5+speed*0.3)*dt;   // in der Luft wird nicht getreten
@@ -2032,7 +2032,7 @@ $('share').onclick = async()=>{
 reset();
 const invited = new URLSearchParams(location.search).get('r');
 if(invited){ lobby(); $('code').value = invited; join(invited); history.replaceState(null,'',location.pathname); }
-let last = performance.now();
+let last = performance.now(), tsK = 0;   // tsK: how much the rider is balancing in place (track stand) while the 3-2-1 runs
 let slowAcc = 0, slowCnt = 0;
 renderer.setAnimationLoop(now=>{
   // adaptive resolution: stays slow -> render with fewer pixels (one-way, so it never flickers)
@@ -2052,7 +2052,10 @@ renderer.setAnimationLoop(now=>{
   const turn = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, spin = turn*flipDir, side = Math.sin(turn/2);
   // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
   bike.rotation.y = steerYaw + nose*0.85 + side*0.9 + (spinT>=0 ? spinDir*Math.PI*2*Math.min(1,spinT/0.7) : 0);
-  steerG.rotation.y = steerYaw*1.4;   // the front wheel turns into the curve
+  tsK += ((state==='count' ? 1 : 0)-tsK)*Math.min(1,dt*6);
+  const tt = now/1000;
+  if(tsK>0.01 && state==='count'){ bike.rotation.z = Math.sin(tt*3.1)*0.07*tsK; pedal(0.9+Math.sin(tt*4.2)*0.14*tsK); }   // track stand: tiny rocking and pedal corrections
+  steerG.rotation.y = steerYaw*1.4 + tsK*(0.38+Math.sin(tt*2.3)*0.1);   // the front wheel turns into the curve; turned in for the track stand
   tip(bike,nose,x,y+shake);
   // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)
   bike.position.x -= Math.sin(spin)*Math.sin(bike.rotation.y);
