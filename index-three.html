@@ -2019,7 +2019,8 @@ renderer.setAnimationLoop(now=>{
   const real = Math.min(net.race?0.25:0.05,(now-last)/1000), dt = Math.min(0.05,real); last = now;
   if(state==='count'){   // 3, 2, 1: Zeit, das Handy ruhig zu halten
     count -= real;
-    hill += (INTRO_UP-hill)*Math.min(1,real*3);   // during 3-2-1 the road climbs steeply
+    hill += ((count>0.8 ? INTRO_UP : -INTRO_UP*0.8)-hill)*Math.min(1,real*3);   // 3 and 2: pedalling steeply uphill; at the 1 the road tips downhill
+    cadence += (count>0.8 ? 3.2 : 6)*real; pedal(cadence);
     const shown = count>0 ? Math.ceil(count/0.8) : '';
     if(shown!==$('big').textContent){ if(shown) SFX.beep(false); else SFX.beep(true); }
     $('big').textContent = shown;

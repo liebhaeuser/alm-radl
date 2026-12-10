@@ -92,3 +92,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Neu: Sprungschuhe: große Objekte (Kuh, Bulle, Heu, Wanderer, Traktor) ohne Schaden überspringbar; Optik: Gesichter bei Wanderern, Gewehr, Hirsch-Bauch, Bullen-Streifen, Schlucht im Zaun, dickeres Wasser und Geländer am Bach.
 - Neu: Start 3-2-1 steil bergauf, dann bergab und Fahrt aufnehmen; Trail immer gerade; Mitteltext kleiner und leicht transparent.
 - Neu: Wisch-Erklärung aus dem Starttext entfernt.
+- Neu: Countdown: bei 3 und 2 steil bergauf (Pedale drehen), bei 1 kippt die Straße nach unten.
