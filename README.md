@@ -47,7 +47,7 @@ Neues kommt nach und nach dazu (Strecke in Metern): Hühner ab 45, Schafe ab 60,
 - Später werden manche Holzstege schmal (nur etwa 1 m breit). Rutscht man seitlich hinunter, kostet das ein Herz.
 
 ## Abzweigung und Trail
-Ab etwa 150 m steht am Wegrand ein grünes Schild mit Pfeil, und dort mündet ein Pfad. Lenkst du kurz an den Rand auf der Seite des Pfeils, biegst du ab. Wer geradeaus fährt, bleibt auf der Straße.
+Ab etwa 150 m steht am Wegrand ein grünes Schild mit Pfeil, und dort mündet ein Pfad. Im Zaun ist an der Einmündung eine Lücke. Lenkst du kurz an den Rand auf der Seite des Pfeils, biegst du ab, und die Kamera schwenkt dabei kurz zum Trail. Wer geradeaus fährt, bleibt auf der Straße.
 - Der Trail ist ein schmaler Waldweg mit Wurzeln (holpern, tun nicht weh), Baumstämmen, Felsen, Pfützen und umgestürzten Bäumen, dazu viele Kurven.
 - Er gibt keine Belohnung, nur Abwechslung. Nach etwa 15 Sekunden mündet er wieder in die Straße.
 - Im Rennen zu zweit gibt es keinen Trail, damit beide Handys dieselbe Strecke haben.

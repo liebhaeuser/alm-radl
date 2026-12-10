@@ -398,13 +398,14 @@ for(let i=0;i<90;i++){ // Grasbüschel in der Wiese und am Wegrand
   g.position.set((i%2?1:-1)*(near ? 4.0+Math.random()*0.45 : 4.8+Math.random()*9),0,10-i*1.2); stat(g);
 }
 flushStatics(108,7.2);
-for(const x of [-4.25,4.25]) for(let i=0;i<30;i++){ // Weidezaun
+for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   const g = new THREE.Group();
   part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
   for(const y of [0.4,0.75]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
   g.position.set(x,0,10-i*3.6); stat(g);
 }
-flushStatics(108,10.8,'fence');   // gone inside the trail
+  flushStatics(108,21.6,x<0 ? 'fenceL' : 'fenceR');   // gap at the junction, gone inside the trail
+}
 for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail: nur sichtbar, solange man darauf fährt
   const g = new THREE.Group(), k = 0.9+Math.random()*0.7;
   part(g,cylG,0x5a3f26,0.4,1,0.4,0,0.5,0);
@@ -784,7 +785,7 @@ let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, sh
 let state = 'menu', mode = 'touch', best = 0;
 // trail: a junction now and then; steering sideways into it leads onto a narrow forest path for a while
 const tr = {on:false,state:'wait',G:1e9,side:1,T0:0,T1:0,hold:0,dir:1,exitSet:false,said:false};
-let trRnd = Math.random, smax = 2.9;
+let trRnd = Math.random, smax = 2.9, swing = 0;
 try{ best = Number(localStorage.getItem('almradl-best')) || 0; }catch{}
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
@@ -835,7 +836,7 @@ function offerTrail(){   // sign at the junction, the mouth of the path a little
   add('mouth',tr.side*5.4,-(tr.G+20-s));
 }
 function enterTrail(){
-  tr.on = true; tr.state = 'in'; tr.exitSet = false;
+  tr.on = true; tr.state = 'in'; tr.exitSet = false; tr.swung = false;
   tr.T0 = s+52; tr.T1 = tr.T0+200+trRnd()*100; tr.dir = tr.side;
   for(let i=things.length-1;i>=0;i--){   // the road content beyond the turn-off disappears
     const t = things[i], a = s-t.g.position.z;
@@ -856,6 +857,8 @@ function trailStep(dt){
     else if(s>tr.G+30){ tr.state = 'wait'; tr.G = s+450+trRnd()*500; }
   }
   if(tr.on){
+    if(!tr.swung && s>=tr.T0-4){ tr.swung = true; swing = 1e-6; }
+    if(swing>0){ swing += dt/2.2; if(swing>=1) swing = 0; }
     if(!tr.exitSet && s>tr.T0+22 && tr.T1-s<=95){
       tr.exitSet = true; coming = Math.floor(Math.random()*NORMAL); nextMap.value = SURFACES[coming].map; edge.value = -(tr.T1-s);
     }
@@ -1033,7 +1036,7 @@ function reset(seed=Date.now()|0){
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
   setSurface(0); nextSurface = 90; shake = 0;
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2);
-  trRnd = seeded(seed+3); tr.on = false; tr.state = 'wait'; tr.hold = 0; smax = 2.9; tr.G = net.race ? 1e9 : 260+trRnd()*140;
+  trRnd = seeded(seed+3); tr.on = false; tr.state = 'wait'; tr.hold = 0; smax = 2.9; swing = 0; tr.G = net.race ? 1e9 : 260+trRnd()*140;
   for(const m of movers) if(m.tag) m.o.visible = m.tag!=='forest';
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
@@ -1264,7 +1267,9 @@ function update(dt){
 
   for(const m of movers){
     m.o.position.z += move; if(m.o.position.z+(m.zmin||0)>12) m.o.position.z -= m.wrap;
-    if(m.tag){ const a = s-(m.o.position.z+m.zmin+m.half), inz = tr.on && a>tr.T0-6 && a<tr.T1+6; m.o.visible = m.tag==='forest' ? inz : !inz; }
+    if(m.tag){ const a = s-(m.o.position.z+m.zmin+m.half), inz = tr.on && a>tr.T0-6 && a<tr.T1+6; 
+      const gap = tr.state==='offered' && m.tag==='fence'+(tr.side<0?'L':'R') && Math.abs(a-(tr.G+20))<=12;
+      m.o.visible = m.tag==='forest' ? inz : !(inz || gap); }
     if(m.sway){   // Wind: langsames Schwanken plus kleine Böen, Drehpunkt am Stamm
       const w = Math.sin(time*m.rate+m.phase), gust = Math.sin(time*0.37+m.phase*0.5);
       m.o.rotation.z = (w*0.035+Math.max(0,gust)*0.03)*m.sway; m.o.rotation.x = Math.sin(time*m.rate*0.7+m.phase)*0.02;
@@ -1662,8 +1667,9 @@ renderer.setAnimationLoop(now=>{
   range.position.x = -curve*14;
   // Kamera steigt mit auf den Steg
   camLift += ((floorY>=1 ? 2.4 : Math.max(0,y-1.8)*0.6)-camLift)*Math.min(1,dt*4);
-  camera.position.set(x*0.55,4.2+camLift,6.5);
-  camera.lookAt(x*0.55,1+camLift*0.9,-6);
+  const pan = Math.sin(swing*Math.PI)*tr.side;   // camera sweeps towards the trail and back
+  camera.position.set(x*0.55+pan*1.0,4.2+camLift,6.5);
+  camera.lookAt(x*0.55+pan*4.5,1+camLift*0.9,-6);
   renderer.render(scene,camera);
 });
 window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed}; }};
