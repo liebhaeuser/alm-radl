@@ -55,8 +55,8 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 ## Wetter, Kühe und Wild
 - Kühe haben verschiedene Felle (gefleckt, Tiroler Grauvieh, braun, Pinzgauer). Der Bulle schnaubt manchmal Dampf aus den Nüstern.
 - Es kann Nebel aufziehen.
-- Ein Holzstamm über einem Bach liegt längs der Fahrtrichtung: einfach hinüberfahren (Bonus), seitlich abrutschen kostet ein Herz.
-- Ein Kuhgatter sperrt den Weg: drüberspringen.
+- Ein Baumstamm über einer trockenen Erdrinne liegt längs der Fahrtrichtung: einfach hinüberfahren (Bonus), seitlich abrutschen kostet ein Herz.
+- Ein Weiderost (Kuhgitter) liegt flach auf dem Weg: drüberspringen.
 - Ab etwa 100 m (Trail ab 50 m) huschen Rehe über den Weg, später auch Hirsche; ab 100 m kann ein Jäger queren. Rehe kann man überspringen, Hirsch und Jäger nicht.
 
 ## Veröffentlichen mit GitHub Pages

@@ -673,39 +673,38 @@ for(const x of [-4.15,4.15]){   // Grasränder
 
 // Bergketten im Hintergrund (ohne Nebel, schwenken in Kurven mit)
 const range = new THREE.Group(); scene.add(range);
-// Grat: ungleich verteilte Gipfel und Scharten, dazwischen immer feiner gezackt
+// Grat: wenige breite, weich gerundete Gipfel mit sanften Flanken
 function ridge(low,high,rough){
-  let pts = [], x = -190, peak = false;
-  while(x<190){
-    const h = peak ? high*(0.6+Math.random()*0.55) : low*(0.6+Math.random()*0.8);
-    pts.push([x,h]); x += 5+Math.random()*(peak?15:20); peak = !peak;
+  const peaks = []; let px = -210;
+  while(px<210){ peaks.push([px,high*(0.7+Math.random()*0.45),24+Math.random()*18]); px += 40+Math.random()*40; }
+  const ph = Math.random()*6.28, ph2 = Math.random()*6.28;
+  let hs = [];
+  for(let x=-190;x<=190;x+=4){
+    let h = low*0.8;
+    for(const [c,ph_,w] of peaks){
+      const d = Math.abs(x-c)/w; if(d>=1) continue;
+      const cosine = (1+Math.cos(Math.PI*d))/2;
+      h = Math.max(h, low+(ph_-low)*(0.4*cosine+0.6*Math.pow(1-d,1.5)));
+    }
+    hs.push([x,h+rough*0.1*(Math.sin(x*0.07+ph)+0.5*Math.sin(x*0.19+ph2))]);
   }
-  pts.push([190,low]);
-  // jede Flanke ist hell (steigt an) oder schattig (fällt ab)
-  pts = pts.map((p,i)=>[p[0],p[1],pts[i+1] && pts[i+1][1]>p[1]]);
-  for(let n=0,a=rough;n<3;n++,a*=0.55){
-    const next = [];
-    pts.forEach((p,i)=>{
-      next.push(p);
-      const q = pts[i+1];
-      if(q) next.push([(p[0]+q[0])/2+(Math.random()-0.5)*a*0.5,(p[1]+q[1])/2+(Math.random()-0.5)*a,p[2]]);
-    });
-    pts = next;
-  }
-  return pts;
+  for(let k=0;k<2;k++) hs = hs.map((p,i)=>[p[0],((hs[i-1]||p)[1]+p[1]*2+(hs[i+1]||p)[1])/4]);
+  return hs.map((p,i)=>[p[0],p[1],!!hs[i+1] && hs[i+1][1]>p[1]]);
 }
+function mix(a,b,t){ const A = new THREE.Color(a), B = new THREE.Color(b), c = new THREE.Color(a); c.r = A.r+(B.r-A.r)*t; c.g = A.g+(B.g-A.g)*t; c.b = A.b+(B.b-A.b)*t; return c; }
 function mountains(pts,z,lit,dark,snowline){
   const pos = [], col = [];
   const quad = (a,b,c,d,color)=>{
-    const k = new THREE.Color(color);
+    const k = typeof color==='number' ? new THREE.Color(color) : color;
     for(const [x,y,dz] of [a,b,c,a,c,d]){ pos.push(x,y,z+dz); col.push(k.r,k.g,k.b); }
   };
-  const depth = pts.map(p=>p[1]>snowline ? (p[1]-snowline)*(0.35+Math.random()*0.75) : 0);
+  const depth = pts.map(p=>p[1]>snowline ? (p[1]-snowline)*0.55 : 0);
   for(let i=0;i<pts.length-1;i++){
     const [x1,y1,up] = pts[i], [x2,y2] = pts[i+1];
-    quad([x1,-60,0],[x2,-60,0],[x2,y2,0],[x1,y1,0], up?lit:dark);
+    const t = Math.max(0,Math.min(1,0.5+(y2-y1)*0.28));   // slope decides light: soft transition instead of hard halves
+    quad([x1,-60,0],[x2,-60,0],[x2,y2,0],[x1,y1,0], mix(dark,lit,t));
     if(depth[i] || depth[i+1])
-      quad([x1,y1-depth[i],0.2],[x2,y2-depth[i+1],0.2],[x2,y2,0.2],[x1,y1,0.2], up?0xf7fafd:0xd3e0ee);
+      quad([x1,y1-depth[i],0.2],[x2,y2-depth[i+1],0.2],[x2,y2,0.2],[x1,y1,0.2], mix(0xd3e0ee,0xf7fafd,t));
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -713,7 +712,7 @@ function mountains(pts,z,lit,dark,snowline){
   const m = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide}));
   m.frustumCulled = false; range.add(m);
 }
-mountains(ridge(15,33,7),-165,0x9db4cd,0x819cba,21);   // hohe Felsgipfel mit Schnee
+mountains(ridge(15,42,7),-165,0x9db4cd,0x819cba,21);   // hohe Felsgipfel mit Schnee
 mountains(ridge(3,13,4),-148,0x6f9484,0x628576,99);    // bewaldete Vorberge
 const clouds = [];
 const white = new THREE.MeshBasicMaterial({color:0xffffff,fog:false});
@@ -789,8 +788,25 @@ for(let i=0;i<90;i++){ // Grasbüschel in der Wiese und am Wegrand
 flushStatics(108,7.2);
 for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   const g = new THREE.Group();
-  part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
-  for(const y of [0.4,0.75]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
+  const r = Math.random();   // now and then a different kind of fence
+  if(r<0.55){
+    part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
+    for(const y of [0.4,0.75]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
+  } else if(r<0.7){   // three rails, taller post
+    part(g,boxG,0x7a5a36,0.18,1.15,0.18,0,0.57,0);
+    for(const y of [0.3,0.62,0.94]) part(g,boxG,0xa5804f,0.08,0.09,3.6,0,y,-1.8,false);
+  } else if(r<0.82){   // crossed boards
+    part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
+    for(const y of [0.2,0.85]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
+    for(const k of [-1,1]) part(g,boxG,0xb08a58,0.07,0.08,3.75,0,0.52,-1.8,false).rotation.x = k*0.17;
+  } else if(r<0.92){   // low dry-stone wall
+    for(let j=0;j<7;j++) part(g,rockG,j%2?0x8b8d86:0x7a7c76,0.65,0.45+(j%3)*0.08,0.75,0,0.2,-0.25-j*0.52,false);
+    part(g,ballG,0x5f8f35,0.5,0.1,3.4,0,0.45,-1.8,false);
+  } else {   // weathered fence with a fallen rail
+    part(g,boxG,0x6c5030,0.18,0.9,0.18,0,0.45,0).rotation.z = 0.08;
+    part(g,boxG,0x9a7648,0.08,0.09,3.6,0,0.75,-1.8,false);
+    part(g,boxG,0x9a7648,0.08,0.09,2.0,0,0.2,-1.3,false).rotation.x = 0.35;
+  }
   g.position.set(x,0,10-i*3.6); stat(g);
 }
   flushStatics(108,21.6,'fence');
@@ -823,7 +839,7 @@ const wheels = [-0.65,0.65].map(z=>{
   return w;
 });
 // Farben: Rot und Türkis heben sich von Erde, Wiese, Schotter und Asphalt ab
-const C = {frame:0x12939a,jersey:0xe0243a,white:0xffffff,shorts:0x1c2340,skin:0xf0c29a,hair:0x6b3b1c,helmet:0xffc61a,pack:0x146c72,black:0x1d1d1d};
+const C = {frame:0x12939a,jersey:0xe0243a,jersey2:0x9c1226,white:0xffffff,shorts:0x1c2340,skin:0xf0c29a,hair:0x6b3b1c,helmet:0xffc61a,helmet2:0xd99a00,pack:0x146c72,black:0x1d1d1d};
 for(const [a,b] of [[[0,0.5,0.05],[0,0.98,0.2]],
   [[0,0.95,0.2],[0,0.98,-0.45]],[[0,0.5,0.05],[0,0.98,-0.45]],[[0,0.9,-0.555],[0,1.18,-0.5]]]) tube(bike,C.frame,a,b,0.085);
 for(const s of [-0.12,0.12]){
@@ -847,7 +863,20 @@ const torsoG = new THREE.CylinderGeometry(0.25,0.18,0.56,14);
 const torso = part(rider,torsoG,C.jersey,1,1,0.75,0,0.31,-0.09); torso.rotation.x = -0.3;
 part(rider,ballG,C.shorts,0.38,0.24,0.32,0,0.03,0);
 part(rider,ballG,C.jersey,0.58,0.24,0.34,0,0.56,-0.17);                               // Schultern
-part(rider,boxG,C.white,0.4,0.09,0.2,0,0.32,0.03).rotation.x = -0.3;   // Trikotstreifen
+part(rider,boxG,C.white,0.4,0.07,0.2,0,0.4,0.03).rotation.x = -0.3;    // Trikotstreifen
+{ // Rückentaschen, Bergemblem und Kragen
+  const back = (h,out)=>[0.31+h*0.955+((0.215+0.125*h)*0.75+out)*0.2955, -0.09-0.2955*h+((0.215+0.125*h)*0.75+out)*0.955];
+  for(const x of [-0.12,0,0.12]){
+    const [y,z] = back(-0.17,0.01);
+    part(rider,boxG,C.jersey2,0.1,0.09,0.05,x*1.05,y,z).rotation.x = -0.3;
+    const [y2,z2] = back(-0.115,0.012);
+    part(rider,boxG,C.white,0.1,0.015,0.052,x*1.05,y2,z2).rotation.x = -0.3;
+  }
+  const [ey,ez] = back(0.14,0.01);
+  part(rider,coneG,C.white,0.17,0.14,0.02,0,ey,ez).rotation.x = -0.3;
+  part(rider,coneG,C.jersey2,0.09,0.07,0.022,0.045,ey-0.02,ez+0.003).rotation.x = -0.3;
+  part(rider,cylG,C.white,0.3,0.05,0.26,0,0.6,-0.2);   // Kragen
+}
 tube(rider,C.skin,[0,0.6,-0.2],[0,0.74,-0.22],0.13);                                  // Hals
 part(rider,ballG,C.skin,0.35,0.37,0.35,0,0.86,-0.23);
 for(const s of [-1,1]) part(rider,ballG,C.skin,0.07,0.1,0.07,s*0.18,0.84,-0.23);      // Ohren
@@ -858,6 +887,16 @@ const domeG = new THREE.SphereGeometry(0.5,18,9,0,Math.PI*2,0,Math.PI/2);
 part(rider,domeG,C.helmet,0.46,0.4,0.52,0,0.91,-0.23);
 part(rider,domeG,C.white,0.1,0.43,0.54,0,0.91,-0.23);                                 // Streifen
 for(const s of [-1,1]) part(rider,ballG,C.black,0.04,0.05,0.16,s*0.13,1.05,-0.13);    // Lüftung
+for(const s of [-1,1]){   // diagonal ridges, rear vents, chin strap
+  part(rider,domeG,C.helmet2,0.1,0.43,0.54,0,0.91,-0.23).rotation.y = s*0.62;
+  part(rider,ballG,C.black,0.05,0.05,0.1,s*0.1,1.0,-0.01);
+  tube(rider,C.black,[s*0.2,0.9,-0.2],[s*0.14,0.76,-0.3],0.013);
+}
+part(rider,ballG,C.black,0.05,0.05,0.1,0,1.03,-0.03);
+part(rider,cylG,C.helmet2,0.47,0.05,0.53,0,0.9,-0.23);                                 // Randband
+part(rider,ballG,C.helmet,0.22,0.16,0.2,0,0.93,0.03);                                   // Hinterkopf-Schale
+part(rider,ballG,C.black,0.08,0.06,0.04,0,0.89,0.09);                                  // Verstellrad
+part(rider,boxG,C.helmet2,0.3,0.03,0.14,0,0.88,-0.5).rotation.x = 0.18;               // Schirm
 
 // Beine treten: Fuß kreist mit der Kurbel, das Knie wird daraus berechnet
 const joint = new THREE.Vector3(), dir = new THREE.Vector3();
@@ -905,7 +944,7 @@ function arms(){
 arms();
 
 // Mädchen oder Bub: eigene Farben, der Bub ohne Pferdeschwanz
-const BOY = {jersey:0x2456d6,helmet:0xff7a1a,hair:0xc79a4a};
+const BOY = {jersey:0x2456d6,jersey2:0x143a94,helmet:0xff7a1a,helmet2:0xc2500a,hair:0xc79a4a};
 const outfit = Object.keys(BOY).map(key=>{
   const parts = []; bike.traverse(m=>{ if(m.isMesh && m.material===mat(C[key])) parts.push(m); });
   return {key,parts};
@@ -1134,22 +1173,44 @@ function makeRoot(g){   // roots crossing the path
   }
 }
 const LOGH = 0.7, LOGLEN = 12;   // a log lying along the path over a stream: you ride across it
-function makeLogBridge(g){
-  part(g,boxG,0x3f86c4,3.4,0.04,LOGLEN+1.2,0,0.02,-LOGLEN/2,false);
-  part(g,boxG,0x8cc4ea,1.1,0.05,LOGLEN*0.6,0.9,0.025,-LOGLEN*0.55,false);
-  for(const z of [0.5,-LOGLEN-0.5]) part(g,boxG,0x5a4229,3.7,0.1,0.5,0,0.05,z,false);   // muddy banks
-  part(g,cylG,0x6b4a2b,0.8,LOGLEN+0.8,0.8,0,0.3,-LOGLEN/2).rotation.x = Math.PI/2;
-  for(const z of [0.4,-LOGLEN-0.4]) part(g,cylG,0xd9b27a,0.66,0.03,0.66,0,0.3,z).rotation.x = Math.PI/2;
+function makeLogBridge(g){   // a dry gully across the path with a fallen tree lying along it
+  part(g,boxG,0x3a2b1f,3.4,0.04,LOGLEN+1.2,0,0.02,-LOGLEN/2,false);                       // dark earth bottom
+  part(g,boxG,0x4a3828,1.2,0.05,LOGLEN*0.7,-0.9,0.025,-LOGLEN*0.5,false);
+  for(const z of [0.5,-LOGLEN-0.5]) part(g,boxG,0x5a4229,3.7,0.1,0.5,0,0.05,z,false);   // earth banks
+  for(const x of [-1.78,1.78]) part(g,boxG,0x4a3828,0.18,0.1,LOGLEN+1.2,x,0.05,-LOGLEN/2,false);   // gully walls
+  for(let i=0;i<9;i++){   // stones and roots in the gully
+    const z = -0.8-i*(LOGLEN-1)/9, x = (i%3-1)*1.05+((i*7)%5-2)*0.08;
+    part(g,rockG,i%2?0x7b7d77:0x8b8d86,0.32+(i%3)*0.1,0.22,0.32+(i%2)*0.14,x,0.12,z,false);
+  }
+  const R = 0.4, y0 = 0.3, L = LOGLEN+0.8;
+  part(g,cylG,0x6b4a2b,0.8,L,0.8,0,y0,-LOGLEN/2).rotation.x = Math.PI/2;
+  for(const [a,c] of [[0.55,0x4f351e],[-0.55,0x4f351e],[0,0x7d5a36]]){   // bark ridges
+    const m = part(g,boxG,c,0.1,0.1,L-0.2,Math.sin(a)*R*0.98,y0+Math.cos(a)*R*0.98,-LOGLEN/2); m.rotation.z = -a;
+  }
+  for(let i=0;i<4;i++){   // bark patches and knots
+    const z = -1.4-i*2.9, k = i%2?1:-1;
+    part(g,ballG,0x5a3d22,0.34,0.22,0.5,k*0.38,y0+0.2,z);
+    part(g,ballG,0xd9b27a,0.12,0.1,0.12,k*0.5,y0+0.2,z);
+  }
+  for(const [z,k] of [[-3.2,-1],[-8.4,1]]){   // broken branch stubs on the sides
+    tube(g,0x5a3d22,[k*0.34,y0+0.1,z],[k*0.78,y0+0.32,z],0.07);
+    part(g,cylG,0xd9b27a,0.12,0.03,0.12,k*0.8,y0+0.33,z);
+  }
+  for(const z of [0.4,-LOGLEN-0.4]){   // cut ends with rings
+    part(g,cylG,0xd9b27a,0.68,0.03,0.68,0,y0,z).rotation.x = Math.PI/2;
+    part(g,cylG,0xb98c52,0.42,0.04,0.42,0,y0,z+(z>0?0.01:-0.01)).rotation.x = Math.PI/2;
+    part(g,cylG,0xd9b27a,0.18,0.05,0.18,0,y0,z+(z>0?0.02:-0.02)).rotation.x = Math.PI/2;
+  }
   for(let i=0;i<5;i++) part(g,ballG,0x5f8f35,0.5,0.1,0.4,(i%2?0.12:-0.12),0.68,-1.2-i*2.4);   // moss
 }
-function makeGate(g){   // wooden pasture gate across the whole road: jump over it
-  for(const x of [-3.75,3.75]) part(g,boxG,0x6b4a2b,0.28,1.25,0.28,x,0.62,0);
-  for(const y of [0.3,0.62,0.92]) part(g,boxG,y>0.9 ? 0xf2e9d8 : 0xb98c52,7.5,0.14,0.1,0,y,0);
-  for(const x of [-1.9,0,1.9]) part(g,boxG,0xb98c52,0.1,0.8,0.08,x,0.6,0);
-  for(const [x,r] of [[-2.8,0.52],[2.8,-0.52]]) part(g,boxG,0x8f6a3c,0.09,1.45,0.07,x,0.6,0.03).rotation.z = r;
+function makeGate(g){   // cattle grid: steel bars over a dark pit, flat on the ground across the whole road
+  part(g,boxG,0x1b1612,7.6,0.02,1.1,0,0.02,0,false);
+  for(const z of [-0.62,0.62]) part(g,boxG,0x8b8d86,7.8,0.1,0.2,0,0.05,z);
+  for(let i=0;i<8;i++) part(g,cylG,i%2?0x7a8088:0x676d75,0.07,7.5,0.07,0,0.13,-0.5+i*0.143).rotation.z = Math.PI/2;
+  for(const x of [-3.95,3.95]) for(const z of [-0.62,0.62]) part(g,boxG,0xf2c230,0.2,0.07,0.2,x,0.1,z);
 }
 const KINDS = {
-  gate:{w:3.85,d:0.25,h:0.95,make:makeGate},
+  gate:{w:3.85,d:0.6,h:0.3,make:makeGate},
   logbridge:{w:1.7,d:LOGLEN/2,h:0,make:makeLogBridge},
   root:{w:1.9,d:0.7,h:0,make:makeRoot},
   rock:{w:0.5,d:0.5,h:0.95,make(g){
@@ -1178,8 +1239,13 @@ const KINDS = {
     part(g,cylG,0x6b4a2b,0.6,2.4,0.6,0,0.3,0).rotation.z = Math.PI/2;
     for(const x of [-1.21,1.21]) part(g,cylG,0xd9b27a,0.48,0.03,0.48,x,0.3,0).rotation.z = Math.PI/2;
   }},
-  puddle:{w:1,d:0.9,h:0.15,make(g){
-    part(g,cylG,0x3f86c4,2,0.04,1.8,0,0.02,0,false); part(g,cylG,0x8cc4ea,0.9,0.05,0.5,-0.25,0.025,-0.25,false);
+  puddle:{w:1,d:0.9,h:0.15,make(g){   // irregular muddy water with a wet rim and a few pebbles
+    part(g,ballG,0x5a4430,2.5,0.07,2.0,0,0.0,0,false);
+    part(g,ballG,0x4b3a2a,1.9,0.08,1.5,0.1,0.01,0.05,false);
+    part(g,ballG,0x7f98a6,1.6,0.09,1.15,0.05,0.02,0,false);
+    part(g,ballG,0x6d8696,0.9,0.1,0.7,-0.45,0.025,0.2,false);
+    part(g,ballG,0xb9cdd8,0.5,0.1,0.18,0.25,0.035,-0.2,false).rotation.y = 0.4;
+    for(const [x,z,r] of [[-1.05,0.55,0.16],[0.95,-0.62,0.13],[1.1,0.4,0.1],[-0.8,-0.7,0.12]]) part(g,rockG,0x8b8d86,r,r*0.6,r,x,0.04,z,false);
   }},
   ditch:{w:4,d:0.9,h:0.3,make(g){
     part(g,boxG,0x33251a,8,0.04,1.8,0,0.02,0,false); for(const z of [-0.95,0.95]) part(g,boxG,0x8a6a45,8,0.1,0.14,0,0.04,z,false);
@@ -1317,7 +1383,7 @@ function spawnRow(z,at){
   else if(dist>45 && rnd()<0.1) addFlock(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // Hühner mit Hahn
   else if(dist>35 && rnd()<0.09) addSeesaw(z,lanes[Math.floor(rnd()*3)]);
   else if(dist>90 && rnd()<0.07) addGame(z,dist);
-  else if(dist>80 && rnd()<0.07){ add('gate',0,z); [1.1,1.5,1.1].forEach((h,i)=>add('apple',0,z+2.6-i*2.6,h)); }   // pasture gate to jump over
+  else if(dist>80 && rnd()<0.07){ add('gate',0,z); [0.9,1.4,0.9].forEach((h,i)=>add('apple',0,z+2.6-i*2.6,h)); }   // cattle grid to jump over
   else if(dist>150 && rnd()<0.07) addLogBridge(z);   // a stream with a log across
   else if(dist>200 && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // fährt langsam vor einem her, man überholt
   else lanes.forEach((lx,i)=>{
