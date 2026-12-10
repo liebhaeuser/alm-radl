@@ -814,7 +814,8 @@ function makeRoot(g){   // roots crossing the path
   }
 }
 const LOGH = 0.7, LOGLEN = 12;   // a log lying along the path over a stream: you ride across it
-function makeLogBridge(g){   // a dry gully across the path with a fallen tree lying along it
+function makeLogBridge(g,v){
+  const LOGLEN = v===1 ? 4 : 12;   // v 1: a short gully you can also jump across   // a dry gully across the path with a fallen tree lying along it
   part(g,boxG,0x3a2b1f,8.6,0.04,LOGLEN+1.2,0,0.02,-LOGLEN/2,false);                       // dark earth bottom
   for(const x of [-2.6,0.2,2.9]) part(g,boxG,0x4a3828,1.4,0.05,LOGLEN*0.7,x,0.025,-LOGLEN*0.5,false);
   for(const z of [0.5,-LOGLEN-0.5]) part(g,boxG,0x5a4229,8.8,0.1,0.5,0,0.05,z,false);   // earth banks
@@ -842,7 +843,15 @@ function makeLogBridge(g){   // a dry gully across the path with a fallen tree l
     part(g,cylG,0xb98c52,0.42,0.04,0.42,0,y0,z+(z>0?0.01:-0.01)).rotation.x = Math.PI/2;
     part(g,cylG,0xd9b27a,0.18,0.05,0.18,0,y0,z+(z>0?0.02:-0.02)).rotation.x = Math.PI/2;
   }
-  for(let i=0;i<5;i++) part(g,ballG,0x5f8f35,0.5,0.1,0.4,(i%2?0.12:-0.12),0.68,-1.2-i*2.4);   // moss
+  for(let i=0;i<Math.floor(LOGLEN/2.4);i++) part(g,ballG,0x5f8f35,0.5,0.1,0.4,(i%2?0.12:-0.12),0.68,-1.2-i*2.4);   // moss
+  const sx = (v===1?-1:1)*5.0, sz = -LOGLEN*0.5;   // the stump the tree fell from, beside the path
+  part(g,cylG,0x6b4a2b,1.0,1.1,1.0,sx,0.55,sz); part(g,cylG,0xd9b27a,0.86,0.04,0.86,sx,1.11,sz); part(g,cylG,0xb98c52,0.5,0.05,0.5,sx,1.12,sz);
+  part(g,boxG,0x6b4a2b,0.22,0.7,0.22,sx+0.28,1.3,sz+0.1).rotation.z = 0.35;   // splintered top
+  for(let i=0;i<5;i++){ const a = i*1.26, rx = Math.cos(a), rz = Math.sin(a); tube(g,0x5a3d22,[sx+rx*0.35,0.35,sz+rz*0.35],[sx+rx*1.15,0.04,sz+rz*1.15],0.1); }   // roots
+  for(const [dx,dz,k] of [[-1.6,0.9,1],[-2.4,-0.6,-1],[1.5,1.4,1]]) tube(g,0x5a3d22,[sx+dx,0.08,sz+dz],[sx+dx+k*0.9,0.2,sz+dz+0.5],0.07);   // branches on the grass
+  const wz = -LOGLEN-3;   // warning: stones and a sign before the gully
+  for(const x of [-3.7,3.7]) part(g,rockG,0x8b8d86,0.8,0.5,0.8,x,0.25,wz);
+  part(g,boxG,0x6b4a2b,0.12,1.3,0.12,-3.7,0.65,wz+0.9); part(g,boxG,0xf2e9d8,0.9,0.45,0.06,-3.7,1.3,wz+0.9); part(g,boxG,0xc8442f,0.9,0.1,0.07,-3.7,1.3,wz+0.9);
 }
 const BR_L = 3.6, BR_H = 0.6, brH = z => Math.abs(z)<BR_L/2 ? BR_H*Math.pow(Math.cos(Math.PI*z/BR_L),2) : 0;   // hump of the brook bridge
 function makeBrook(g,v){   // a brook across the whole field with an arched wooden bridge as wide as the road
@@ -1006,12 +1015,16 @@ let jumpBuf = 0, logWob = 0, wasHigh = false;
 const PROG = 2.5;
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300};
+const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer'];
 let enabled = {}, unlockAt = {}, curDist = 0, lastKinds = new Set();
 const on = f => enabled[f] && curDist>unlockAt[f];
 function newCast(seed){
   const r = seeded(seed+4); enabled = {}; unlockAt = {};
   for(const f in FEATS){ enabled[f] = r()<0.8; unlockAt[f] = FEATS[f]*(0.6+r()*0.9); }
-  if(!enabled.game && !enabled.hunter && !enabled.stag) enabled.game = true;
+  const order = MOVERS.slice();   // only some of the moving things show up in a run
+  for(let i=order.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [order[i],order[j]] = [order[j],order[i]]; }
+  const keep = new Set(order.slice(0,3+Math.floor(r()*3)));
+  for(const f of MOVERS) if(!keep.has(f)) enabled[f] = false;
   lastKinds = new Set();
 }
 let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.random;   // fog comes by distance (metres) from a seeded generator
@@ -1183,8 +1196,9 @@ function addBrook(z,lanes,trail){
   if(!trail) for(let k=0;k<3;k++) add('apple',lanes[i],z+4.5-k*1.3,0.9);
 }
 function addLogBridge(z){
-  add('logbridge',0,z); skip = 1;
-  for(const d of [2.5,6,9.5]) add('apple',0,z-d,LOGH+0.9);
+  const v = rnd()<0.4 ? 1 : 0, th = add('logbridge',0,z,0,v); th.len = v ? 4 : LOGLEN; skip = 1;
+  if(v) for(const d of [1.2,2.8]) add('apple',0,z-d,1.9);   // short gully: apples in the jump arc
+  else for(const d of [2.5,6,9.5]) add('apple',0,z-d,LOGH+0.9);
 }
 function addRamp(z,lx,at){
   const ramp = add('ramp',lx,z); skip = 2;
@@ -1548,18 +1562,18 @@ function update(dt){
     if(p.z>=-0.4 && p.z-t.len<=0.4 && dx<hw){ if(y>=DECK_H-0.8){ floorY = DECK_H; onNarrow = !!t.narrow; } else below = true; }
     else if(t.narrow && wasNarrow && p.z>=-0.4 && p.z-t.len<=0.4 && dx<1.3 && y>=DECK_H-0.8) fellOff = true;
   }
-  let onLog = false, inWater = false;
+  let onLog = false, inWater = false, hitT = null;
   for(const t of things) if(t.kind==='logbridge'){
     const p = t.g.position;
-    if(p.z>=-0.4 && p.z-LOGLEN<=0.4){
-      if(Math.abs(p.x-x)<0.45 && y>=0.3){ onLog = true; t.rode = true; x += (p.x-x)*Math.min(1,dt*3); }   // the log gently pulls you to its middle
-      else if(Math.abs(p.x-x)<1.6 && y<0.3) inWater = true;
-    } else if(t.rode && !t.paid && p.z-LOGLEN>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); mp('log',1); SFX.trick(); }
+    if(p.z>=-0.4 && p.z-(t.len||LOGLEN)<=0.4){
+      if(Math.abs(p.x-x)<0.45-0.06*rainLevel && y>=0.3){ onLog = true; t.rode = true; x += (p.x-x)*Math.min(1,dt*3*(1-0.6*rainLevel)); }   // the log gently pulls you to its middle
+      else if(y<0.3){ inWater = true; hitT = t; }   // the gully spans the whole road
+    } else if(t.rode && !t.paid && p.z-(t.len||LOGLEN)>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); mp('log',1); SFX.trick(); }
   }
   for(const t of things) if(t.kind==='brook' && Math.abs(t.g.position.z)<0.95 && Math.abs(x-t.bx)>t.hw && y<0.3 && safe===0) hurt();   // into the brook beside the bridge
   if(onLog && floorY<LOGH) floorY = LOGH;
   logWob += ((onLog?1:0)-logWob)*Math.min(1,dt*6);
-  if(inWater && safe===0) hurt();
+  if(inWater && safe===0){ hurt(); if(hitT){ hitT.rode = false; hitT.g.position.z += (hitT.len||LOGLEN)+1; } }   // after a fall you are set down on the far side
   if(fellOff && safe===0){ hurt(); wasNarrow = false; }   // vom schmalen Steg gerutscht
   wasNarrow = onNarrow;
   let bump = 0;
@@ -1648,7 +1662,7 @@ function update(dt){
       // bei den ersten zwei Rampen zeigt ein Pfeil, wann man wischen muss
       if(!t.used && !t.hinted && hints<2 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; pop('⬆',450); }
     } else if(t.kind==='logbridge'){
-      gone = p.z-LOGLEN>10;
+      gone = p.z-(t.len||LOGLEN)>10;
     } else if(t.kind==='deck'){
       gone = p.z-t.len>10;
       const under = p.z>-3 && p.z-t.len<7 && Math.abs(p.x-x)<1.6 && y<DECK_H-0.8;
@@ -1680,7 +1694,7 @@ function update(dt){
   if(grounded) cadence += (2.5+speed*0.14)*dt;   // in der Luft wird nicht getreten
   pedal(cadence);
   ponytail.rotation.x = -0.5+Math.sin(time*11)*0.12;
-  bike.rotation.z = -dx*1.8 - curve*0.07 + Math.sin(time*7.5)*0.1*logWob;   // balancing sway on the log
+  bike.rotation.z = -dx*1.8 - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
   steerYaw = -Math.max(-0.35,Math.min(0.35,dx*3.5));
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;

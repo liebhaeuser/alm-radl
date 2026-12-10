@@ -86,3 +86,5 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Auf dem Holzsteg (erhöhte Strecke) sitzen manchmal Hühner und ein Hahn; man springt über sie.
 - Power-ups auf dem Weg: Magnet (lila, zieht Äpfel an, 12 s), Sprungschuhe (gelb, höherer Sprung, 12 s) und Schutzschild (blau, fängt einen Treffer ab, bis 20 s). Die Restzeit steht oben in der Mitte.
 - Tagesaufgaben im Menü: drei Aufgaben pro Tag (gleich für alle), je +50 Punkte; sie zählen für die Trick-Freischaltung.
+- Baumstamm-Schlucht: reicht über die ganze Straße; es gibt eine kurze (4 m, überspringbar) und die lange mit Stamm. Daneben steht der Stumpf mit Wurzeln, davor Steine und ein Schild. Nach einem Sturz wird man hinter der Schlucht abgesetzt. Bei Regen ist der Stamm rutschiger.
+- Pro Runde kommen nur 3 bis 5 der beweglichen Gruppen (Hühner, Schafe, Wanderer, Wild, Jäger, Stier, Hirsch, Hund, Traktor, Anhänger) vor.
