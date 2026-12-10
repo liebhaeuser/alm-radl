@@ -96,3 +96,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Neu: Schutzschild hält 3 Treffer, größer, Anzeige mit Resttreffern; schnelleres Treten bei höherem Tempo; Vorderrad schwenkt beim Lenken mit; START-Transparent beim Countdown; Power-ups weichen Hindernissen (auch beweglichen) aus und sind nie unerreichbar; Countdown-Anstieg wieder entfernt.
 - Fix: Fahrer wackelte nach Kollision mit Heuballen (Schluchtsturz-Animation wurde fälschlich ausgelöst).
 - Test-Schalter im Menü: Schlucht am Anfang (3 Schluchten nach 40, 110, 180 m). Später entfernen.
+- Geändert: Baumstamm liegt einfach auf der Straße (keine Schlucht mehr): drauf springen = Balancieren +20, direkt hineinfahren = Herz weg. Schlucht, Warnschild und Schlucht-Test-Schalter entfernt.

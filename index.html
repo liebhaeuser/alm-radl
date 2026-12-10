@@ -66,7 +66,6 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
   <button id="back" class="plain" hidden>Zurück</button>
   <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
-  <button id="testgully" class="plain"></button>
   <button id="resetall" class="plain">⟲ Zurücksetzen (nur zum Testen)</button>
   <p id="note"></p>
   <pre id="log" hidden></pre>
@@ -1193,15 +1192,7 @@ function makeRoot(g){   // roots crossing the path
 }
 const LOGH = 0.7, LOGLEN = 12;   // a log lying along the path over a stream: you ride across it
 function makeLogBridge(g,v){
-  const LOGLEN = v===1 ? 4 : v===2 ? 20 : 12;   // v 1: a short gully you can also jump across   // a dry gully across the path with a fallen tree lying along it
-  part(g,boxG,0x3a2b1f,8.0,0.04,LOGLEN+1.2,0,0.02,-LOGLEN/2,false);                       // dark earth bottom
-  for(const x of [-2.6,0.2,2.9]) part(g,boxG,0x4a3828,1.4,0.05,LOGLEN*0.7,x,0.025,-LOGLEN*0.5,false);
-  for(const z of [0.5,-LOGLEN-0.5]) part(g,boxG,0x5a4229,8.2,0.1,0.5,0,0.05,z,false);   // earth banks
-  for(const x of [-3.95,3.95]) part(g,boxG,0x4a3828,0.18,0.1,LOGLEN+1.2,x,0.05,-LOGLEN/2,false);   // gully walls
-  for(let i=0;i<9;i++){   // stones and roots in the gully
-    const z = -0.8-i*(LOGLEN-1)/9, x = (i%3-1)*2.7+((i*7)%5-2)*0.25;
-    part(g,rockG,i%2?0x7b7d77:0x8b8d86,0.32+(i%3)*0.1,0.22,0.32+(i%2)*0.14,x,0.12,z,false);
-  }
+  // a fallen tree lying along the road (no pit): jump onto it and balance for points
   const R = 0.4, y0 = 0.3, L = LOGLEN+0.8;
   part(g,cylG,0x6b4a2b,0.8,L,0.8,0,y0,-LOGLEN/2).rotation.x = Math.PI/2;
   for(const [a,c] of [[0.55,0x4f351e],[-0.55,0x4f351e],[0,0x7d5a36]]){   // bark ridges
@@ -1222,14 +1213,11 @@ function makeLogBridge(g,v){
     part(g,cylG,0xd9b27a,0.18,0.05,0.18,0,y0,z+(z>0?0.02:-0.02)).rotation.x = Math.PI/2;
   }
   for(let i=0;i<Math.floor(LOGLEN/2.4);i++) part(g,ballG,0x5f8f35,0.5,0.1,0.4,(i%2?0.12:-0.12),0.68,-1.2-i*2.4);   // moss
-  const sx = (v===1?-1:1)*5.0, sz = -LOGLEN*0.5;   // the stump the tree fell from, beside the path
+  const sx = 5.0, sz = -LOGLEN*0.5;   // the stump the tree fell from, beside the path
   part(g,cylG,0x6b4a2b,1.0,1.1,1.0,sx,0.55,sz); part(g,cylG,0xd9b27a,0.86,0.04,0.86,sx,1.11,sz); part(g,cylG,0xb98c52,0.5,0.05,0.5,sx,1.12,sz);
   part(g,boxG,0x6b4a2b,0.22,0.7,0.22,sx+0.28,1.3,sz+0.1).rotation.z = 0.35;   // splintered top
   for(let i=0;i<5;i++){ const a = i*1.26, rx = Math.cos(a), rz = Math.sin(a); tube(g,0x5a3d22,[sx+rx*0.35,0.35,sz+rz*0.35],[sx+rx*1.15,0.04,sz+rz*1.15],0.1); }   // roots
   const so = sx>0 ? 1 : -1; for(const [dx,dz,k] of [[0.9,0.9,1],[1.7,-0.6,1],[1.2,1.4,1]]) tube(g,0x5a3d22,[sx+so*dx,0.08,sz+dz],[sx+so*(dx+k*0.9),0.2,sz+dz+0.5],0.07);   // branches lie outside the fence   // branches on the grass
-  const wz = 4.5;   // warning: stones and a sign before the gully
-  for(const x of [-3.7,3.7]) part(g,rockG,0x8b8d86,0.8,0.5,0.8,x,0.25,wz);
-  part(g,boxG,0x6b4a2b,0.12,1.3,0.12,-3.7,0.65,wz); part(g,boxG,0xf2e9d8,0.9,0.45,0.06,-3.7,1.3,wz); part(g,boxG,0xc8442f,0.9,0.1,0.07,-3.7,1.3,wz);
 }
 const BR_L = 3.6, BR_H = 0.6, brH = z => Math.abs(z)<BR_L/2 ? BR_H*Math.pow(Math.cos(Math.PI*z/BR_L),2) : 0;   // hump of the brook bridge
 function makeBrook(g,v){   // a brook across the whole field with an arched wooden bridge as wide as the road
@@ -1392,10 +1380,10 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
-let jumpBuf = 0, logWob = 0, wasHigh = false, fallK = 0, gullyHint = 0; try{ gullyHint = +localStorage.getItem('almradl-gully')||0; }catch{}
+let jumpBuf = 0, logWob = 0, wasHigh = false;
 const PROG = 2.5;
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
-const FULLW = new Set(['ditch','gate','logbridge','brook','tree','narrow']);
+const FULLW = new Set(['ditch','gate','brook','tree','narrow']);
 function powBlocked(lx,z,self){   // true if something solid is, or could be, in the way of a power-up at this spot
   for(const o of things){
     if(o===self || !o.g || o.kind==='apple' || o.kind==='power' || o.kind==='deck' || o.amb) continue;
@@ -1520,10 +1508,7 @@ function spawnTrail(z,at,lanes,free,dist){
   }
 }
 const COMPOUND = new Set(['ramp','deck','logbridge']);
-let testGully = false; try{ testGully = localStorage.getItem('almradl-testgully')==='1'; }catch{}   // TEMPORARY test switch: gullies early
-let testGullies = 0;
 function spawnRow(z,at){   // the same obstacle never comes twice in direct succession
-  if(testGully && !net.race && testGullies<3 && at>=40+testGullies*70){ testGullies++; addLogBridge(z); return; }
   const n = things.length, sk = skip;
   spawnRow0(z,at);
   const pu = things.slice(n).filter(t=>t.kind==='puddle');
@@ -1591,10 +1576,8 @@ function addBrook(z,lanes,trail){
   if(!trail) for(let k=0;k<3;k++) add('apple',lanes[i],z+4.5-k*1.3,0.9);
 }
 function addLogBridge(z){
-  let v = rnd()<0.4 ? 1 : 0; if(!v && (net.race ? Math.min(26,12+nextAt*0.01) : pace())>=19) v = 2;   // at high speed the gully is longer
-  const th = add('logbridge',0,z,0,v); th.len = v===1 ? 4 : v===2 ? 20 : LOGLEN; skip = v===2 ? 2 : 1;
-  if(v) for(const d of [1.2,2.8]) add('apple',0,z-d,1.9);   // short gully: apples in the jump arc
-  else for(const d of (v===2 ? [2.5,7,11.5,16] : [2.5,6,9.5])) add('apple',0,z-d,LOGH+0.9);
+  const th = add('logbridge',0,z,0,0); th.len = LOGLEN; skip = 1;
+  for(const d of [2.5,6,9.5]) add('apple',0,z-d,LOGH+0.9);   // apples above the log
 }
 function addRamp(z,lx,at){
   const ramp = add('ramp',lx,z); skip = 2;
@@ -1743,7 +1726,7 @@ function reset(seed=Date.now()|0){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0; testGullies = 0;
+  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
@@ -1914,10 +1897,6 @@ function setLevel(n){
   $('lvl0').classList.toggle('on',n===0); $('lvl1').classList.toggle('on',n===1); $('lvl0').setAttribute('aria-pressed',n===0); $('lvl1').setAttribute('aria-pressed',n===1); loadBest();
 }
 $('lvl0').onclick = ()=>setLevel(0); $('lvl1').onclick = ()=>setLevel(1); setLevel(level);
-// TEMPORARY test button: gullies right at the start of a run
-const showTG = ()=>{ $('testgully').textContent = '🕳 Test: Schlucht am Anfang: '+(testGully?'an':'aus'); };
-$('testgully').onclick = ()=>{ testGully = !testGully; try{ localStorage.setItem('almradl-testgully',testGully?'1':'0'); }catch{} showTG(); };
-showTG();
 // TEMPORARY test button: wipes points, unlocked tricks, missions and settings
 $('resetall').onclick = ()=>{ if(!confirm('Alle gespeicherten Punkte, Tricks, Aufgaben und Einstellungen löschen?')) return; try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('tilt').onclick = ()=>start('tilt');
@@ -1977,14 +1956,12 @@ function update(dt){
     const p = t.g.position;
     if(p.z>=-0.4 && p.z-(t.len||LOGLEN)<=0.4){
       if(Math.abs(p.x-x)<0.45-0.06*rainLevel && y>=0.3){ onLog = true; t.rode = true; x += (p.x-x)*Math.min(1,dt*3*(1-0.6*rainLevel)); }   // the log gently pulls you to its middle
-      else if(y<0.3){ inWater = true; hitT = t; }   // the gully spans the whole road
-    } else if(gullyHint<2 && !t.hinted && p.z<-0.4 && p.z>-speed*1.6 && !net.race){ t.hinted = true; gullyHint++; try{ localStorage.setItem('almradl-gully',gullyHint); }catch{} pop('⬆ Auf den Stamm!',1400);
+      else if(Math.abs(p.x-x)<0.6 && y<0.3 && !t.rode && !t.hit && safe===0){ t.hit = true; hurt(); }   // riding straight into the log without jumping
     } else if(t.rode && !t.paid && p.z-(t.len||LOGLEN)>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); mp('log',1); SFX.trick(); }
   }
   for(const t of things) if(t.kind==='brook' && Math.abs(t.g.position.z)<0.95 && Math.abs(x-t.bx)>t.hw && y<0.3 && safe===0) hurt();   // into the brook beside the bridge
   if(onLog && floorY<LOGH) floorY = LOGH;
   logWob += ((onLog?1:0)-logWob)*Math.min(1,dt*6);
-  if(inWater && safe===0){ hurt(); if(hitT){ hitT.rode = false; hitT.fall = true; } }   // you tumble through the pit and climb out at the far end
   if(fellOff && safe===0){ hurt(); wasNarrow = false; }   // vom schmalen Steg gerutscht
   wasNarrow = onNarrow;
   let bump = 0;
@@ -2079,7 +2056,6 @@ function update(dt){
       // bei den ersten zwei Rampen zeigt ein Pfeil, wann man wischen muss
       if(!t.used && !t.hinted && hints<2 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; pop('⬆',450); }
     } else if(t.kind==='logbridge'){
-      if(t.fall){ p.z += move*3; if(p.z-(t.len||LOGLEN)>0.4) t.fall = false; }   // rushes past while you are down in the pit
       gone = p.z-(t.len||LOGLEN)>10;
     } else if(t.kind==='deck'){
       gone = p.z-t.len>10;
@@ -2112,8 +2088,7 @@ function update(dt){
   if(grounded) cadence += (2.5+speed*0.3)*dt;   // in der Luft wird nicht getreten
   pedal(cadence);
   ponytail.rotation.x = -0.5+Math.sin(time*11)*0.12;
-  const falling = things.some(t=>t.kind==='logbridge' && t.fall);   // only the gully tumble (hay also uses .fall) fallK += ((falling?1:0)-fallK)*Math.min(1,dt*12);
-  bike.rotation.z = -dx*1.8 - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob + Math.sin(time*16)*0.7*fallK;   // balancing sway on the log
+    bike.rotation.z = -dx*1.8 - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
   steerYaw = -Math.max(-0.35,Math.min(0.35,dx*3.5));
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;
@@ -2436,7 +2411,7 @@ renderer.setAnimationLoop(now=>{
   tip(bike,nose,x,y+shake);
   // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)
   bike.position.x -= Math.sin(spin)*Math.sin(bike.rotation.y);
-  bike.position.y += 1-Math.cos(spin) - 0.3*fallK;
+  bike.position.y += 1-Math.cos(spin);
   bike.position.z -= Math.sin(spin)*Math.cos(bike.rotation.y);
   spread += ((free>=0 && free<0.5 ? 1 : 0)-spread)*Math.min(1,dt*14);
   rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
