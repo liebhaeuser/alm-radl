@@ -2063,6 +2063,7 @@ renderer.setAnimationLoop(now=>{
   bike.position.z -= Math.sin(spin)*Math.cos(bike.rotation.y);
   spread += ((free>=0 && free<0.5 ? 1 : 0)-spread)*Math.min(1,dt*14);
   rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
+  rider.rotation.x += 0.3*tsK; rider.position.y = 1.15+0.24*tsK; rider.position.z = 0.18-0.1*tsK;   // track stand: rider stands up on the pedals
   arms();
   bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose+spin;
   bend.value.set(curve*0.0022,hill*0.0011);

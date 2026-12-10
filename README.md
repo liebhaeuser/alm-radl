@@ -99,3 +99,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Geändert: Baumstamm liegt einfach auf der Straße (keine Schlucht mehr): drauf springen = Balancieren +20, direkt hineinfahren = Herz weg. Schlucht, Warnschild und Schlucht-Test-Schalter entfernt.
 - Neu: Trick Drehung (im hohen Sprung seitlich wischen, ab 350 Punkten), Kombi-Bonus bei mehreren Tricks pro Sprung, stärkere Schräglage in Kurven.
 - Neu: Trackstand beim Countdown (Rad wippt, Vorderrad eingedreht); Vorderrad dreht sich beim Wheelie nicht
+- Neu: Fahrer steht beim Trackstand (Countdown) auf den Pedalen
