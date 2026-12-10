@@ -831,7 +831,7 @@ function spawnTrail(z,at){
   }
 }
 function offerTrail(){   // sign at the junction, the mouth of the path a little further on
-  tr.side = trRnd()<0.5 ? -1 : 1; tr.state = 'offered'; tr.hold = 0; tr.said = false;
+  tr.side = trRnd()<0.5 ? -1 : 1; tr.state = 'offered'; tr.hold = 0; tr.said = false; tr.said2 = false;
   add(tr.side>0 ? 'signr' : 'signl',tr.side*3.7,-(tr.G-s));
   add('mouth',tr.side*5.4,-(tr.G+20-s));
 }
@@ -852,9 +852,10 @@ function trailStep(dt){
   if(net.race) return;
   if(tr.state==='offered'){
     if(!tr.said && tr.G-s<40){ tr.said = true; pop(tr.side>0 ? 'Trail →' : '← Trail',1100); }
-    if(s>tr.G+8 && s<tr.G+30 && floorY===0 && y<1.5 && x*tr.side>2.6) tr.hold += dt; else tr.hold = 0;
-    if(tr.hold>0.15) enterTrail();
-    else if(s>tr.G+30){ tr.state = 'wait'; tr.G = s+450+trRnd()*500; }
+    if(!tr.said2 && s>tr.G+2 && s<tr.G+30){ tr.said2 = true; pop(tr.side>0 ? 'Jetzt rechts lenken →' : '← Jetzt links lenken',1400); }
+    if(s>tr.G-4 && s<tr.G+48 && floorY===0 && y<1.5 && x*tr.side>2.5) tr.hold += dt; else tr.hold = 0;
+    if(tr.hold>0.08) enterTrail();
+    else if(s>tr.G+48){ tr.state = 'wait'; tr.G = s+450+trRnd()*500; }
   }
   if(tr.on){
     if(!tr.swung && s>=tr.T0-8){ tr.swung = true; swing = 1e-6; }
