@@ -851,14 +851,17 @@ const wheels = [-0.65,0.65].map(z=>{
 const C = {frame:0x12939a,jersey:0xe0243a,jersey2:0x9c1226,white:0xffffff,shorts:0x1c2340,skin:0xf0c29a,hair:0x6b3b1c,helmet:0xf6f1e6,helmet2:0xe0572b,helmet3:0xc9c2b2,pack:0x146c72,black:0x1d1d1d};
 for(const [a,b] of [[[0,0.5,0.05],[0,0.98,0.2]],
   [[0,0.95,0.2],[0,0.98,-0.45]],[[0,0.5,0.05],[0,0.98,-0.45]],[[0,0.9,-0.555],[0,1.18,-0.5]]]) tube(bike,C.frame,a,b,0.085);
+const front = [wheels[0]];   // front wheel, fork and handlebar turn together when steering
 for(const s of [-0.12,0.12]){
   tube(bike,C.frame,[s,0.45,0.65],[s*0.5,0.5,0.05],0.035);     // Kettenstrebe
   tube(bike,C.frame,[s,0.45,0.65],[s*0.3,0.95,0.2],0.032);    // Sitzstrebe
-  tube(bike,C.frame,[s,0.45,-0.65],[s*0.3,0.92,-0.55],0.055); // Gabel
+  front.push(tube(bike,C.frame,[s,0.45,-0.65],[s*0.3,0.92,-0.55],0.055)); // Gabel
 }
 tube(bike,0x9aa0a6,[0,0.98,0.2],[0,1.07,0.23],0.05);
-tube(bike,C.black,[-0.42,1.19,-0.5],[0.42,1.19,-0.5],0.07);
-for(const x of [-0.4,0.4]) part(bike,ballG,C.jersey,0.13,0.1,0.1,x,1.19,-0.5);       // Griffe
+front.push(tube(bike,C.black,[-0.42,1.19,-0.5],[0.42,1.19,-0.5],0.07));
+for(const x of [-0.4,0.4]) front.push(part(bike,ballG,C.jersey,0.13,0.1,0.1,x,1.19,-0.5));       // Griffe
+const steerG = new THREE.Group(); steerG.position.set(0,0.95,-0.5); bike.add(steerG);
+for(const c of front){ bike.remove(c); c.position.y -= 0.95; c.position.z += 0.5; steerG.add(c); }
 part(bike,ballG,C.black,0.2,0.09,0.38,0,1.09,0.23);                                   // Sattel
 for(let i=0;i<3;i++){   // kurzes Schutzblech über dem Hinterrad
   const a = i*0.22;
@@ -1392,6 +1395,16 @@ let jumpBuf = 0, logWob = 0, wasHigh = false, fallK = 0, gullyHint = 0; try{ gul
 const PROG = 2.5;
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FULLW = new Set(['ditch','gate','logbridge','brook','tree','narrow']);
+function powBlocked(lx,z,self){   // true if something solid is, or could be, in the way of a power-up at this spot
+  for(const o of things){
+    if(o===self || !o.g || o.kind==='apple' || o.kind==='power' || o.kind==='deck' || o.amb) continue;
+    const q = o.g.position, k = KINDS[o.kind]; if(!k) continue;
+    if(FULLW.has(o.kind)){ if(z<=q.z+3 && z>=q.z-(o.len||k.d*2)-1) return true; continue; }
+    const mover = o.vx || o.vz;
+    if(Math.abs(q.z-z)<k.d+(mover?9:2.5) && Math.abs(q.x-lx)<k.w+(mover?3:1.2)) return true;
+  }
+  return false;
+}
 const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300};
 const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer'];
 let enabled = {}, unlockAt = {}, curDist = 0, lastKinds = new Set();
@@ -1408,18 +1421,18 @@ function newCast(seed){
 let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.random;   // fog comes by distance (metres) from a seeded generator
 
 // ---------- Power-ups und Tagesaufgaben ----------
-let magnetT = 0, shoesT = 0, shield = 0;
+let magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0;
 const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
 const shieldMesh = new THREE.Mesh(ballG,new THREE.MeshBasicMaterial({color:0x6fc3ff,transparent:true,opacity:0.26,depthWrite:false}));
-shieldMesh.scale.set(1.5,1.9,2.6); shieldMesh.position.set(0,1.0,0); shieldMesh.visible = false; bike.add(shieldMesh);
+shieldMesh.scale.set(1.8,2.2,3.0); shieldMesh.position.set(0,1.0,0); shieldMesh.visible = false; bike.add(shieldMesh);
 function powerTick(dt){
   magnetT = Math.max(0,magnetT-dt); shoesT = Math.max(0,shoesT-dt); shield = Math.max(0,shield-dt);
   shieldMesh.visible = shield>0 && (shield>3 || Math.floor(shield*6)%2===0);
-  if(shieldMesh.visible){ const k = 1+Math.sin(time*5)*0.04; shieldMesh.scale.set(1.5*k,1.9*k,2.6*k); }
+  if(shieldMesh.visible){ const k = 1+Math.sin(time*5)*0.04; shieldMesh.scale.set(1.8*k,2.2*k,3.0*k); shieldMesh.material.opacity = 0.12+0.07*shieldHits; }
 }
 const POWERS = [null,['Magnet','🧲'],['Sprungschuhe','🦘'],['Schutzschild','🛡']];
 function takePower(v){
-  if(v===1) magnetT = 12; else if(v===2) shoesT = 12; else shield = 20;
+  if(v===1) magnetT = 12; else if(v===2) shoesT = 12; else { shield = 20; shieldHits = 3; }   // the shield takes up to 3 hits
   pop(POWERS[v][1]+' '+POWERS[v][0],1100); SFX.trick(); mp('power',1);
 }
 const MPOOL = [
@@ -1522,7 +1535,7 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
   }
   lastKinds = kinds;
   if(at*0.6/PROG>35 && rnd()<0.05){   // power-up in a free lane
-    const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!added.some(t=>t.kind!=='apple'&&t.kind!=='deck'&&!t.amb&&(FULLW.has(t.kind) ? (z<=t.g.position.z+3 && z>=t.g.position.z-(t.len||0)-1) : Math.abs(t.g.position.z-z)<3&&Math.abs(t.g.position.x-lx)<1.6)));   // full-width things block every lane
+    const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
     const v = 1+Math.floor(rnd()*3); if(free.length){ const th = add('power',free[Math.floor(rnd()*free.length)],z,1.0,v); th.v = v; }
   }
 }
@@ -1700,7 +1713,6 @@ function fill(){
   }
 }
 // Immer wieder ein neuer Abschnitt: Kurve, Anstieg, Gefälle oder gerade
-const INTRO_UP = 3;
 let curve = 0, hill = 0, goalCurve = 0, goalHill = 0, nextBend = 0;
 let bendDir = 1;
 function terrain(move,dt){
@@ -1727,7 +1739,7 @@ function reset(seed=Date.now()|0){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
@@ -1740,7 +1752,7 @@ function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop
 function hud(){
   checkUnlock();
   const running = wheelie ? Math.round(held*20) : 0;
-  hudSet('trick','textContent',((points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '')+(magnetT>0 ? `  🧲 ${Math.ceil(magnetT)} s` : '')+(shoesT>0 ? `  🦘 ${Math.ceil(shoesT)} s` : '')+(shield>0 ? `  🛡 ${Math.ceil(shield)} s` : ''));
+  hudSet('trick','textContent',((points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '')+(magnetT>0 ? `  🧲 ${Math.ceil(magnetT)} s` : '')+(shoesT>0 ? `  🦘 ${Math.ceil(shoesT)} s` : '')+(shield>0 ? `  🛡 ${Math.ceil(shield)} s · ${shieldHits}×` : ''));
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     hudSet('score','innerHTML',`${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`);
@@ -1801,7 +1813,7 @@ function setMute(m){ muted = m; $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('m
 $('mute').onclick = ()=>{ setMute(!muted); if(!muted) SFX.apple(); };
 setMute(muted);
 function hurt(){
-  if(shield>0){ shield = 0; safe = 1.2; pop('🛡 Schild weg',900); SFX.crash(); dustAt(x,y,10,0.9); return; }
+  if(shield>0){ shieldHits--; safe = 1.2; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
   SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race) lives--;   // im Rennen kostet ein Sturz nur Zeit
   stopWheelie(false); safe = 1.8;
@@ -1888,7 +1900,7 @@ async function start(wanted){
   mode = wanted;
   if(linked()) return getReady();
   if(state!=='pause') reset();
-  state = 'count'; count = 2.4; $('menu').hidden = true;
+  state = 'count'; count = 2.4; $('menu').hidden = true; startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
 function showMenu(title,text){
   $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false; renderMissions();
@@ -1931,6 +1943,7 @@ function update(dt){
   time += dt;
   speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
+  if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
   smax += ((trailLevel ? 1.5 : 2.9)-smax)*Math.min(1,dt*4);
   terrain(move,dt); weather(dt);
@@ -2040,7 +2053,12 @@ function update(dt){
       }
     } else if(t.kind==='power'){
       t.g.rotation.y += dt*2.5; p.y = 1.0+Math.sin(time*3+p.z)*0.1;
-      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.95 && Math.abs(p.y-(y+0.9))<1.0){ takePower(t.v); gone = true; }
+      if(p.z>-24 && p.z<1.5 && t.tx===undefined && powBlocked(p.x,p.z,t)){   // something moved into its lane: slide to a free lane
+        let best = null; for(const lx of (trailLevel ? [-0.9,0,0.9] : lanes3)) if(!powBlocked(lx,p.z,t) && (best===null || Math.abs(lx-p.x)<Math.abs(best-p.x))) best = lx;
+        if(best!==null) t.tx = best;
+      }
+      if(t.tx!==undefined){ p.x += (t.tx-p.x)*Math.min(1,dt*5); if(Math.abs(p.x-t.tx)<0.03){ p.x = t.tx; t.tx = undefined; } }
+      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.15 && Math.abs(p.y-(y+0.9))<1.1){ takePower(t.v); gone = true; }
     } else if(t.kind==='ramp'){
       const f = (p.z+1.2)/2.4;   // 0 = unten, 1 = oben
       if(!t.used && f>0 && f<1.1 && Math.abs(p.x-x)<1.1 && y<=0.8*f+0.15 && vy<=0){
@@ -2083,7 +2101,7 @@ function update(dt){
   for(const w of wheels) w.rotation.x -= (3+speed*0.22)*dt;
   const grounded = y<=floorY+0.001;
   dust(move,dt,grounded && floorY<1);
-  if(grounded) cadence += (2.5+speed*0.14)*dt;   // in der Luft wird nicht getreten
+  if(grounded) cadence += (2.5+speed*0.3)*dt;   // in der Luft wird nicht getreten
   pedal(cadence);
   ponytail.rotation.x = -0.5+Math.sin(time*11)*0.12;
   const falling = things.some(t=>t.fall); fallK += ((falling?1:0)-fallK)*Math.min(1,dt*12);
@@ -2298,7 +2316,7 @@ function beginRace(seed,isGirl){
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
-  state = 'count'; count = 2.4; $('menu').hidden = true; $('pause').textContent = '✕'; note('');
+  state = 'count'; count = 2.4; $('menu').hidden = true; $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
 function finish(){
@@ -2339,6 +2357,17 @@ const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THRE
   g.font = 'bold 46px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ZIEL',224,34);
 })})));
 banner.position.set(0,3.9,0); finishArch.add(banner);
+
+// Startbogen: steht beim Countdown vor dem Rad und bleibt dann hinter dir zurück
+const startArch = new THREE.Group(); startArch.visible = false; scene.add(startArch);
+for(const px of [-4.2,4.2]) part(startArch,boxG,0x6b4a2b,0.35,4.2,0.35,px,2.1,0);
+const startBanner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,g=>{
+  g.fillStyle = '#2f6b45'; g.fillRect(0,0,448,64);
+  g.fillStyle = '#fff'; for(let i=0;i<16;i++){ g.fillRect(i*8,(i%2)*8,8,8); g.fillRect(320+i*8,48+(i%2)*8,8,8); }
+  g.font = 'bold 46px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('START',224,34);
+})})));
+startBanner.position.set(0,3.9,0); startArch.add(startBanner);
+startArch.userData.z = -9;
 
 // Jedes Bild: Position schicken, Gegner zeichnen, Verbindung überwachen
 function duoFrame(now){
@@ -2384,13 +2413,10 @@ renderer.setAnimationLoop(now=>{
   const real = Math.min(net.race?0.25:0.05,(now-last)/1000), dt = Math.min(0.05,real); last = now;
   if(state==='count'){   // 3, 2, 1: Zeit, das Handy ruhig zu halten
     count -= real;
-    hill += ((count>0.8 ? INTRO_UP : -INTRO_UP*0.8)-hill)*Math.min(1,real*3);   // 3 and 2: pedalling steeply uphill; at the 1 the road tips downhill
-    cadence += (count>0.8 ? 3.2 : 6)*real; pedal(cadence);
     const shown = count>0 ? Math.ceil(count/0.8) : '';
     if(shown!==$('big').textContent){ if(shown) SFX.beep(false); else SFX.beep(true); }
     $('big').textContent = shown;
-    if(count<=0){ state = 'run'; net.t0 = now; goalHill = -INTRO_UP*0.8; nextBend = 30; speed = 4;   // at the start it rolls down and picks up speed
-      if(tiltNow!==null) tiltZero = tiltNow; pop('Los!',600); }
+    if(count<=0){ state = 'run'; net.t0 = now; if(tiltNow!==null) tiltZero = tiltNow; pop('Los!',600); }
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);
@@ -2398,6 +2424,7 @@ renderer.setAnimationLoop(now=>{
   const turn = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, spin = turn*flipDir, side = Math.sin(turn/2);
   // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
   bike.rotation.y = steerYaw + nose*0.85 + side*0.9;
+  steerG.rotation.y = steerYaw*1.4;   // the front wheel turns into the curve
   tip(bike,nose,x,y+shake);
   // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)
   bike.position.x -= Math.sin(spin)*Math.sin(bike.rotation.y);
