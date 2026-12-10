@@ -37,12 +37,20 @@ Die Verbindung läuft über den kostenlosen Dienst PeerJS (WebRTC). Beide Handys
 Die Adresse mit `?debug` öffnen (`https://liebhaeuser.github.io/alm-radl/?debug`). Im Menü erscheint dann ein Protokoll des Verbindungsaufbaus. QR-Code und Link des Gastgebers geben `debug` weiter.
 
 ## Tiere und Heuballen
-Kühe, Bullen und Schafe laufen manchmal auf dem Weg dem Radl entgegen oder von ihm weg. Springst du mit der Rampe über einen Heuballenstapel, kippt er um (+10 Punkte).
+Kühe, Bullen und Schafe laufen manchmal auf dem Weg dem Radl entgegen oder von ihm weg. Hühner mit einem krähenden Hahn picken am Weg. Heuballenstapel kippen um, wenn man darüber springt oder sie rammt (der Rammstoß kostet trotzdem ein Herz).
+
+Neues kommt nach und nach dazu (Strecke in Metern): Hühner ab 45, Schafe ab 60, Wanderer und laufende Tiere ab 100, Bulle ab 150, Wanderer mit Hund ab 180, Traktor ab 200, schmale Stege ab 250, Traktor mit Anhänger ab 300. Der Traktor bremst, wenn etwas Großes vor ihm steht, und überfährt keine Tiere.
 
 ## Traktor, Wippe und schmale Stege
 - Ab und zu fährt ein Traktor (manchmal mit Heuanhänger) langsam vor dir her. Man überholt ihn auf einer anderen Spur; ein Zusammenstoß kostet ein Herz.
 - Die Wippe liegt auf dem Weg: Man fährt unten auf, in der Mitte kippt sie und man rollt auf der anderen Seite hinunter. Sie tut nicht weh, gibt aber einen kleinen Hüpfer.
 - Später werden manche Holzstege schmal (nur etwa 1 m breit). Rutscht man seitlich hinunter, kostet das ein Herz.
+
+## Abzweigung und Trail
+Ab etwa 150 m steht am Wegrand ein grünes Schild mit Pfeil, und dort mündet ein Pfad. Lenkst du kurz an den Rand auf der Seite des Pfeils, biegst du ab. Wer geradeaus fährt, bleibt auf der Straße.
+- Der Trail ist ein schmaler Waldweg mit Wurzeln (holpern, tun nicht weh), Baumstämmen, Felsen, Pfützen und umgestürzten Bäumen, dazu viele Kurven.
+- Er gibt keine Belohnung, nur Abwechslung. Nach etwa 15 Sekunden mündet er wieder in die Straße.
+- Im Rennen zu zweit gibt es keinen Trail, damit beide Handys dieselbe Strecke haben.
 
 ## Veröffentlichen mit GitHub Pages
 1. Repository auf GitHub anlegen und diesen Ordner hochladen.

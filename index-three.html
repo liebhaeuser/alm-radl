@@ -209,8 +209,12 @@ const SURFACES = [
   {shake:0.035,map:texture('#aaa59a',['#98938a','#bbb6ab','#a09b91'],256,900,3)},       // Schotter
   {shake:0,map:texture('#5d6166',['#54585d','#696d72'],256,500,2,g=>{                              // Asphalt
     g.fillStyle = '#f1efe6'; g.fillRect(124,0,8,64); g.fillRect(8,0,5,128); g.fillRect(243,0,5,128); })},
-  {shake:0.015,map:texture('#7fae4a',['#6a9a3a','#96c35c','#5f8c34','#a98c5a'],256,900,2,ruts('#9a8a55'))} // Wiesenweg
+  {shake:0.015,map:texture('#7fae4a',['#6a9a3a','#96c35c','#5f8c34','#a98c5a'],256,900,2,ruts('#9a8a55'))}, // Wiesenweg
+  {shake:0.05,map:texture('#3c5a2c',['#34502a','#4c6c36','#2b4423','#6a5238'],256,900,2,g=>{               // Trail: Waldboden mit schmalem Pfad
+    g.fillStyle = '#6a4f35'; g.fillRect(70,0,116,128); g.fillStyle = '#5a4229'; for(const u of [100,148]) g.fillRect(u,0,9,128);
+    g.fillStyle = '#7a5d40'; g.fillRect(122,0,12,128); })}
 ];
+const NORMAL = 4;   // the first four are the ones the road rotates through; the trail floor only comes with a junction
 for(const f of SURFACES) f.map.repeat.set(1,60);
 // Der neue Belag kommt von weit vorne: alles hinter der Kante (edge) zeigt schon die zweite Textur
 const edge = {value:-1000}, nextMap = {value:SURFACES[0].map};
@@ -235,7 +239,7 @@ function setSurface(i){
   surface = coming = i; road.map = SURFACES[i].map; nextMap.value = SURFACES[i].map; edge.value = -1000;
 }
 // Staubwölkchen: kleine Kugeln, die aufsteigen, wachsen und verblassen
-const DUST = ['#c9a477','#c8c3b7',null,'#9fbf6e'];
+const DUST = ['#c9a477','#c8c3b7',null,'#9fbf6e','#7a5c3a'];
 const dustG = new THREE.SphereGeometry(0.5,7,5), puffs = [];
 for(let i=0;i<40;i++){
   const m = new THREE.Mesh(dustG,bendable(new THREE.MeshLambertMaterial({transparent:true,depthWrite:false})));
@@ -265,9 +269,9 @@ function surfaces(move,dt){
   if(edge.value>-1000){
     edge.value += move;
     if(edge.value>20) setSurface(coming);
-  } else if((nextSurface -= move)<=0){
+  } else if(!tr.on && (nextSurface -= move)<=0){
     nextSurface = 130+groundRnd()*130;
-    coming = (surface+1+Math.floor(groundRnd()*(SURFACES.length-1)))%SURFACES.length;
+    coming = (surface+1+Math.floor(groundRnd()*(NORMAL-1)))%NORMAL;
     nextMap.value = SURFACES[coming].map; edge.value = -100;
   }
   const under = SURFACES[edge.value>0 ? coming : surface];
@@ -342,7 +346,7 @@ function mover(group,wrap,sway=0){
 // Unbewegte Deko (Blumen, Gras, Zaun) wird in kurzen Streifen zu je einem Netz verschmolzen: viel weniger Zeichenaufrufe
 const statics = [];
 const stat = g => statics.push(g);
-function flushStatics(wrap,len){
+function flushStatics(wrap,len,tag){
   const strips = new Map();
   for(const g of statics){
     const key = Math.floor((10-g.position.z)/len);
@@ -356,8 +360,8 @@ function flushStatics(wrap,len){
     }
   }
   for(const e of strips.values()){
-    const o = bake({children:e.parts}); scene.add(o);
-    movers.push({o,wrap,sway:0,phase:0,rate:1,zmin:e.zmin});
+    const o = bake({children:e.parts}); scene.add(o); if(tag==='forest') o.visible = false;
+    movers.push({o,wrap,sway:0,phase:0,rate:1,zmin:e.zmin,tag,half:len/2});
   }
   statics.length = 0;
 }
@@ -393,13 +397,26 @@ for(let i=0;i<90;i++){ // Grasbüschel in der Wiese und am Wegrand
   const near = i%3===0;
   g.position.set((i%2?1:-1)*(near ? 4.0+Math.random()*0.45 : 4.8+Math.random()*9),0,10-i*1.2); stat(g);
 }
+flushStatics(108,7.2);
 for(const x of [-4.25,4.25]) for(let i=0;i<30;i++){ // Weidezaun
   const g = new THREE.Group();
   part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
   for(const y of [0.4,0.75]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
   g.position.set(x,0,10-i*3.6); stat(g);
 }
-flushStatics(108,7.2);
+flushStatics(108,10.8,'fence');   // gone inside the trail
+for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail: nur sichtbar, solange man darauf fährt
+  const g = new THREE.Group(), k = 0.9+Math.random()*0.7;
+  part(g,cylG,0x5a3f26,0.4,1,0.4,0,0.5,0);
+  [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,j===1?0x2a6a42:0x235a37,w,h,w,0,y,0));
+  g.scale.setScalar(k); g.position.set(side*(3.7+Math.random()*4.5),0,10-i*2.4-Math.random()*1.2); stat(g);
+  if(i%2){
+    const b = new THREE.Group();
+    part(b,ballG,0x2f5a2a,1.1,0.7,1,0,0.3,0); part(b,ballG,0x3f7a32,0.7,0.5,0.7,0.3,0.45,0.1);
+    b.position.set(side*(2.7+Math.random()*0.8),0,10-i*2.4-1.2); stat(b);
+  }
+}
+flushStatics(108,10.8,'forest');
 
 // Radl mit Fahrerin oder Fahrer
 const bike = new THREE.Group(); scene.add(bike); bike.rotation.order = 'YXZ';
@@ -680,7 +697,29 @@ function makeSeesaw(g){
   for(const x of [-0.8,0.8]) part(pl,boxG,0xc8442f,0.08,0.1,SW_L,x,0.0,0);
   const m = bake(pl); m.position.set(0,SW_H,0); m.userData = {plank:true}; (g.userData.extra ||= []).push(m);
 }
+function makeSign(g,dir){   // green board with an arrow towards the trail
+  part(g,boxG,0x5e4026,0.14,2.2,0.14,0,1.1,0);
+  part(g,boxG,0x2f6b3c,1.5,0.62,0.1,0,2.0,0.05);
+  part(g,boxG,0xf2e9d8,0.9,0.12,0.04,-dir*0.05,2.0,0.11);
+  part(g,coneG,0xf2e9d8,0.3,0.34,0.3,dir*0.5,2.0,0.11).rotation.z = -dir*Math.PI/2;
+}
+function makeRoot(g){   // roots crossing the path
+  for(const [z,a] of [[-0.5,0.0],[0.1,0.1],[0.6,-0.05]]){
+    tube(g,0x5e4026,[-1.9,0.04,z],[-0.6,0.16,z+a],0.14);
+    tube(g,0x6b4a2b,[-0.6,0.16,z+a],[0.7,0.14,z-a*0.5],0.12);
+    tube(g,0x5e4026,[0.7,0.14,z-a*0.5],[1.9,0.03,z+0.1],0.13);
+  }
+}
 const KINDS = {
+  signl:{w:0.2,d:0.2,h:0,make:g=>makeSign(g,-1)},
+  signr:{w:0.2,d:0.2,h:0,make:g=>makeSign(g,1)},
+  mouth:{w:1.7,d:8,h:0,make(g){ part(g,boxG,0x74583a,3.4,0.03,16,0,0.015,0,false); part(g,boxG,0x5a4229,0.5,0.035,16,0,0.02,0,false); }},
+  root:{w:1.9,d:0.7,h:0,make:makeRoot},
+  rock:{w:0.5,d:0.5,h:0.95,make(g){
+    part(g,rockG,0x8b8d86,1.0,0.95,1.0,0,0.45,0);
+    part(g,rockG,0x74766f,0.6,0.55,0.6,0.15,0.75,0.1).rotation.set(0.7,0.4,0.2);
+    part(g,ballG,0x5f8f35,0.6,0.12,0.5,-0.1,0.93,0.05);
+  }},
   seesaw:{w:0.9,d:SW_L/2,h:0,make:makeSeesaw},
   tractor:{w:0.95,d:1.3,h:2.2,long:true,make:g=>makeTractor(g,false)},
   trailer:{w:0.95,d:2.8,h:2.2,long:true,make:g=>makeTractor(g,true)},
@@ -743,6 +782,9 @@ let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, f
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
+// trail: a junction now and then; steering sideways into it leads onto a narrow forest path for a while
+const tr = {on:false,state:'wait',G:1e9,side:1,T0:0,T1:0,hold:0,dir:1,exitSet:false,said:false};
+let trRnd = Math.random, smax = 2.9;
 try{ best = Number(localStorage.getItem('almradl-best')) || 0; }catch{}
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
@@ -763,7 +805,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
     r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3]};
+const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
 function add(kind,px,pz,py){
   const g = new THREE.Group();
   const figure = (models[kind] ||= model(kind)).clone(); g.add(figure);
@@ -774,7 +816,60 @@ function add(kind,px,pz,py){
     wheels:figure.children.filter(c=>c.userData.spin),plank:figure.children.find(c=>c.userData.plank),head:figure.children.find(c=>c.userData.role==='head'),tail:figure.children.find(c=>c.userData.role==='tail')}; things.push(thing); return thing;
 }
 const lanes3 = [-2.5,0,2.5];
+function spawnTrail(z,at){
+  const lanes = [-0.9,0,0.9], free = Math.floor(trRnd()*3), r = trRnd(), d = at*0.6;
+  let low = false;
+  if(r<0.3) add('root',0,z);
+  else if(r<0.5) add('log',0,z);
+  else if(r<0.6 && d>60){ add('tree',0,z); low = true; }
+  else if(r<0.8) lanes.forEach((lx,i)=>{ if(i!==free && trRnd()<0.85) add('rock',lx,z); });
+  else if(r<0.9) add('puddle',trRnd()<0.5 ? -0.9 : 0.9,z);
+  if(trRnd()<0.6){
+    const high = trRnd()<0.3 && !low;
+    for(let i=0;i<3;i++) add('apple',r<0.3||r<0.5 ? 0 : lanes[free],z+4.5-i*1.3,high?2.4:0.9);
+  }
+}
+function offerTrail(){   // sign at the junction, the mouth of the path a little further on
+  tr.side = trRnd()<0.5 ? -1 : 1; tr.state = 'offered'; tr.hold = 0; tr.said = false;
+  add(tr.side>0 ? 'signr' : 'signl',tr.side*3.7,-(tr.G-s));
+  add('mouth',tr.side*5.4,-(tr.G+20-s));
+}
+function enterTrail(){
+  tr.on = true; tr.state = 'in'; tr.exitSet = false;
+  tr.T0 = s+52; tr.T1 = tr.T0+200+trRnd()*100; tr.dir = tr.side;
+  for(let i=things.length-1;i>=0;i--){   // the road content beyond the turn-off disappears
+    const t = things[i], a = s-t.g.position.z;
+    if(a>tr.T0-6 || (t.kind==='deck' && a+t.len>tr.T0-6)){ scene.remove(t.g); t.see?.dispose?.(); things.splice(i,1); }
+  }
+  nextAt = tr.T0; skip = 0; deckEnd = 0;
+  if(edge.value>0) setSurface(coming);
+  coming = 4; nextMap.value = SURFACES[4].map; edge.value = -(tr.T0-s);
+  goalCurve = tr.side; nextBend = 28;
+  pop('🌲 Trail',1000);
+}
+function trailStep(dt){
+  if(net.race) return;
+  if(tr.state==='offered'){
+    if(!tr.said && tr.G-s<40){ tr.said = true; pop(tr.side>0 ? 'Trail →' : '← Trail',1100); }
+    if(s>tr.G+8 && s<tr.G+30 && floorY===0 && y<1.5 && x*tr.side>2.6) tr.hold += dt; else tr.hold = 0;
+    if(tr.hold>0.15) enterTrail();
+    else if(s>tr.G+30){ tr.state = 'wait'; tr.G = s+450+trRnd()*500; }
+  }
+  if(tr.on){
+    if(!tr.exitSet && s>tr.T0+22 && tr.T1-s<=95){
+      tr.exitSet = true; coming = Math.floor(Math.random()*NORMAL); nextMap.value = SURFACES[coming].map; edge.value = -(tr.T1-s);
+    }
+    if(s>tr.T1+22){ tr.on = false; tr.state = 'wait'; tr.G = s+500+trRnd()*500; nextBend = 10; }
+  }
+}
+const inTrail = a => tr.on && a>=tr.T0 && a<tr.T1;
+function trailMax(){
+  if(!tr.on) return 2.9;
+  const a = Math.max(0,Math.min(1,(s-(tr.T0-12))/32)), b = Math.max(0,Math.min(1,(s-tr.T1)/20));
+  return s<tr.T1 ? 2.9-1.4*a : 1.5+1.4*b;
+}
 function spawnRow(z,at){
+  if(inTrail(at)) return spawnTrail(z,at);
   const dist = at*0.6;   // Schwierigkeit nach Streckenmeter dieser Reihe
   const lanes = lanes3, free = Math.floor(rnd()*3), hard = Math.min(dist/800,1);
   if(at<deckEnd){   // neben dem Steg liegt unten nur Unbewegliches, darunter bleibt frei
@@ -909,16 +1004,19 @@ function walk(t,dt){
 }
 // Reihen bis zum Sichtende auffüllen
 function fill(){
+  if(!net.race && tr.state==='wait' && tr.G-s<=88) offerTrail();
   while(nextAt-s<=90){
     if(!net.race || nextAt<FINISH_S-25) spawnRow(-(nextAt-s),nextAt);
-    nextAt += Math.max(15,(net.race ? Math.min(26,12+nextAt*0.01) : pace())*0.95);
+    nextAt += (inTrail(nextAt) ? 0.7 : 1)*Math.max(15,(net.race ? Math.min(26,12+nextAt*0.01) : pace())*0.95);
   }
 }
 // Immer wieder ein neuer Abschnitt: Kurve, Anstieg, Gefälle oder gerade
 let curve = 0, hill = 0, goalCurve = 0, goalHill = 0, nextBend = 0;
 function terrain(move,dt){
   nextBend -= move;
-  if(nextBend<=0){
+  if(tr.on && s>tr.T0-20 && s<tr.T1){   // winding path: curves alternate
+    if(nextBend<=0){ nextBend += 24+Math.random()*16; tr.dir = -tr.dir; goalCurve = tr.dir; goalHill = [-1,0,1][Math.floor(Math.random()*3)]; }
+  } else if(nextBend<=0){
     nextBend += 60+trackRnd()*60;
     goalCurve = [-1,0,1][Math.floor(trackRnd()*3)];
     goalHill = [-1,0,1][Math.floor(trackRnd()*3)];
@@ -935,6 +1033,8 @@ function reset(seed=Date.now()|0){
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
   setSurface(0); nextSurface = 90; shake = 0;
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2);
+  trRnd = seeded(seed+3); tr.on = false; tr.state = 'wait'; tr.hold = 0; smax = 2.9; tr.G = net.race ? 1e9 : 260+trRnd()*140;
+  for(const m of movers) if(m.tag) m.o.visible = m.tag!=='forest';
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
@@ -1099,7 +1199,7 @@ const el = renderer.domElement;
 el.addEventListener('pointerdown',e=>{ down = {x:e.clientX,y:e.clientY,last:e.clientX,t:performance.now(),jumped:false}; el.setPointerCapture(e.pointerId); });
 el.addEventListener('pointermove',e=>{
   if(!down) return;
-  if(mode==='touch' && state==='run') steer = Math.max(-2.9,Math.min(2.9,steer+(e.clientX-down.last)*9/innerWidth));
+  if(mode==='touch' && state==='run') steer = Math.max(-smax,Math.min(smax,steer+(e.clientX-down.last)*9/innerWidth));
   down.last = e.clientX;
   const up = down.y-e.clientY;
   if(!down.jumped && Math.abs(up)>35 && Math.abs(up)>Math.abs(e.clientX-down.x)){ up>0 ? jump() : crouch(); down.jumped = true; }
@@ -1119,15 +1219,18 @@ function update(dt){
   speed += ((net.race?racePace():pace())*(safe>0.8?(net.race?0.5:0.65):1) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   dist += move*0.6; s += move;
+  smax = trailMax();
   terrain(move,dt);
   if(mode==='tilt' && tiltNow!==null){
     // 18 Grad Neigung = ganz am Rand
-    const target = Math.max(-1,Math.min(1,(tiltNow-tiltZero)/18))*2.9;
+    const target = Math.max(-1,Math.min(1,(tiltNow-tiltZero)/18))*smax;
     steer += (target-steer)*Math.min(1,dt*10);
   } else {
-    steer = Math.max(-2.9,Math.min(2.9,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
+    steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
   }
+  steer = Math.max(-smax,Math.min(smax,steer));
   const dx = (steer-x)*Math.min(1,dt*12); x += dx;
+  trailStep(dt);
   // Boden unter dem Rad: Weg oder Holzsteg
   floorY = 0; let below = false;
   let onNarrow = false, fellOff = false;
@@ -1161,6 +1264,7 @@ function update(dt){
 
   for(const m of movers){
     m.o.position.z += move; if(m.o.position.z+(m.zmin||0)>12) m.o.position.z -= m.wrap;
+    if(m.tag){ const a = s-(m.o.position.z+m.zmin+m.half), inz = tr.on && a>tr.T0-6 && a<tr.T1+6; m.o.visible = m.tag==='forest' ? inz : !inz; }
     if(m.sway){   // Wind: langsames Schwanken plus kleine Böen, Drehpunkt am Stamm
       const w = Math.sin(time*m.rate+m.phase), gust = Math.sin(time*0.37+m.phase*0.5);
       m.o.rotation.z = (w*0.035+Math.max(0,gust)*0.03)*m.sway; m.o.rotation.x = Math.sin(time*m.rate*0.7+m.phase)*0.02;
@@ -1213,6 +1317,10 @@ function update(dt){
     } else {
       const k = KINDS[t.kind];
       const turned = t.vz && !k.long, sw = turned ? k.d : k.w, sd = turned ? k.w : k.d, dz = t.dz||0;   // quer oder längs zum Weg
+      if(t.kind==='root' && !t.hit && p.z>-0.3){   // roots only jolt, they never hurt
+        t.hit = true;
+        if(Math.abs(p.x-x)<1.7 && y<0.3){ if(y<=floorY+0.001) vy = 1.8; dustAt(x,0,2,0.4); }
+      }
       if(t.kind==='hay' && t.fall===undefined && Math.abs(p.z)<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && y>=k.h-0.1){   // drübergesprungen: der Stapel kippt um
         t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10; pop('Umgeworfen +10',700);
       }
