@@ -78,3 +78,7 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Die Wippe gibt 10 Punkte; Tricks sind auch beim Sprung von der Plattform möglich.
 - Neues HUD und Menü (runde cremefarbene Elemente), überarbeiteter Helm und Wanderer mit Händen.
 - Strohballen auch zu dritt gestapelt; der Hahn hat korrigierte Schwanzfedern.
+- Regen: Streifen, dunklerer Himmel, kürzere Sicht und Geräusch; kommt wie der Nebel nach Strecke (in beiden Rennspielern gleich).
+- Die Schlucht unter dem Baumstamm reicht über die ganze Straße.
+- Gameplay: Herz erst nach 40 Äpfeln, Rollstein etwas langsamer und später, im Nebel etwas langsamer, das Tempo steigt auch nach der Obergrenze weiter.
+- Grafik: wärmeres Sonnenlicht, mattere Strohfarbe, Traktordach in Creme.
