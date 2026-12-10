@@ -43,14 +43,21 @@ Neues kommt nach und nach dazu (Strecke in Metern): Hühner ab 45, Schafe ab 60,
 
 ## Traktor, Wippe und schmale Stege
 - Ab und zu fährt ein Traktor (manchmal mit Heuanhänger) langsam vor dir her. Man überholt ihn auf einer anderen Spur; ein Zusammenstoß kostet ein Herz.
-- Die Wippe liegt auf dem Weg: Man fährt unten auf, in der Mitte kippt sie und man rollt auf der anderen Seite hinunter. Sie tut nicht weh, gibt aber einen kleinen Hüpfer.
+- Die Wippe (blau-gelb bemalt, auf einer Stahltrommel, damit man sie nicht mit der Holzrampe verwechselt) liegt auf dem Weg: Man fährt unten auf, in der Mitte kippt sie und man rollt auf der anderen Seite hinunter. Sie tut nicht weh, gibt aber einen kleinen Hüpfer.
 - Später werden manche Holzstege schmal (nur etwa 1 m breit). Rutscht man seitlich hinunter, kostet das ein Herz.
 
-## Abzweigung und Trail
-Ab etwa 150 m steht am Wegrand ein grünes Schild mit Pfeil, und dort mündet ein Pfad. Im Zaun ist an der Einmündung eine Lücke. Lenkst du kurz an den Rand auf der Seite des Pfeils, biegst du ab, und die Kamera dreht zusammen mit dem Radl in die Kurve: Die Welt biegt sich zum Trail hin. Wer geradeaus fährt, bleibt auf der Straße.
-- Der Trail ist ein schmaler Waldweg mit Wurzeln (holpern, tun nicht weh), Baumstämmen, Felsen, Pfützen und umgestürzten Bäumen, dazu viele Kurven.
-- Er gibt keine Belohnung, nur Abwechslung. Nach etwa 15 Sekunden mündet er wieder in die Straße.
-- Im Rennen zu zweit gibt es keinen Trail, damit beide Handys dieselbe Strecke haben.
+## Levels
+Im Menü wählt man „Alm“ (Wiesenweg) oder „Trail“. Der Trail ist ein Waldweg mit engeren Kurven, ohne Ducken und mit mehr Sprüngen (Wurzeln, Felsen, Rampen, Gräben, Holzstamm über einem Bach). Jedes Level hat seine eigene Bestweite.
+
+## Tricks freischalten
+Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesammelt) nach und nach frei: Wheelie 60, Freihändig 200, Salto 500, Rückwärtssalto 1000. Die Erklärung steht auf `tricks.html` (aus dem Menü verlinkt).
+
+## Wetter, Kühe und Wild
+- Kühe haben verschiedene Felle (gefleckt, Tiroler Grauvieh, braun, Pinzgauer). Der Bulle schnaubt manchmal Dampf aus den Nüstern.
+- Es kann Nebel aufziehen.
+- Ein Holzstamm über einem Bach liegt längs der Fahrtrichtung: einfach hinüberfahren (Bonus), seitlich abrutschen kostet ein Herz.
+- Ein Kuhgatter sperrt den Weg: drüberspringen.
+- Ab etwa 100 m (Trail ab 50 m) huschen Rehe über den Weg, später auch Hirsche; ab 100 m kann ein Jäger queren. Rehe kann man überspringen, Hirsch und Jäger nicht.
 
 ## Veröffentlichen mit GitHub Pages
 1. Repository auf GitHub anlegen und diesen Ordner hochladen.

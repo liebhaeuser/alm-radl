@@ -9,8 +9,13 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;width:100%;height:100%;outline:none}
-#hud{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;
-  font-weight:700;font-size:16px;text-shadow:0 1px 0 #fff;pointer-events:none}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:6px;
+  font-weight:700;font-size:clamp(12px,3.8vw,16px);text-shadow:0 1px 0 #fff;pointer-events:none}
+#hud>span:last-child{display:flex;gap:4px;flex:none}
+#score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lives{flex:none;white-space:nowrap}
+@media (max-width:380px){.km{display:none}#pause,#mute{padding:5px 9px}#score,#lives{padding:3px 8px}#trick{top:44px!important;font-size:15px!important}}
+@media (max-height:420px){#hud{top:6px}#trick{top:38px!important;font-size:15px!important}#score,#lives{padding:2px 8px}#pause,#mute{padding:4px 10px}}
 #pause{pointer-events:auto}
 #score,#lives{background:#fffd;color:#1d2b1f;border-radius:14px;padding:4px 10px;box-shadow:0 1px 4px #0003}
 #lives{color:#d1202f}
@@ -23,6 +28,8 @@ button.alt{background:#2f6b45}
 #card h1{margin:0;font-size:30px}
 @media (max-height:420px){#card{padding:10px 16px;gap:6px;max-width:460px;font-size:14px}#card h1{font-size:22px}#card button{padding:9px}}
 #card p{margin:0}
+#levels{display:flex;gap:8px}#levels button{flex:1;background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:9px}#levels button.on{background:#2f6b45;color:#fff}
+#tricks{color:#2457a6;font:600 15px system-ui,sans-serif;text-align:center;padding:4px}
 [hidden]{display:none!important}
 button.duo{background:#2457a6}
 button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6px}
@@ -42,16 +49,18 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 <div id="flash"></div><div id="big"></div><div id="trick"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
-  <p id="text">Weiche Kühen, Bullen, Heuballen und Wanderern (auch mit Hund) aus. Auf Rampen: kurz vor der Kante nach oben wischen, dann fliegst du hoch und manchmal auf einen Holzsteg. Spring über Baumstämme, Lacken und Gräben. Duck dich unter umgestürzten Bäumen durch. Achtung, manchmal rollen Steine! 25 Äpfel geben ein Herz zurück.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken<br>Zweimal nach oben = Wheelie bis zum nächsten Wischen<br>Im hohen Rampensprung: hoch = Salto, runter = freihändig, zweimal runter = Rückwärtssalto</b></p>
+  <p id="text">Weich Tieren und Hindernissen aus, sammle Äpfel und fahr so weit du kannst.<br><b>Nach oben wischen oder tippen = springen<br>Nach unten wischen = ducken</b></p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
     <div id="invite"><div id="qr"></div><div id="codeshow"></div><button id="share" class="alt">Link teilen</button></div>
   </div>
+  <div id="levels"><button id="lvl0">Alm</button><button id="lvl1">Trail</button></div>
   <button id="tilt">Start mit Neigen</button>
   <button id="touch" class="alt">Start mit Wischen</button>
   <button id="duo" class="duo">Zu zweit spielen</button>
   <button id="back" class="plain" hidden>Zurück</button>
+  <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
   <p id="note"></p>
   <pre id="log" hidden></pre>
 </div></div>
@@ -595,7 +604,7 @@ const SURFACES = [
     g.fillStyle = '#6a4f35'; g.fillRect(70,0,116,128); g.fillStyle = '#5a4229'; for(const u of [100,148]) g.fillRect(u,0,9,128);
     g.fillStyle = '#7a5d40'; g.fillRect(122,0,12,128); })}
 ];
-const NORMAL = 4;   // the first four are the ones the road rotates through; the trail floor only comes with a junction
+const NORMAL = 4;   // the road rotates through the first four; the forest floor belongs to the trail level
 for(const f of SURFACES) f.map.repeat.set(1,60);
 // Der neue Belag kommt von weit vorne: alles hinter der Kante (edge) zeigt schon die zweite Textur
 const edge = {value:-1000}, nextMap = {value:SURFACES[0].map};
@@ -623,6 +632,18 @@ function dustAt(px,py,n,size){
     p.m.material.color.set(dustColor); p.m.position.set(px+(Math.random()-0.5)*0.5,py+0.15,0.7+Math.random()*0.3); p.m.visible = true;
   }
 }
+// bull snorts a small cloud of vapour from its nostrils
+function snort(t){
+  const p = t.g.position, sx = t.g.scale.x || 1, ry = t.g.rotation.y, c = Math.cos(ry), sn = Math.sin(ry);
+  for(const k of [-1,1]){
+    const pf = puffs.find(q=>q.life<=0); if(!pf) return;
+    const lx = 1.55*1.12*sx, lz = 0.09*k*1.12;
+    pf.life = pf.max = 0.9; pf.size = 0.28+Math.random()*0.12;
+    pf.v = [c*sx*1.4,0.15+Math.random()*0.2,-sn*sx*1.4+0.1*k];
+    pf.m.material.color.set('#e9ecee');
+    pf.m.position.set(p.x+lx*c+lz*sn,1.64,p.z-lx*sn+lz*c); pf.m.visible = true;
+  }
+}
 function dust(move,dt,grounded){
   if(grounded && dustColor && speed>14 && (nextPuff -= dt)<=0){ nextPuff = 0.09; dustAt(x,y,1,0.45); }
   for(const p of puffs) if(p.life>0){
@@ -637,7 +658,7 @@ function surfaces(move,dt){
   if(edge.value>-1000){
     edge.value += move;
     if(edge.value>20) setSurface(coming);
-  } else if(!tr.on && (nextSurface -= move)<=0){
+  } else if(!trailLevel && (nextSurface -= move)<=0){
     nextSurface = 130+groundRnd()*130;
     coming = (surface+1+Math.floor(groundRnd()*(NORMAL-1)))%NORMAL;
     nextMap.value = SURFACES[coming].map; edge.value = -100;
@@ -729,7 +750,7 @@ function flushStatics(wrap,len,tag){
   }
   for(const e of strips.values()){
     const o = bake({children:e.parts}); scene.add(o); if(tag==='forest') o.visible = false;
-    movers.push({o,wrap,sway:0,phase:0,rate:1,zmin:e.zmin,tag,half:len/2});
+    movers.push({o,wrap,sway:0,phase:0,rate:1,zmin:e.zmin,tag});
   }
   statics.length = 0;
 }
@@ -772,9 +793,9 @@ for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   for(const y of [0.4,0.75]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
   g.position.set(x,0,10-i*3.6); stat(g);
 }
-  flushStatics(108,21.6,x<0 ? 'fenceL' : 'fenceR');   // gap at the junction, gone inside the trail
+  flushStatics(108,21.6,'fence');
 }
-for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail: nur sichtbar, solange man darauf fährt
+for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail
   const g = new THREE.Group(), k = 0.9+Math.random()*0.7;
   part(g,cylG,0x5a3f26,0.4,1,0.4,0,0.5,0);
   [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,j===1?0x2a6a42:0x235a37,w,h,w,0,y,0));
@@ -785,7 +806,7 @@ for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail: nur sichtbar,
     b.position.set(side*(2.7+Math.random()*0.8),0,10-i*2.4-1.2); stat(b);
   }
 }
-flushStatics(108,10.8,'forest');
+flushStatics(108,21.6,'forest');
 
 // Radl mit Fahrerin oder Fahrer
 const bike = new THREE.Group(); scene.add(bike); bike.rotation.order = 'YXZ';
@@ -903,8 +924,13 @@ function eyes(g,x,y,z,dz,r){
     part(g,ballG,0x14100e,r*0.62,r*0.72,r*0.62,x+r*0.34,y,z+k*dz*1.04);
   }
 }
-function makeCow(g,bull=false){
-  const white = bull ? 0x6e4630 : 0xf7f3ea, brown = bull ? 0x3e2518 : 0x6b432b, pink = bull ? 0xb88a78 : 0xeaa9a6, dark = 0x1d1612;
+// coat v: 0 spotted (Fleckvieh), 1 Tyrolean Grey (silver-grey, smoky, pale muzzle band; bulls get a white eel stripe), 2 brown, 3 Pinzgauer (chestnut with a white band)
+function makeCow(g,bull=false,v=0){
+  const P = [[0xf7f3ea,0x6b432b,0xeaa9a6],[0x9d9d9b,0x6a6a6a,0xc9a9a0],[0x8c6b52,0x6b4f3d,0xd9b8a8],[0x6e3220,0x56261a,0xd9a9a0]][v];
+  const bP = [[0x6e4630,0x3e2518,0xb88a78],[0x8e8e8c,0x58585a,0xb09a92]][v%2];
+  const [white,brown,pink] = bull ? bP : P, dark = 0x1d1612, grey = v%2===1 && v<2;
+  if(!bull && v===3) part(g,ballG,0xf4f0e6,0.3,1.15,1.0,-0.1,1.05,0);   // white band around the body
+  if(bull && grey) part(g,ballG,0xf1efe9,1.5,0.12,0.28,-0.1,1.57,0);     // eel stripe
   part(g,ballG,white,1.7,1.05,0.95,-0.05,1.08,0);
   part(g,ballG,white,0.8,0.9,0.82,0.45,1.15,0);                          // Brust
   part(g,ballG,white,0.75,0.82,0.86,-0.55,1.18,0);                       // Hinterteil
@@ -923,7 +949,7 @@ function makeCow(g,bull=false){
   part(g,ballG,white,0.52,0.54,0.5,1.05,1.62,0.14);
   part(g,ballG,brown,0.34,0.36,0.52,0.98,1.7,0.14);                      // braune Wangen, helle Blesse
   part(g,ballG,white,0.3,0.46,0.18,1.17,1.7,0.14);
-  part(g,ballG,pink,0.36,0.28,0.42,1.3,1.45,0.14);                       // Maul
+  part(g,ballG,grey ? 0xe6dfd2 : pink,0.36,0.28,0.42,1.3,1.45,0.14);     // Maul (Grauvieh: helles Rehmaul)
   for(const k of [-1,1]){
     part(g,ballG,0x7a3b3b,0.05,0.07,0.08,1.47,1.48,0.14+k*0.09);         // Nüstern
     part(g,ballG,brown,0.14,0.16,0.34,0.97,1.76,0.14+k*0.37).rotation.x = -k*0.25;   // Ohren
@@ -999,6 +1025,38 @@ function makeHiker(g,x=0,shirt=0xd1432c,swing=true){
     if(swing) limb(g,[x,1.38,z*0.6],(1-i)*Math.PI,0.22,arm,0.88*1.9); else arm(g);
   });
 }
+function makeDeer(g,stag){   // roe deer (small, white rump) and red deer stag (big, antlers); faces +x
+  const s = stag ? 1.5 : 1, fur = stag ? 0x7a5232 : 0xb4713a, belly = 0xe7d6bc, dark = 0x3a2a1c;
+  part(g,ballG,fur,0.82*s,0.4*s,0.34*s,0,0.74*s,0);
+  part(g,ballG,belly,0.5*s,0.18*s,0.28*s,0.05*s,0.6*s,0);
+  if(!stag) part(g,ballG,0xf4efe6,0.2,0.26,0.26,-0.38,0.78,0);
+  tube(g,fur,[0.28*s,0.82*s,0],[0.52*s,1.1*s,0],0.15*s);
+  if(stag) part(g,ballG,0x4a3321,0.25*s,0.3*s,0.2*s,0.44*s,1.0*s,0);
+  const head = g.children.length;
+  part(g,ballG,fur,0.3*s,0.26*s,0.22*s,0.6*s,1.14*s,0);
+  part(g,ballG,belly,0.2*s,0.14*s,0.15*s,0.74*s,1.09*s,0);
+  part(g,ballG,0x111111,0.06,0.06,0.07,0.84*s,1.1*s,0);
+  for(const k of [-1,1]) part(g,ballG,fur,0.1*s,0.2*s,0.07*s,0.55*s,1.29*s,k*0.14*s).rotation.x = -k*0.5;
+  eyes(g,0.7*s,1.18*s,0,0.1*s,0.045*s);
+  if(stag) for(const k of [-1,1]){
+    const a = [0.55*s,1.28*s,k*0.08*s], b = [0.5*s,1.8*s,k*0.24*s];
+    tube(g,0xd8c9a8,a,b,0.035);
+    tube(g,0xd8c9a8,[0.52*s,1.5*s,k*0.16*s],[0.78*s,1.66*s,k*0.2*s],0.025);
+    tube(g,0xd8c9a8,b,[0.68*s,2.0*s,k*0.3*s],0.025);
+    tube(g,0xd8c9a8,b,[0.36*s,2.02*s,k*0.28*s],0.025);
+  } else for(const k of [-1,1]) tube(g,0x4a3a2a,[0.58,1.3,k*0.07],[0.55,1.5,k*0.1],0.02);
+  detach(g,head,[0.5*s,1.0*s,0],'head');
+  fourLegs(g,fur,0,0.3*s,0.1*s,0.5*s,0.045*s,0.5,dark,0.22*s);
+  const tail = g.children.length;
+  tube(g,fur,[-0.38*s,0.8*s,0],[-0.47*s,0.7*s,0],0.05);
+  detach(g,tail,[-0.38*s,0.8*s,0],'tail');
+}
+function makeHunter(g){   // hiker in green loden with a feathered hat and a rifle on the back
+  makeHiker(g,0,0x4f6b3a);
+  part(g,cylG,0x3f5a35,0.56,0.06,0.56,0,1.9,0); part(g,coneG,0x3f5a35,0.35,0.3,0.35,0,2.05,0);
+  tube(g,0xf2f0e0,[0.1,2.0,0.18],[0.04,2.3,0.22],0.025);
+  tube(g,0x2a2a2a,[-0.25,1.0,-0.22],[0.2,2.0,-0.22],0.04); tube(g,0x6b4a2b,[-0.25,1.0,-0.22],[-0.1,1.3,-0.22],0.06);
+}
 function makeHikerDog(g){
   makeHiker(g,-0.45,0x2457a6,false);
   const fur = 0xb07a3c, light = 0xf3e4c8, ear = 0x6b431e;
@@ -1058,19 +1116,15 @@ function makeTractor(g,trailer){
 }
 // Wippe: man fährt am unteren Ende auf, in der Mitte kippt sie und man rollt auf der anderen Seite hinunter
 const SW_L = 4, SW_H = 0.55, SW_PHI = Math.atan2(SW_H,SW_L/2);
-function makeSeesaw(g){
-  part(g,cylG,0x6b4a2b,0.3,1.8,0.3,0,SW_H-0.17,0).rotation.z = Math.PI/2;                 // Drehachse
-  for(const x of [-0.6,0.6]) part(g,boxG,0x6b4a2b,0.14,SW_H-0.1,0.5,x,(SW_H-0.1)/2,0);   // Böcke
+function makeSeesaw(g){   // painted blue/yellow plank on a steel drum: clearly different from the wooden ramp
+  part(g,cylG,0x8a9099,0.5,1.5,0.5,0,SW_H-0.22,0).rotation.z = Math.PI/2;                // steel drum
+  part(g,cylG,0x555b63,0.56,0.1,0.56,-0.76,SW_H-0.22,0).rotation.z = Math.PI/2;
+  part(g,cylG,0x555b63,0.56,0.1,0.56,0.76,SW_H-0.22,0).rotation.z = Math.PI/2;
+  for(const x of [-0.5,0.5]) part(g,boxG,0x6c727a,0.3,0.12,0.9,x,0.06,0);               // steel feet
   const pl = new THREE.Group();
-  for(let i=0;i<8;i++) part(pl,boxG,i%2?0xb9854c:0xa4733f,1.6,0.12,0.48,0,-0.06,-SW_L/2+0.25+i*0.5);
-  for(const x of [-0.8,0.8]) part(pl,boxG,0xc8442f,0.08,0.1,SW_L,x,0.0,0);
+  for(let i=0;i<8;i++) part(pl,boxG,i%2?0xf2c230:0x2f6fb3,1.6,0.12,0.48,0,-0.06,-SW_L/2+0.25+i*0.5);
+  for(const x of [-0.8,0.8]) part(pl,boxG,0xf4f4f0,0.08,0.1,SW_L,x,0.0,0);
   const m = bake(pl); m.position.set(0,SW_H,0); m.userData = {plank:true}; (g.userData.extra ||= []).push(m);
-}
-function makeSign(g,dir){   // green board with an arrow towards the trail
-  part(g,boxG,0x5e4026,0.14,2.2,0.14,0,1.1,0);
-  part(g,boxG,0x2f6b3c,1.5,0.62,0.1,0,2.0,0.05);
-  part(g,boxG,0xf2e9d8,0.9,0.12,0.04,-dir*0.05,2.0,0.11);
-  part(g,coneG,0xf2e9d8,0.3,0.34,0.3,dir*0.5,2.0,0.11).rotation.z = -dir*Math.PI/2;
 }
 function makeRoot(g){   // roots crossing the path
   for(const [z,a] of [[-0.5,0.0],[0.1,0.1],[0.6,-0.05]]){
@@ -1079,10 +1133,24 @@ function makeRoot(g){   // roots crossing the path
     tube(g,0x5e4026,[0.7,0.14,z-a*0.5],[1.9,0.03,z+0.1],0.13);
   }
 }
+const LOGH = 0.7, LOGLEN = 12;   // a log lying along the path over a stream: you ride across it
+function makeLogBridge(g){
+  part(g,boxG,0x3f86c4,3.4,0.04,LOGLEN+1.2,0,0.02,-LOGLEN/2,false);
+  part(g,boxG,0x8cc4ea,1.1,0.05,LOGLEN*0.6,0.9,0.025,-LOGLEN*0.55,false);
+  for(const z of [0.5,-LOGLEN-0.5]) part(g,boxG,0x5a4229,3.7,0.1,0.5,0,0.05,z,false);   // muddy banks
+  part(g,cylG,0x6b4a2b,0.8,LOGLEN+0.8,0.8,0,0.3,-LOGLEN/2).rotation.x = Math.PI/2;
+  for(const z of [0.4,-LOGLEN-0.4]) part(g,cylG,0xd9b27a,0.66,0.03,0.66,0,0.3,z).rotation.x = Math.PI/2;
+  for(let i=0;i<5;i++) part(g,ballG,0x5f8f35,0.5,0.1,0.4,(i%2?0.12:-0.12),0.68,-1.2-i*2.4);   // moss
+}
+function makeGate(g){   // wooden pasture gate across the whole road: jump over it
+  for(const x of [-3.75,3.75]) part(g,boxG,0x6b4a2b,0.28,1.25,0.28,x,0.62,0);
+  for(const y of [0.3,0.62,0.92]) part(g,boxG,y>0.9 ? 0xf2e9d8 : 0xb98c52,7.5,0.14,0.1,0,y,0);
+  for(const x of [-1.9,0,1.9]) part(g,boxG,0xb98c52,0.1,0.8,0.08,x,0.6,0);
+  for(const [x,r] of [[-2.8,0.52],[2.8,-0.52]]) part(g,boxG,0x8f6a3c,0.09,1.45,0.07,x,0.6,0.03).rotation.z = r;
+}
 const KINDS = {
-  signl:{w:0.2,d:0.2,h:0,make:g=>makeSign(g,-1)},
-  signr:{w:0.2,d:0.2,h:0,make:g=>makeSign(g,1)},
-  mouth:{w:1.7,d:8,h:0,make(g){ part(g,boxG,0x74583a,3.4,0.03,16,0,0.015,0,false); part(g,boxG,0x5a4229,0.5,0.035,16,0,0.02,0,false); }},
+  gate:{w:3.85,d:0.25,h:0.95,make:makeGate},
+  logbridge:{w:1.7,d:LOGLEN/2,h:0,make:makeLogBridge},
   root:{w:1.9,d:0.7,h:0,make:makeRoot},
   rock:{w:0.5,d:0.5,h:0.95,make(g){
     part(g,rockG,0x8b8d86,1.0,0.95,1.0,0,0.45,0);
@@ -1092,13 +1160,16 @@ const KINDS = {
   seesaw:{w:0.9,d:SW_L/2,h:0,make:makeSeesaw},
   tractor:{w:0.95,d:1.3,h:2.2,long:true,make:g=>makeTractor(g,false)},
   trailer:{w:0.95,d:2.8,h:2.2,long:true,make:g=>makeTractor(g,true)},
-  cow:{w:0.8,d:0.55,h:2.2,make:g=>makeCow(g)},
-  bull:{w:0.85,d:0.6,h:2.2,make(g){ makeCow(g,true); g.scale.set(1.12,1.12,1.15); }},   // nur mit der Rampe zu überspringen
+  cow:{w:0.8,d:0.55,h:2.2,make:(g,v)=>makeCow(g,false,v)},
+  bull:{w:0.85,d:0.6,h:2.2,make(g,v){ makeCow(g,true,v); g.scale.set(1.12,1.12,1.15); }},   // nur mit der Rampe zu überspringen
   sheep:{w:0.55,d:0.4,h:0.9,make:makeSheep},
   hen:{w:0.3,d:0.3,h:0.5,make:g=>makeChicken(g,false)},
   rooster:{w:0.36,d:0.36,h:0.8,make:g=>makeChicken(g,true)},
   hiker:{w:0.4,d:0.35,h:2.2,make:g=>makeHiker(g)},   // Arme und Beine sind beweglich
   hikerdog:{w:0.9,d:0.35,h:2.2,make:makeHikerDog},
+  roe:{w:0.5,d:0.3,h:1.1,make:g=>makeDeer(g,false)},
+  stag:{w:0.8,d:0.4,h:1.9,make:g=>makeDeer(g,true)},
+  hunter:{w:0.4,d:0.35,h:2.2,make:makeHunter},
   hay:{w:0.8,d:0.6,h:2.2,make(g){
     for(const y of [0.6,1.62]){ const b = part(g,cylG,0xe3c04f,1.1,1.6,1.1,0,y,0); b.rotation.z = Math.PI/2;
       for(const x of [-0.4,0.4]){ part(g,cylG,0x9a7a24,1.13,0.1,1.13,x,y,0).rotation.z = Math.PI/2; } }
@@ -1151,19 +1222,32 @@ let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, f
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
-// trail: a junction now and then; steering sideways into it leads onto a narrow forest path for a while
-const tr = {on:false,state:'wait',G:1e9,side:1,T0:0,T1:0,hold:0,dir:1,exitSet:false,said:false};
-let trRnd = Math.random, smax = 2.9, swing = 0;
-try{ best = Number(localStorage.getItem('almradl-best')) || 0; }catch{}
+let level = 0, trailLevel = false, smax = 2.9;   // level 0 = meadow road, 1 = trail
+const bestKey = () => level ? 'almradl-best-trail' : 'almradl-best';
+function loadBest(){ best = 0; try{ best = Number(localStorage.getItem(bestKey())) || 0; }catch{} }
+try{ level = Number(localStorage.getItem('almradl-level')) || 0; }catch{}
+loadBest();
+// Tricks are unlocked step by step with lifetime points (metres, apples and trick points of all runs)
+let saved = 0, shown = 0;
+try{ saved = Number(localStorage.getItem('almradl-pts')) || 0; }catch{}
+const TRICKS = [['wheelie','Wheelie',60],['frei','Freihändig',200],['salto','Salto',500],['back','Rückwärtssalto',1000]];
+const runPoints = () => Math.floor(dist/5)+apples*3+points;
+const unlocked = k => saved+runPoints() >= TRICKS.find(t=>t[0]===k)[2];
+function checkUnlock(){
+  const n = TRICKS.filter(t=>saved+runPoints()>=t[2]).length;
+  if(n>shown){ if(state==='run'){ pop('Neuer Trick: '+TRICKS[n-1][1]+'!',2200); SFX.trick(); } shown = n; }
+}
+function bank(){ saved += runPoints(); try{ localStorage.setItem('almradl-pts',saved); }catch{} }
+function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ' Alle Tricks freigeschaltet!'; }
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
   t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; };
 
 const models = {};
-function model(kind){
+function model(kind,v=0){
   const g = new THREE.Group();
   if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); }
-  else KINDS[kind].make(g);
+  else KINDS[kind].make(g,v);
   const whole = new THREE.Group(); whole.add(bake(g),...(g.userData.limbs||[]),...(g.userData.extra||[]));
   whole.scale.copy(g.scale);
   return whole;
@@ -1174,10 +1258,23 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
     r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
+const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
+let fogLevel = 0, fogTarget = 0, nextFog = 40, fogUntil = 0;
+function weather(dt){
+  if(fogTarget===0 && time>nextFog){ fogTarget = 1; fogUntil = time+25+Math.random()*25; pop('🌫 Nebel zieht auf',1600); }
+  else if(fogTarget===1 && time>fogUntil){ fogTarget = 0; nextFog = time+50+Math.random()*70; }
+  fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
+  const f = scene.fog; f.near = 55-44*fogLevel; f.far = 105-58*fogLevel;
+}
+let coats = 0;
+function coat(n){   // deterministic: both phones get the same herd; cows 40% spotted, 30% Tyrolean Grey, 15% brown, 15% Pinzgauer
+  coats++; const r = (Math.imul(coats,2654435761)>>>8)%100;
+  return n===2 ? (r<50 ? 0 : 1) : r<40 ? 0 : r<70 ? 1 : r<85 ? 2 : 3;
+}
 function add(kind,px,pz,py){
   const g = new THREE.Group();
-  const figure = (models[kind] ||= model(kind)).clone(); g.add(figure);
+  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : 0, key = v ? kind+'#'+v : kind;
+  const figure = (models[key] ||= model(kind,v)).clone(); g.add(figure);
   if(BLOB[kind]){
     const b = new THREE.Mesh(blobG,blobMat); b.scale.set(BLOB[kind][0],1,BLOB[kind][1]); b.position.y = 0.03-(py||0); b.renderOrder = 1; g.add(b); g.userData.blob = b;
   }
@@ -1185,70 +1282,32 @@ function add(kind,px,pz,py){
     wheels:figure.children.filter(c=>c.userData.spin),plank:figure.children.find(c=>c.userData.plank),head:figure.children.find(c=>c.userData.role==='head'),tail:figure.children.find(c=>c.userData.role==='tail')}; things.push(thing); return thing;
 }
 const lanes3 = [-2.5,0,2.5];
-function spawnTrail(z,at){
-  const lanes = [-0.9,0,0.9], free = Math.floor(trRnd()*3), r = trRnd(), d = at*0.6;
-  let low = false;
-  if(r<0.3) add('root',0,z);
-  else if(r<0.5) add('log',0,z);
-  else if(r<0.6 && d>60){ add('tree',0,z); low = true; }
-  else if(r<0.8) lanes.forEach((lx,i)=>{ if(i!==free && trRnd()<0.85) add('rock',lx,z); });
-  else if(r<0.9) add('puddle',trRnd()<0.5 ? -0.9 : 0.9,z);
-  if(trRnd()<0.6){
-    const high = trRnd()<0.3 && !low;
-    for(let i=0;i<3;i++) add('apple',r<0.3||r<0.5 ? 0 : lanes[free],z+4.5-i*1.3,high?2.4:0.9);
+// trail level: narrow path, lots of jumps, no ducking
+function spawnTrail(z,at,lanes,free,dist){
+  const r = rnd();
+  if(dist>15 && r<0.22) return addRamp(z,lanes[free],at);
+  if(dist>50 && rnd()<0.08) return addGame(z,dist);
+  let near = 0;
+  if(r<0.38) add('root',0,z);
+  else if(r<0.52){ add('log',0,z); near = 1; }
+  else if(r<0.62 && dist>25){ if(rnd()<0.55){ addLogBridge(z); return; } add('ditch',0,z); near = 1; }
+  else if(r<0.82) lanes.forEach((lx,i)=>{ if(i!==free && rnd()<0.85) add('rock',lx,z); });
+  else if(r<0.9) add('puddle',rnd()<0.5 ? -0.9 : 0.9,z);
+  else if(dist>60) add('stone',lanes[Math.floor(rnd()*3)],z,0.58);
+  if(rnd()<0.6){
+    const high = rnd()<0.35;
+    for(let i=0;i<3;i++) add('apple',near ? 0 : lanes[free],z+4.5-i*1.3,high||near ? 2.4 : 0.9);
   }
-}
-function offerTrail(){   // sign at the junction, the mouth of the path a little further on
-  tr.side = trRnd()<0.5 ? -1 : 1; tr.state = 'offered'; tr.hold = 0; tr.said = false; tr.said2 = false;
-  add(tr.side>0 ? 'signr' : 'signl',tr.side*3.7,-(tr.G-s));
-  add('mouth',tr.side*5.4,-(tr.G+20-s));
-}
-function enterTrail(){
-  tr.on = true; tr.state = 'in'; tr.exitSet = false; tr.swung = false;
-  tr.T0 = s+52; tr.T1 = tr.T0+200+trRnd()*100; tr.dir = tr.side;
-  for(let i=things.length-1;i>=0;i--){   // the road content beyond the turn-off disappears
-    const t = things[i], a = s-t.g.position.z;
-    if(a>tr.T0-6 || (t.kind==='deck' && a+t.len>tr.T0-6)){ scene.remove(t.g); t.see?.dispose?.(); things.splice(i,1); }
-  }
-  nextAt = tr.T0; skip = 0; deckEnd = 0;
-  if(edge.value>0) setSurface(coming);
-  coming = 4; nextMap.value = SURFACES[4].map; edge.value = -(tr.T0-s);
-  goalCurve = tr.side; nextBend = 28;
-  pop('🌲 Trail',1000);
-}
-function trailStep(dt){
-  if(net.race) return;
-  if(tr.state==='offered'){
-    if(!tr.said && tr.G-s<40){ tr.said = true; pop(tr.side>0 ? 'Trail →' : '← Trail',1100); }
-    if(!tr.said2 && s>tr.G+2 && s<tr.G+30){ tr.said2 = true; pop(tr.side>0 ? 'Jetzt rechts lenken →' : '← Jetzt links lenken',1400); }
-    if(s>tr.G-4 && s<tr.G+48 && floorY===0 && y<1.5 && x*tr.side>2.5) tr.hold += dt; else tr.hold = 0;
-    if(tr.hold>0.08) enterTrail();
-    else if(s>tr.G+48){ tr.state = 'wait'; tr.G = s+450+trRnd()*500; }
-  }
-  if(tr.on){
-    if(!tr.swung && s>=tr.T0-8){ tr.swung = true; swing = 1e-6; }
-    if(swing>0){ swing += dt/3.2; if(swing>=1) swing = 0; }
-    if(!tr.exitSet && s>tr.T0+22 && tr.T1-s<=95){
-      tr.exitSet = true; coming = Math.floor(Math.random()*NORMAL); nextMap.value = SURFACES[coming].map; edge.value = -(tr.T1-s);
-    }
-    if(s>tr.T1+22){ tr.on = false; tr.state = 'wait'; tr.G = s+500+trRnd()*500; nextBend = 10; }
-  }
-}
-const inTrail = a => tr.on && a>=tr.T0 && a<tr.T1;
-function trailMax(){
-  if(!tr.on) return 2.9;
-  const a = Math.max(0,Math.min(1,(s-(tr.T0-12))/32)), b = Math.max(0,Math.min(1,(s-tr.T1)/20));
-  return s<tr.T1 ? 2.9-1.4*a : 1.5+1.4*b;
 }
 function spawnRow(z,at){
-  if(inTrail(at)) return spawnTrail(z,at);
   const dist = at*0.6;   // Schwierigkeit nach Streckenmeter dieser Reihe
-  const lanes = lanes3, free = Math.floor(rnd()*3), hard = Math.min(dist/800,1);
+  const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, free = Math.floor(rnd()*3), hard = Math.min(dist/800,1);
   if(at<deckEnd){   // neben dem Steg liegt unten nur Unbewegliches, darunter bleibt frei
-    for(const lx of lanes) if(lx!==deckLane && lx!==lanes[free] && rnd()<0.5) add(['cow','sheep','hay','log','puddle'][Math.floor(rnd()*5)],lx,z);
+    for(const lx of lanes) if(lx!==deckLane && lx!==lanes[free] && rnd()<0.5) add((trailLevel ? ['rock','log','puddle','root'] : ['cow','sheep','hay','log','puddle'])[Math.floor(rnd()*(trailLevel?4:5))],lx,z);
     return;
   }
   if(skip>0){ skip--; return; }   // freier Platz zum Landen
+  if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<0.12) return addRamp(z,lanes[free],at);
   if(dist>80 && rnd()<0.08) return add('stone',lanes[Math.floor(rnd()*3)],z,0.58);   // allein in seiner Reihe
   let low = false;
@@ -1257,6 +1316,9 @@ function spawnRow(z,at){
   else if(dist>40 && rnd()<0.18) addWalker(z,dist);
   else if(dist>45 && rnd()<0.1) addFlock(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // Hühner mit Hahn
   else if(dist>35 && rnd()<0.09) addSeesaw(z,lanes[Math.floor(rnd()*3)]);
+  else if(dist>90 && rnd()<0.07) addGame(z,dist);
+  else if(dist>80 && rnd()<0.07){ add('gate',0,z); [1.1,1.5,1.1].forEach((h,i)=>add('apple',0,z+2.6-i*2.6,h)); }   // pasture gate to jump over
+  else if(dist>150 && rnd()<0.07) addLogBridge(z);   // a stream with a log across
   else if(dist>200 && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // fährt langsam vor einem her, man überholt
   else lanes.forEach((lx,i)=>{
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
@@ -1272,6 +1334,10 @@ function spawnRow(z,at){
     const high = rnd()<0.3 && !low;
     for(let i=0;i<3;i++) add('apple',lanes[free],z+4.5-i*1.3,high?2.4:0.9);
   }
+}
+function addLogBridge(z){
+  add('logbridge',0,z); skip = 1;
+  for(const d of [2.5,6,9.5]) add('apple',0,z-d,LOGH+0.9);
 }
 function addRamp(z,lx,at){
   const ramp = add('ramp',lx,z); skip = 2;
@@ -1306,7 +1372,7 @@ function addDeck(lx,z,len,narrow){
   figure.children[0].material = see; g.add(figure); g.position.set(lx,0,z); scene.add(g);
   things.push({kind:'deck',g,figure,limbs:[],len,see,narrow,wheels:[]});
 }
-const PACE = {cow:0.9,sheep:1.2,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1,rooster:0.9};   // gemächliches Gehtempo
+const PACE = {cow:0.9,sheep:1.2,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1,rooster:0.9,roe:3.4,stag:3.0,hunter:1.2};   // gemächliches Gehtempo
 function addSeesaw(z,lx){ const th = add('seesaw',lx,z); th.plank.rotation.x = SW_PHI; }   // the end facing the rider starts low
 function addFlock(z,lx,dist){   // ein Hahn mit zwei, drei Hühnern; später laufen sie auch auf dem Weg
   const roam = dist>100 && rnd()<0.4, v = (rnd()<0.5 ? -1 : 1)*(1+rnd()*0.8), n = 2+Math.floor(rnd()*2);
@@ -1318,6 +1384,15 @@ function addFlock(z,lx,dist){   // ein Hahn mit zwei, drei Hühnern; später lau
 }
 function addTractor(z,lx,dist){
   const th = add(rnd()<0.4 && dist>300 ? 'trailer' : 'tractor',lx,z); th.vz = -(3+rnd()*2.2);
+}
+function addGame(z,dist){   // deer dash across the path, a hunter strolls over
+  const dir = rnd()<0.5 ? -1 : 1, pick = rnd();
+  const kind = pick<0.3 && dist>100 ? 'hunter' : pick<0.5 && dist>150 ? 'stag' : 'roe';
+  const n = kind==='roe' && rnd()<0.5 ? 2 : 1;
+  for(let i=0;i<n;i++){
+    const w = add(kind,-dir*3.2,z+i*1.4);
+    w.vx = dir*PACE[kind]*(0.9+rnd()*0.2); w.way = 3.2+(rnd()<0.5?0:2.5)+i; w.g.scale.x = dir;
+  }
 }
 function addWalker(z,dist){
   const pool = ['cow']; if(dist>60) pool.push('sheep'); if(dist>100) pool.push('hiker'); if(dist>180) pool.push('hikerdog');
@@ -1376,19 +1451,21 @@ function walk(t,dt){
 }
 // Reihen bis zum Sichtende auffüllen
 function fill(){
-  if(!net.race && tr.state==='wait' && tr.G-s<=88) offerTrail();
   while(nextAt-s<=90){
     if(!net.race || nextAt<FINISH_S-25) spawnRow(-(nextAt-s),nextAt);
-    nextAt += (inTrail(nextAt) ? 0.7 : 1)*Math.max(15,(net.race ? Math.min(26,12+nextAt*0.01) : pace())*0.95);
+    nextAt += (trailLevel ? 0.75 : 1)*Math.max(15,(net.race ? Math.min(26,12+nextAt*0.01) : pace())*0.95);
   }
 }
 // Immer wieder ein neuer Abschnitt: Kurve, Anstieg, Gefälle oder gerade
 let curve = 0, hill = 0, goalCurve = 0, goalHill = 0, nextBend = 0;
+let bendDir = 1;
 function terrain(move,dt){
   nextBend -= move;
-  if(tr.on && s>tr.T0-20 && s<tr.T1){   // winding path: curves alternate
-    if(nextBend<=0){ nextBend += 24+Math.random()*16; tr.dir = -tr.dir; goalCurve = tr.dir; goalHill = [-1,0,1][Math.floor(Math.random()*3)]; }
-  } else if(nextBend<=0){
+  if(trailLevel){   // tight alternating curves
+    if(nextBend<=0){ nextBend += 13+trackRnd()*10; bendDir = -bendDir; goalCurve = bendDir*(1.4+trackRnd()*1.3); goalHill = [-1,0,1][Math.floor(trackRnd()*3)]; }
+    const f = Math.min(1,dt*2); curve += (goalCurve-curve)*f; hill += (goalHill-hill)*f; return;
+  }
+  if(nextBend<=0){
     nextBend += 60+trackRnd()*60;
     goalCurve = [-1,0,1][Math.floor(trackRnd()*3)];
     goalHill = [-1,0,1][Math.floor(trackRnd()*3)];
@@ -1397,31 +1474,33 @@ function terrain(move,dt){
   curve += (goalCurve-curve)*f; hill += (goalHill-hill)*f;
 }
 // Grundtempo wächst mit der Spielzeit: Start 11, Höchstwert 34 nach gut zweieinhalb Minuten
-const pace = () => Math.min(34,11+time*0.15);
+const pace = () => trailLevel ? Math.min(24,11+time*0.12) : Math.min(34,11+time*0.15);
 function reset(seed=Date.now()|0){
   setRider(Math.random()<0.5);
   time = 0; s = 0; nextAt = 30; finishArch.visible = false;
   things?.forEach(t=>scene.remove(t.g));
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
-  setSurface(0); nextSurface = 90; shake = 0;
+  trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
+  for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
+  setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = 0; fogLevel = fogTarget = 0; nextFog = 40+Math.random()*40; scene.fog.near = 55; scene.fog.far = 105;
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2);
-  trRnd = seeded(seed+3); tr.on = false; tr.state = 'wait'; tr.hold = 0; smax = 2.9; swing = 0; tr.G = net.race ? 1e9 : 260+trRnd()*140;
-  for(const m of movers) if(m.tag) m.o.visible = m.tag!=='forest';
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
+  shown = TRICKS.filter(t=>saved>=t[2]).length;
   fill();
   hud();
 }
 function hud(){
+  checkUnlock();
   const running = wheelie ? Math.round(held*20) : 0;
   $('trick').textContent = (points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '';
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
-    $('score').textContent = `${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`;
+    $('score').innerHTML = `${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`;
     $('lives').textContent = ahead>0 ? `Gegner ${ahead} m vorn` : `Du ${-ahead} m vorn`;
   } else {
-    $('score').textContent = `${Math.floor(dist)} m · 🍎 ${apples} · ${Math.round(speed*2.16)} km/h`;
+    $('score').innerHTML = `${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`;
     $('lives').textContent = '❤'.repeat(lives) + '♡'.repeat(3-lives);
   }
 }
@@ -1499,18 +1578,18 @@ function jump(){
   if(state!=='run') return;
   const ramp = rampAhead();
   if(ramp){ ramp.boost = true; stopWheelie(true); if(ramp.used) leap(); return; }
-  if(highUp()){ if(!didFlip){ didFlip = true; flip = 0; flipDir = -1; } return; }   // Vorwärtssalto
+  if(highUp()){ if(!didFlip && unlocked('salto')){ didFlip = true; flip = 0; flipDir = -1; } return; }   // Vorwärtssalto
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
   if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
-  if(time-lastJump<0.7){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
+  if(time-lastJump<0.7 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
   if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; SFX.jump(); }
 }
 function crouch(){
   if(state!=='run') return;
   if(highUp()){
-    if(didFree && !didFlip && time-lastDown<0.6){ free = -1; didFlip = true; flip = 0; flipDir = 1; }   // zweimal: Rückwärtssalto
-    else if(!didFree){ didFree = true; free = 0; lastDown = time; }   // einmal: freihändig
+    if(didFree && !didFlip && unlocked('back') && time-lastDown<0.6){ free = -1; didFlip = true; flip = 0; flipDir = 1; }   // zweimal: Rückwärtssalto
+    else if(!didFree && unlocked('frei')){ didFree = true; free = 0; lastDown = time; }   // einmal: freihändig
     return;
   }
   stopWheelie(true); duck = 0.9; lastJump = -9;
@@ -1560,6 +1639,11 @@ async function start(wanted){
 function showMenu(title,text){
   $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false;
 }
+function setLevel(n){
+  level = n; try{ localStorage.setItem('almradl-level',n); }catch{}
+  $('lvl0').classList.toggle('on',n===0); $('lvl1').classList.toggle('on',n===1); loadBest();
+}
+$('lvl0').onclick = ()=>setLevel(0); $('lvl1').onclick = ()=>setLevel(1); setLevel(level);
 $('tilt').onclick = ()=>start('tilt');
 $('touch').onclick = ()=>start('touch');
 function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren eine Steuerung wählen.'); } }
@@ -1591,8 +1675,8 @@ function update(dt){
   speed += ((net.race?racePace():pace())*(safe>0.8?(net.race?0.5:0.65):1) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   dist += move*0.6; s += move;
-  smax = trailMax();
-  terrain(move,dt);
+  smax += ((trailLevel ? 1.5 : 2.9)-smax)*Math.min(1,dt*4);
+  terrain(move,dt); weather(dt);
   if(mode==='tilt' && tiltNow!==null){
     // 18 Grad Neigung = ganz am Rand
     const target = Math.max(-1,Math.min(1,(tiltNow-tiltZero)/18))*smax;
@@ -1602,7 +1686,6 @@ function update(dt){
   }
   steer = Math.max(-smax,Math.min(smax,steer));
   const dx = (steer-x)*Math.min(1,dt*12); x += dx;
-  trailStep(dt);
   // Boden unter dem Rad: Weg oder Holzsteg
   floorY = 0; let below = false;
   let onNarrow = false, fellOff = false;
@@ -1611,6 +1694,16 @@ function update(dt){
     if(p.z>=-0.4 && p.z-t.len<=0.4 && dx<hw){ if(y>=DECK_H-0.8){ floorY = DECK_H; onNarrow = !!t.narrow; } else below = true; }
     else if(t.narrow && wasNarrow && p.z>=-0.4 && p.z-t.len<=0.4 && dx<1.3 && y>=DECK_H-0.8) fellOff = true;
   }
+  let onLog = false, inWater = false;
+  for(const t of things) if(t.kind==='logbridge'){
+    const p = t.g.position;
+    if(p.z>=-0.4 && p.z-LOGLEN<=0.4){
+      if(Math.abs(p.x-x)<0.45 && y>=0.3){ onLog = true; t.rode = true; }
+      else if(Math.abs(p.x-x)<1.6 && y<0.3) inWater = true;
+    } else if(t.rode && !t.paid && p.z-LOGLEN>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); SFX.trick(); }
+  }
+  if(onLog && floorY<LOGH) floorY = LOGH;
+  if(inWater && safe===0) hurt();
   if(fellOff && safe===0){ hurt(); wasNarrow = false; }   // vom schmalen Steg gerutscht
   wasNarrow = onNarrow;
   let bump = 0;
@@ -1636,9 +1729,6 @@ function update(dt){
 
   for(const m of movers){
     m.o.position.z += move; if(m.o.position.z+(m.zmin||0)>12) m.o.position.z -= m.wrap;
-    if(m.tag){ const a = s-(m.o.position.z+m.zmin+m.half), inz = tr.on && a>tr.T0-6 && a<tr.T1+6; 
-      const gap = tr.state==='offered' && m.tag==='fence'+(tr.side<0?'L':'R') && Math.abs(a-(tr.G+20))<=12;
-      m.o.visible = m.tag==='forest' ? inz : !(inz || gap); }
     if(m.sway){   // Wind: langsames Schwanken plus kleine Böen, Drehpunkt am Stamm
       const w = Math.sin(time*m.rate+m.phase), gust = Math.sin(time*0.37+m.phase*0.5);
       m.o.rotation.z = (w*0.035+Math.max(0,gust)*0.03)*m.sway; m.o.rotation.x = Math.sin(time*m.rate*0.7+m.phase)*0.02;
@@ -1661,6 +1751,10 @@ function update(dt){
     for(const w of t.wheels) w.rotation.x += (t.dz||0)/w.userData.spin;
     if(t.plank && t.tipT!==undefined && t.tipT<1){ t.tipT = Math.min(1,t.tipT+dt*5); const e = t.tipT*t.tipT*(3-2*t.tipT); t.plank.rotation.x = SW_PHI*(1-2*e); }
     if(t.head||t.tail) alive(t,t.moving);
+    if(t.kind==='bull' && p.z>-28 && p.z<8){
+      if(t.smoky===undefined){ t.smoky = Math.random()<0.7; t.nextSnort = time+Math.random()*1.5; }
+      if(t.smoky && time>=t.nextSnort){ snort(t); t.nextSnort = time+1.6+Math.random()*2.4; }
+    }
     if(t.kind==='rooster' && !t.crowed && p.z>-16){ t.crowed = true; if(Math.random()<0.6) SFX.crow(); }
     if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
     let gone = p.z>10;
@@ -1683,6 +1777,8 @@ function update(dt){
       }
       // bei den ersten zwei Rampen zeigt ein Pfeil, wann man wischen muss
       if(!t.used && !t.hinted && hints<2 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; pop('⬆',450); }
+    } else if(t.kind==='logbridge'){
+      gone = p.z-LOGLEN>10;
     } else if(t.kind==='deck'){
       gone = p.z-t.len>10;
       const under = p.z>-3 && p.z-t.len<7 && Math.abs(p.x-x)<1.6 && y<DECK_H-0.8;
@@ -1723,9 +1819,10 @@ function update(dt){
   else if(lives===0){
     state = 'over';
     const m = Math.floor(dist), record = m>best;
-    if(record){ best = m; try{ localStorage.setItem('almradl-best',m); }catch{} }
+    if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
     bike.visible = true;
-    showMenu(record?'Neuer Rekord!':'Geschafft',`${m} m, ${apples} Äpfel und ${points} Trickpunkte. Beste Strecke: ${best} m.`);
+    const rp = runPoints(); bank();
+    showMenu(record?'Neuer Rekord!':'Geschafft',`${m} m, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Beste Strecke: ${best} m.${nextTrick()}`);
     $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
   }
 }
@@ -1747,6 +1844,7 @@ function view(name){
   $('tilt').hidden = $('touch').hidden = !buttons;
   $('duo').hidden = name!=='main';
   $('back').hidden = name==='main';
+  $('tricks').hidden = name!=='main'; $('levels').hidden = name!=='main';
   $('menu').hidden = false;
 }
 function labels(prefix){ $('tilt').textContent = prefix+' mit Neigen'; $('touch').textContent = prefix+' mit Wischen'; }
@@ -1927,7 +2025,7 @@ function beginRace(seed,isGirl){
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
 function finish(){
-  state = 'over'; SFX.win();
+  state = 'over'; SFX.win(); bank();
   net.myTime = (performance.now()-net.t0)/1000;
   send({t:'finish',time:net.myTime});
   bike.visible = true; $('big').textContent = '';
@@ -2019,8 +2117,7 @@ renderer.setAnimationLoop(now=>{
   nose += ((wheelie ? 0.8 : 0)-nose)*Math.min(1,dt*12);
   const turn = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, spin = turn*flipDir, side = Math.sin(turn/2);
   // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
-  const pan = Math.sin(swing*Math.PI)*tr.side;   // 0..1: how far into the turn-off
-  bike.rotation.y = steerYaw + nose*0.85 + side*0.9 - pan*0.3;
+  bike.rotation.y = steerYaw + nose*0.85 + side*0.9;
   tip(bike,nose,x,y+shake);
   // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)
   bike.position.x -= Math.sin(spin)*Math.sin(bike.rotation.y);
@@ -2030,12 +2127,13 @@ renderer.setAnimationLoop(now=>{
   rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
   arms();
   bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose+spin;
-  bend.value.set((curve+pan*2.5)*0.0022,hill*0.0011);   // the whole world bends into the turn
-  range.position.x = -(curve+pan*2.5)*14;
+  bend.value.set(curve*0.0022,hill*0.0011);
+  range.position.x = -curve*14;
   // Kamera steigt mit auf den Steg
   camLift += ((floorY>=1 ? 2.4 : Math.max(0,y-1.8)*0.6)-camLift)*Math.min(1,dt*4);
-  camera.position.set(x*0.55-pan*0.5,4.2+camLift,6.5);   // the camera swings round together with the rider
-  camera.lookAt(x*0.55+pan*3.2,1+camLift*0.9,-6);
+  const cs = trailLevel ? curve : 0;   // in the trail the camera leans into the curves
+  camera.position.set(x*0.55-cs*0.35,4.2+camLift,6.5);
+  camera.lookAt(x*0.55+cs*1.6,1+camLift*0.9,-6);
   renderer.render(scene,camera);
 });
 window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed}; }};
