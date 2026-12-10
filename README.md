@@ -39,7 +39,7 @@ Die Adresse mit `?debug` öffnen (`https://liebhaeuser.github.io/alm-radl/?debug
 ## Tiere und Heuballen
 Kühe, Bullen und Schafe laufen manchmal auf dem Weg dem Radl entgegen oder von ihm weg. Hühner mit einem krähenden Hahn picken am Weg. Heuballenstapel kippen um, wenn man darüber springt oder sie rammt (der Rammstoß kostet trotzdem ein Herz).
 
-Neues kommt nach und nach dazu (Strecke in Metern): Hühner ab 45, Schafe ab 60, Wanderer und laufende Tiere ab 100, Bulle ab 150, Wanderer mit Hund ab 180, Traktor ab 200, schmale Stege ab 250, Traktor mit Anhänger ab 300. Der Traktor bremst, wenn etwas Großes vor ihm steht, und überfährt keine Tiere.
+Jede Fahrt würfelt neu aus, welche Tiere, Fahrzeuge, Leute und Hindernisse überhaupt vorkommen und wann sie dazukommen (Schwierigkeit steigt mit der Strecke, neue Dinge kommen etwa 2,5-mal später als früher). Dasselbe Hindernis kommt nie direkt zweimal hintereinander; zwei Pfützen nebeneinander werden zu einer großen. Im Zwei-Geräte-Rennen ist alles (auch der Nebel) auf beiden Handys gleich. Der Traktor bremst, wenn etwas Großes vor ihm steht, und überfährt keine Tiere.
 
 ## Traktor, Wippe und schmale Stege
 - Ab und zu fährt ein Traktor (manchmal mit Heuanhänger) langsam vor dir her. Man überholt ihn auf einer anderen Spur; ein Zusammenstoß kostet ein Herz.
@@ -58,6 +58,13 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 - Ein Baumstamm über einer trockenen Erdrinne liegt längs der Fahrtrichtung: einfach hinüberfahren (Bonus), seitlich abrutschen kostet ein Herz.
 - Ein Weiderost (Kuhgitter) liegt flach auf dem Weg: drüberspringen.
 - Ab etwa 100 m (Trail ab 50 m) huschen Rehe über den Weg, später auch Hirsche; ab 100 m kann ein Jäger queren. Rehe kann man überspringen, Hirsch und Jäger nicht.
+
+## Kleinigkeiten am Weg
+- Manche Hühner legen ein Ei auf den Weg, das dort liegen bleibt (wer drüberfährt, zerdrückt es, das tut nicht weh). Hühner gibt es braun, weiß und dunkel.
+- Wanderer haben nicht immer Stöcke und tragen verschiedene Hemden.
+- Kleine Bäche mit Holzbrücke queren den Weg: auf der Brücke bleiben oder drüberspringen.
+- Rehe und Hirsche springen über den Zaun. Ganz selten steht ein Tier abseits des Wegs auf der Wiese.
+- Der Randzaun wechselt (Latten, gekreuzte Bretter, Trockenmauer, selten ein kaputter Zaun).
 
 ## Veröffentlichen mit GitHub Pages
 1. Repository auf GitHub anlegen und diesen Ordner hochladen.
