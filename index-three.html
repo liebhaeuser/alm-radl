@@ -66,6 +66,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
   <button id="back" class="plain" hidden>Zurück</button>
   <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
+  <button id="testgully" class="plain"></button>
   <button id="resetall" class="plain">⟲ Zurücksetzen (nur zum Testen)</button>
   <p id="note"></p>
   <pre id="log" hidden></pre>
@@ -1151,7 +1152,10 @@ function spawnTrail(z,at,lanes,free,dist){
   }
 }
 const COMPOUND = new Set(['ramp','deck','logbridge']);
+let testGully = false; try{ testGully = localStorage.getItem('almradl-testgully')==='1'; }catch{}   // TEMPORARY test switch: gullies early
+let testGullies = 0;
 function spawnRow(z,at){   // the same obstacle never comes twice in direct succession
+  if(testGully && !net.race && testGullies<3 && at>=40+testGullies*70){ testGullies++; addLogBridge(z); return; }
   const n = things.length, sk = skip;
   spawnRow0(z,at);
   const pu = things.slice(n).filter(t=>t.kind==='puddle');
@@ -1371,7 +1375,7 @@ function reset(seed=Date.now()|0){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0; testGullies = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
@@ -1542,6 +1546,10 @@ function setLevel(n){
   $('lvl0').classList.toggle('on',n===0); $('lvl1').classList.toggle('on',n===1); $('lvl0').setAttribute('aria-pressed',n===0); $('lvl1').setAttribute('aria-pressed',n===1); loadBest();
 }
 $('lvl0').onclick = ()=>setLevel(0); $('lvl1').onclick = ()=>setLevel(1); setLevel(level);
+// TEMPORARY test button: gullies right at the start of a run
+const showTG = ()=>{ $('testgully').textContent = '🕳 Test: Schlucht am Anfang: '+(testGully?'an':'aus'); };
+$('testgully').onclick = ()=>{ testGully = !testGully; try{ localStorage.setItem('almradl-testgully',testGully?'1':'0'); }catch{} showTG(); };
+showTG();
 // TEMPORARY test button: wipes points, unlocked tricks, missions and settings
 $('resetall').onclick = ()=>{ if(!confirm('Alle gespeicherten Punkte, Tricks, Aufgaben und Einstellungen löschen?')) return; try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('tilt').onclick = ()=>start('tilt');
