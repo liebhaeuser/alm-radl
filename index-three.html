@@ -971,7 +971,7 @@ const KINDS = {
 };
 
 const DECK_H = 3;                                  // Höhe der Holzstege
-let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, free = -1, didFlip = false, didFree = false;
+let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, free = -1, didFlip = false, didFree = false, spinT = -1, spinDir = 1, didSpin = false, comboN = 0;
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
@@ -983,13 +983,18 @@ loadBest();
 // Tricks are unlocked step by step with lifetime points (metres, apples and trick points of all runs)
 let saved = 0, shown = 0;
 try{ saved = Number(localStorage.getItem('almradl-pts')) || 0; }catch{}
-const TRICKS = [['wheelie','Wheelie',60],['frei','Freihändig',200],['salto','Salto',500],['back','Rückwärtssalto',1000]];
+const TRICKS = [['wheelie','Wheelie',60],['frei','Freihändig',200],['spin','Drehung',350],['salto','Salto',500],['back','Rückwärtssalto',1000]];
 const runPoints = () => Math.floor(dist/5)+apples*3+points;
 const unlocked = k => saved+runPoints() >= TRICKS.find(t=>t[0]===k)[2];
 function checkUnlock(){
   const n = TRICKS.filter(t=>saved+runPoints()>=t[2]).length;
   if(n>shown){ if(state==='run'){ pop('Neuer Trick: '+TRICKS[n-1][1]+'!',2200); SFX.trick(); } shown = n; }
 }
+function trickDone(){   // several tricks in one jump earn a combo bonus
+  if(comboN>0){ const b = 50*comboN; points += b; setTimeout(()=>pop('Kombi +'+b,900),350); }
+  comboN++;
+}
+function spinTrick(dir){ if(highUp() && !didSpin && unlocked('spin')){ didSpin = true; spinT = 0; spinDir = dir; return true; } return false; }
 function bank(){ saveM(); saved += runPoints(); try{ localStorage.setItem('almradl-pts',saved); }catch{} }
 function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ' Alle Tricks freigeschaltet!'; }
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
@@ -1361,7 +1366,7 @@ function reset(seed=Date.now()|0){
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
-  points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
+  points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
   shown = TRICKS.filter(t=>saved>=t[2]).length;
   fill();
   hud();
@@ -1449,7 +1454,7 @@ function rampAhead(){
     return t.used ? t.flew && wait>-0.1 : wait<0.4;
   });
 }
-function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; big = true; didFlip = didFree = false; pop('Juhu!',600); }
+function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; pop('Juhu!',600); }
 // Tricks: Wheelie zählt 20 Punkte pro Sekunde und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
   if(!wheelie) return;
@@ -1467,7 +1472,7 @@ function jump(){
   if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = jv(); duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
   if(time-lastJump<0.3 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
-  if(y<=floorY+0.001){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = false; } }   // from the deck tricks are possible
+  if(y<=floorY+0.001){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; } }   // from the deck tricks are possible
   else jumpBuf = performance.now();   // tapped a moment too early: jump as soon as we land
 }
 function crouch(){
@@ -1546,6 +1551,10 @@ el.addEventListener('pointermove',e=>{
   if(mode==='touch' && state==='run' && !down.jumped){ const d = (e.clientX-down.last)*9/innerWidth; down.acc += d; steer = Math.max(-smax,Math.min(smax,steer+d)); }
   down.last = e.clientX;
   const up = down.y-e.clientY;
+  if(!down.jumped && state==='run' && highUp() && unlocked('spin') && Math.abs(e.clientX-down.x)>45 && Math.abs(e.clientX-down.x)>Math.abs(up)){
+    if(mode==='touch'){ steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0; }
+    spinTrick(Math.sign(e.clientX-down.x)); down.jumped = true; return;
+  }
   if(!down.jumped && Math.abs(up)>35 && Math.abs(up)>Math.abs(e.clientX-down.x)){ if(mode==='touch' && state==='run'){ steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0; } up>0 ? jump() : crouch(); down.jumped = true; }   // a jump swipe must not move the lane
 });
 el.addEventListener('pointerup',e=>{
@@ -1611,13 +1620,14 @@ function update(dt){
   if(bump>floorY && y<bump+0.35) floorY = bump;
   if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,8,0.7); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
-  if(!big && wasHigh && floorY<DECK_H-0.1 && y>floorY+0.4){ big = true; didFlip = didFree = false; }   // rolled off the deck: also trick time
+  if(!big && wasHigh && floorY<DECK_H-0.1 && y>floorY+0.4){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; }   // rolled off the deck: also trick time
   wasHigh = floorY>=DECK_H-0.1;
   if(big && vy<=0 && y<=floorY+0.001) big = false;
   if(wheelie) held += dt;
   if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1;
-    SFX.trick(); if(flipDir>0){ points += 150; pop('Rückwärtssalto +150'); } else { points += 100; pop('Salto +100'); } }
-  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); SFX.trick(); }
+    SFX.trick(); if(flipDir>0){ points += 150; pop('Rückwärtssalto +150'); } else { points += 100; pop('Salto +100'); } trickDone(); }
+  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); SFX.trick(); trickDone(); }
+  if(spinT>=0 && (spinT += dt*(big?1:2.5))>=0.7){ spinT = -1; points += 80; pop('Drehung +80'); SFX.trick(); trickDone(); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt);
   duck = Math.max(0,duck-dt);
@@ -1720,7 +1730,7 @@ function update(dt){
   if(grounded) cadence += (2.5+speed*0.3)*dt;   // in der Luft wird nicht getreten
   pedal(cadence);
   ponytail.rotation.x = -0.5+Math.sin(time*11)*0.12;
-    bike.rotation.z = -dx*1.8 - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
+    bike.rotation.z = -dx*2.6 - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
   steerYaw = -Math.max(-0.35,Math.min(0.35,dx*3.5));
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;
@@ -2041,7 +2051,7 @@ renderer.setAnimationLoop(now=>{
   nose += ((wheelie ? 0.8 : 0)-nose)*Math.min(1,dt*12);
   const turn = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, spin = turn*flipDir, side = Math.sin(turn/2);
   // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
-  bike.rotation.y = steerYaw + nose*0.85 + side*0.9;
+  bike.rotation.y = steerYaw + nose*0.85 + side*0.9 + (spinT>=0 ? spinDir*Math.PI*2*Math.min(1,spinT/0.7) : 0);
   steerG.rotation.y = steerYaw*1.4;   // the front wheel turns into the curve
   tip(bike,nose,x,y+shake);
   // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)

@@ -97,3 +97,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Fix: Fahrer wackelte nach Kollision mit Heuballen (Schluchtsturz-Animation wurde fälschlich ausgelöst).
 - Test-Schalter im Menü: Schlucht am Anfang (3 Schluchten nach 40, 110, 180 m). Später entfernen.
 - Geändert: Baumstamm liegt einfach auf der Straße (keine Schlucht mehr): drauf springen = Balancieren +20, direkt hineinfahren = Herz weg. Schlucht, Warnschild und Schlucht-Test-Schalter entfernt.
+- Neu: Trick Drehung (im hohen Sprung seitlich wischen, ab 350 Punkten), Kombi-Bonus bei mehreren Tricks pro Sprung, stärkere Schräglage in Kurven.
