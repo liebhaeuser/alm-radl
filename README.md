@@ -82,3 +82,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Die Schlucht unter dem Baumstamm reicht über die ganze Straße.
 - Gameplay: Herz erst nach 40 Äpfeln, Rollstein etwas langsamer und später, im Nebel etwas langsamer, das Tempo steigt auch nach der Obergrenze weiter.
 - Grafik: wärmeres Sonnenlicht, mattere Strohfarbe, Traktordach in Creme.
+- Der Bach zieht sich quer durch das ganze Feld; die gewölbte Brücke ist so breit wie die Straße, man fährt hinauf und hinunter (kleiner Hüpfer bei hohem Tempo).
