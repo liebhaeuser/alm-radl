@@ -2104,7 +2104,7 @@ function update(dt){
   if(grounded) cadence += (2.5+speed*0.3)*dt;   // in der Luft wird nicht getreten
   pedal(cadence);
   ponytail.rotation.x = -0.5+Math.sin(time*11)*0.12;
-  const falling = things.some(t=>t.fall); fallK += ((falling?1:0)-fallK)*Math.min(1,dt*12);
+  const falling = things.some(t=>t.kind==='logbridge' && t.fall);   // only the gully tumble (hay also uses .fall) fallK += ((falling?1:0)-fallK)*Math.min(1,dt*12);
   bike.rotation.z = -dx*1.8 - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob + Math.sin(time*16)*0.7*fallK;   // balancing sway on the log
   steerYaw = -Math.max(-0.35,Math.min(0.35,dx*3.5));
   shake = grounded ? Math.random()*under.shake : 0;
