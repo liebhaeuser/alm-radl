@@ -1506,6 +1506,7 @@ function addRamp(z,lx,at){
     const len = Math.ceil((v*0.86+25)/4)*4, start = 9.84;   // Absprung bei 0.84, Steg beginnt 9 danach
     addDeck(lx,z-start,len,on('narrow') && rnd()<0.4);   // später auch schmale Stege: nur 1 m breit
     for(let d=v*0.86+4; d<len+6; d+=3.5) add('apple',lx,z-0.84-d,DECK_H+0.9).high = true;
+    if(on('flock')) for(let e=v*0.86+9; e<len-5; e+=13+rnd()*6){ if(rnd()<0.7){ const h = add(rnd()<0.25 ? 'rooster' : 'hen',lx,z-start-e,DECK_H); h.base = DECK_H; h.amb = true; } }   // hens up on the deck: jump them
     deckLane = lx; deckEnd = at+start+len+16; skip = 0;
   }
 }
@@ -1969,7 +1970,7 @@ function update(dt){
         t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10; pop('Umgeworfen +10',700);
       }
       if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall); t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*0.35; }
-      else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : y<k.h)){
+      else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : y<(t.base||0)+k.h)){
         if(t.kind==='hay'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,5,0.5); }   // the stack topples when hit
         hurt();
       }

@@ -83,3 +83,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Gameplay: Herz erst nach 40 Äpfeln, Rollstein etwas langsamer und später, im Nebel etwas langsamer, das Tempo steigt auch nach der Obergrenze weiter.
 - Grafik: wärmeres Sonnenlicht, mattere Strohfarbe, Traktordach in Creme.
 - Der Bach zieht sich quer durch das ganze Feld; die gewölbte Brücke ist so breit wie die Straße, man fährt hinauf und hinunter (kleiner Hüpfer bei hohem Tempo).
+- Auf dem Holzsteg (erhöhte Strecke) sitzen manchmal Hühner und ein Hahn; man springt über sie.
