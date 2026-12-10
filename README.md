@@ -84,3 +84,5 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Grafik: wärmeres Sonnenlicht, mattere Strohfarbe, Traktordach in Creme.
 - Der Bach zieht sich quer durch das ganze Feld; die gewölbte Brücke ist so breit wie die Straße, man fährt hinauf und hinunter (kleiner Hüpfer bei hohem Tempo).
 - Auf dem Holzsteg (erhöhte Strecke) sitzen manchmal Hühner und ein Hahn; man springt über sie.
+- Power-ups auf dem Weg: Magnet (lila, zieht Äpfel an, 12 s), Sprungschuhe (gelb, höherer Sprung, 12 s) und Schutzschild (blau, fängt einen Treffer ab, bis 20 s). Die Restzeit steht oben in der Mitte.
+- Tagesaufgaben im Menü: drei Aufgaben pro Tag (gleich für alle), je +50 Punkte; sie zählen für die Trick-Freischaltung.

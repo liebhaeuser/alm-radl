@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;width:100%;height:100%;outline:none}
-#big,#flash,#trick,#menu{z-index:5}#rain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}#hud{z-index:2;position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:6px;
+#big,#flash,#trick,#menu{z-index:5}#missions{font-size:13px;line-height:1.5;margin:10px 0;text-align:left;background:#e9dcc066;border-radius:12px;padding:8px 10px}#rain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}#hud{z-index:2;position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:6px;
   font-weight:700;font-size:clamp(12px,3.8vw,16px);pointer-events:none}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -61,6 +61,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
   <button id="touch" class="alt">Start mit Wischen</button>
   <button id="duo" class="duo">Zu zweit spielen</button>
   <button id="back" class="plain" hidden>Zurück</button>
+  <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
   <p id="note"></p>
   <pre id="log" hidden></pre>
@@ -1237,7 +1238,18 @@ function makeGate(g){   // cattle grid: steel bars over a dark pit, flat on the 
   for(let i=0;i<8;i++) part(g,cylG,i%2?0x7a8088:0x676d75,0.07,7.5,0.07,0,0.13,-0.5+i*0.143).rotation.z = Math.PI/2;
   for(const x of [-3.95,3.95]) for(const z of [-0.62,0.62]) part(g,boxG,0xf2c230,0.2,0.07,0.2,x,0.1,z);
 }
+function makePower(g,v){   // collectable power-up: 1 magnet, 2 spring shoes, 3 shield
+  const col = [0,0x8a4fd8,0xf2c53d,0x4fb8e8][v]||0x8a4fd8;
+  g.scale.set(1.3,1.3,1.3);
+  part(g,ballG,col,0.8,0.8,0.8,0,0,0);
+  for(const zz of [0.4,-0.4]){
+    if(v===1){ for(const x of [-0.15,0.15]) part(g,boxG,0xffffff,0.12,0.34,0.1,x,-0.04,zz); part(g,boxG,0xffffff,0.42,0.12,0.1,0,0.15,zz); for(const x of [-0.15,0.15]) part(g,boxG,0xd62f2f,0.12,0.1,0.11,x,-0.2,zz); }
+    else if(v===2){ for(const y of [-0.14,0,0.14]) part(g,cylG,0x3a3a3a,0.34,0.06,0.34,0,y,zz).rotation.x = Math.PI/2; }
+    else { part(g,boxG,0xffffff,0.34,0.34,0.1,0,0,zz).rotation.z = Math.PI/4; }
+  }
+}
 const KINDS = {
+  power:{w:0.5,d:0.5,h:0,make:makePower},
   gate:{w:3.85,d:0.6,h:0.3,make:makeGate},
   logbridge:{w:1.7,d:LOGLEN/2,h:0,make:makeLogBridge},
   brook:{w:0.1,d:1.0,h:0,make:makeBrook},
@@ -1336,7 +1348,7 @@ function checkUnlock(){
   const n = TRICKS.filter(t=>saved+runPoints()>=t[2]).length;
   if(n>shown){ if(state==='run'){ pop('Neuer Trick: '+TRICKS[n-1][1]+'!',2200); SFX.trick(); } shown = n; }
 }
-function bank(){ saved += runPoints(); try{ localStorage.setItem('almradl-pts',saved); }catch{} }
+function bank(){ saveM(); saved += runPoints(); try{ localStorage.setItem('almradl-pts',saved); }catch{} }
 function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ' Alle Tricks freigeschaltet!'; }
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
@@ -1371,6 +1383,48 @@ function newCast(seed){
   lastKinds = new Set();
 }
 let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.random;   // fog comes by distance (metres) from a seeded generator
+
+// ---------- Power-ups und Tagesaufgaben ----------
+let magnetT = 0, shoesT = 0, shield = 0;
+const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
+const shieldMesh = new THREE.Mesh(ballG,new THREE.MeshBasicMaterial({color:0x6fc3ff,transparent:true,opacity:0.26,depthWrite:false}));
+shieldMesh.scale.set(1.5,1.9,2.6); shieldMesh.position.set(0,1.0,0); shieldMesh.visible = false; bike.add(shieldMesh);
+function powerTick(dt){
+  magnetT = Math.max(0,magnetT-dt); shoesT = Math.max(0,shoesT-dt); shield = Math.max(0,shield-dt);
+  shieldMesh.visible = shield>0 && (shield>3 || Math.floor(shield*6)%2===0);
+  if(shieldMesh.visible){ const k = 1+Math.sin(time*5)*0.04; shieldMesh.scale.set(1.5*k,1.9*k,2.6*k); }
+}
+const POWERS = [null,['Magnet','🧲'],['Sprungschuhe','🦘'],['Schutzschild','🛡']];
+function takePower(v){
+  if(v===1) magnetT = 12; else if(v===2) shoesT = 12; else shield = 20;
+  pop(POWERS[v][1]+' '+POWERS[v][0],1100); SFX.trick(); mp('power',1);
+}
+const MPOOL = [
+  {id:'apples',t:'Sammle {n} Äpfel',g:[30,50,70],k:'sum'},
+  {id:'dist',t:'Fahre {n} m in einer Runde',g:[300,500,800],k:'max'},
+  {id:'log',t:'Balanciere {n}-mal über Baumstämme',g:[1,2,3],k:'sum'},
+  {id:'power',t:'Sammle {n} Power-ups',g:[2,3,4],k:'sum'},
+  {id:'seesaw',t:'Fahre {n}-mal über die Wippe',g:[2,3,4],k:'sum'},
+];
+const dayKey = (()=>{ const d = new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); })();
+const MTODAY = (()=>{ const r = seeded(dayKey), pool = MPOOL.slice(), out = [];
+  while(out.length<3){ const m = pool.splice(Math.floor(r()*pool.length),1)[0]; out.push({...m,goal:m.g[Math.floor(r()*3)]}); } return out; })();
+let mstate = {d:dayKey,p:{},done:{}};
+try{ const m = JSON.parse(localStorage.getItem('almradl-m')||'null'); if(m && m.d===dayKey) mstate = m; }catch{}
+function saveM(){ try{ localStorage.setItem('almradl-m',JSON.stringify(mstate)); }catch{} }
+function renderMissions(){
+  $('missions').innerHTML = '<b>Aufgaben heute (je +50 Punkte)</b><br>'+MTODAY.map(m=>`${mstate.done[m.id]?'✅':'▫️'} ${m.t.replace('{n}',m.goal)}${mstate.done[m.id]?'':` (${Math.min(m.goal,Math.floor(mstate.p[m.id]||0))}/${m.goal})`}`).join('<br>');
+}
+function mp(id,v){
+  if(net.race || mstate.done[id]) return;
+  const m = MTODAY.find(q=>q.id===id); if(!m) return;
+  const old = mstate.p[id]||0; mstate.p[id] = m.k==='sum' ? old+v : Math.max(old,v);
+  if(mstate.p[id]>=m.goal){
+    mstate.done[id] = 1; saved += 50; try{ localStorage.setItem('almradl-pts',saved); }catch{}
+    setTimeout(()=>{ pop('✅ Aufgabe geschafft +50',1600); SFX.trick(); },700); saveM(); renderMissions();
+  } else if(m.k==='sum') saveM();
+}
+renderMissions();
 let rainLevel = 0, rainTarget = 0, nextRain = 100, rainUntil = 0, rainRnd = Math.random, rainSnd = 0, rainDrawn = false;
 const rainCv = document.getElementById('rain'), rainCx = rainCv.getContext('2d'), DROPS = Array.from({length:150},()=>({x:Math.random(),y:Math.random(),v:0.9+Math.random()*0.6,l:0.5+Math.random()*0.6}));
 function rain(dt){   // rain like the fog comes by distance from a seeded generator (look only, no effect on the track)
@@ -1388,7 +1442,7 @@ function rain(dt){   // rain like the fog comes by distance from a seeded genera
   rainSnd -= dt; if(rainSnd<=0){ rainSnd = 0.28; noise(0.3,{vol:0.05*rainLevel,freq:4200}); }
 }
 function weather(dt){
-  rain(dt);
+  rain(dt); powerTick(dt); mp('dist',dist);
   if(fogTarget===0 && dist>nextFog){ fogTarget = 1; fogUntil = dist+70+fogRnd()*70; pop('🌫 Nebel zieht auf',1600); }
   else if(fogTarget===1 && dist>fogUntil){ fogTarget = 0; nextFog = dist+150+fogRnd()*200; }
   fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
@@ -1444,6 +1498,10 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     things.length = n; skip = sk; lastKinds = new Set(); return;
   }
   lastKinds = kinds;
+  if(at*0.6/PROG>35 && rnd()<0.05){   // power-up in a free lane
+    const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!added.some(t=>t.kind!=='apple'&&t.kind!=='deck'&&!t.amb&&Math.abs(t.g.position.z-z)<3&&Math.abs(t.g.position.x-lx)<1.6));
+    const v = 1+Math.floor(rnd()*3); if(free.length){ const th = add('power',free[Math.floor(rnd()*free.length)],z,1.0,v); th.v = v; }
+  }
 }
 function addAmbient(z){   // very rarely an animal stands in the meadow beside the path
   const side = rnd()<0.5 ? -1 : 1, k = rnd(), kind = k<0.35 ? 'cow' : k<0.6 ? 'sheep' : k<0.9 ? 'roe' : 'stag';
@@ -1643,7 +1701,7 @@ function reset(seed=Date.now()|0){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0;
+  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = false; flip = free = -1;
@@ -1654,7 +1712,7 @@ function reset(seed=Date.now()|0){
 function hud(){
   checkUnlock();
   const running = wheelie ? Math.round(held*20) : 0;
-  $('trick').textContent = (points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '';
+  $('trick').textContent = ((points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '')+(magnetT>0 ? `  🧲${Math.ceil(magnetT)}` : '')+(shoesT>0 ? `  🦘${Math.ceil(shoesT)}` : '')+(shield>0 ? `  🛡${Math.ceil(shield)}` : '');
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     $('score').innerHTML = `${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`;
@@ -1710,6 +1768,7 @@ function setMute(m){ muted = m; $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('m
 $('mute').onclick = ()=>{ setMute(!muted); if(!muted) SFX.apple(); };
 setMute(muted);
 function hurt(){
+  if(shield>0){ shield = 0; safe = 1.2; pop('🛡 Schild weg',900); SFX.crash(); dustAt(x,y,10,0.9); return; }
   SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race) lives--;   // im Rennen kostet ein Sturz nur Zeit
   stopWheelie(false); safe = 1.8;
@@ -1741,10 +1800,10 @@ function jump(){
   if(ramp){ ramp.boost = true; stopWheelie(true); if(ramp.used) leap(); return; }
   if(highUp()){ if(!didFlip && unlocked('salto')){ didFlip = true; flip = 0; flipDir = -1; } return; }   // Vorwärtssalto
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
-  if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
+  if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = jv(); duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
   if(time-lastJump<0.7 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
-  if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = false; } }   // from the deck tricks are possible
+  if(y<=floorY+0.001){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = false; } }   // from the deck tricks are possible
   else jumpBuf = performance.now();   // tapped a moment too early: jump as soon as we land
 }
 function crouch(){
@@ -1799,7 +1858,7 @@ async function start(wanted){
   state = 'count'; count = 2.4; $('menu').hidden = true;
 }
 function showMenu(title,text){
-  $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false;
+  $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false; renderMissions();
 }
 function setLevel(n){
   level = n; try{ localStorage.setItem('almradl-level',n); }catch{}
@@ -1863,7 +1922,7 @@ function update(dt){
     if(p.z>=-0.4 && p.z-LOGLEN<=0.4){
       if(Math.abs(p.x-x)<0.45 && y>=0.3){ onLog = true; t.rode = true; x += (p.x-x)*Math.min(1,dt*3); }   // the log gently pulls you to its middle
       else if(Math.abs(p.x-x)<1.6 && y<0.3) inWater = true;
-    } else if(t.rode && !t.paid && p.z-LOGLEN>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); SFX.trick(); }
+    } else if(t.rode && !t.paid && p.z-LOGLEN>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); mp('log',1); SFX.trick(); }
   }
   for(const t of things) if(t.kind==='brook' && Math.abs(t.g.position.z)<0.95 && Math.abs(x-t.bx)>t.hw && y<0.3 && safe===0) hurt();   // into the brook beside the bridge
   if(onLog && floorY<LOGH) floorY = LOGH;
@@ -1881,9 +1940,9 @@ function update(dt){
       bump = Math.max(bump,a<half ? SW_H*a/half : SW_H*(1-(a-half)/half));
     }
   }
-  for(const t of things) if(t.kind==='seesaw' && t.tipT!==undefined && !t.paid && t.g.position.z>SW_L/2+0.1){ t.paid = true; points += 10; pop('Wippe +10',700); SFX.trick(); }
+  for(const t of things) if(t.kind==='seesaw' && t.tipT!==undefined && !t.paid && t.g.position.z>SW_L/2+0.1){ t.paid = true; points += 10; pop('Wippe +10',700); mp('seesaw',1); SFX.trick(); }
   if(bump>floorY && y<bump+0.35) floorY = bump;
-  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,8,0.7); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<130){ vy = 8.5; duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
+  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,8,0.7); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<130){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
   if(!big && wasHigh && floorY<DECK_H-0.1 && y>floorY+0.4){ big = true; didFlip = didFree = false; }   // rolled off the deck: also trick time
   wasHigh = floorY>=DECK_H-0.1;
@@ -1937,10 +1996,14 @@ function update(dt){
       t.g.rotation.y += dt*3;
       if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<-8;   // von unten stünden sie riesig vor der Kamera
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
+      if(magnetT>0 && !t.high && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);   // magnet pulls apples in
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
-        apples++; gone = true; SFX.apple();
+        apples++; mp('apples',1); gone = true; SFX.apple();
         if(apples%40===0 && lives<3){ lives++; pop('+ ❤'); }
       }
+    } else if(t.kind==='power'){
+      t.g.rotation.y += dt*2.5; p.y = 1.0+Math.sin(time*3+p.z)*0.1;
+      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.95 && Math.abs(p.y-(y+0.9))<1.0){ takePower(t.v); gone = true; }
     } else if(t.kind==='ramp'){
       const f = (p.z+1.2)/2.4;   // 0 = unten, 1 = oben
       if(!t.used && f>0 && f<1.1 && Math.abs(p.x-x)<1.1 && y<=0.8*f+0.15 && vy<=0){
