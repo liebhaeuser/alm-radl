@@ -10,28 +10,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;color:#1d2b1f;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;width:100%;height:100%;outline:none}
 #hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:6px;
-  font-weight:700;font-size:clamp(12px,3.8vw,16px);text-shadow:0 1px 0 #fff;pointer-events:none}
+  font-weight:700;font-size:clamp(12px,3.8vw,16px);pointer-events:none}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lives{flex:none;white-space:nowrap}
-@media (max-width:380px){.km{display:none}#pause,#mute{padding:5px 9px;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#trick{top:44px!important;font-size:15px!important}}
-@media (max-height:420px){#hud{top:6px}#trick{top:38px!important;font-size:15px!important}#score,#lives{padding:2px 8px}#pause,#mute{padding:4px 10px;min-width:44px;min-height:44px}}
+@media (max-width:380px){.km{display:none}#pause,#mute{padding:0;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#trick{top:44px!important;font-size:15px!important}}
+@media (max-height:420px){#hud{top:6px}#trick{top:38px!important;font-size:15px!important}#score,#lives{padding:2px 8px}#pause,#mute{padding:0;min-width:44px;min-height:44px}}
 #pause{pointer-events:auto}
-#score,#lives{background:#fffd;color:#1d2b1f;border-radius:14px;padding:4px 10px;box-shadow:0 1px 4px #0003}
+#score,#lives{background:#fffaf0e6;color:#1d2b1f;border-radius:999px;padding:6px 14px;box-shadow:0 1px 4px #0003}
 #lives{color:#d1202f}
-button{font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:13px 18px;background:#c8442f;color:#fff}
+button{font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:13px 18px;background:#2f6b45;color:#fff}
 button.alt{background:#2f6b45}
-#pause,#mute{padding:6px 12px;background:#0006;min-width:46px;min-height:46px;margin-left:6px}
+#pause,#mute{padding:0;background:#fffaf0e6;color:#1d2b1f;border-radius:999px;box-shadow:0 1px 4px #0003;min-width:44px;min-height:44px;margin-left:6px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
 #mute{pointer-events:auto}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0005;padding:16px}
-#card{background:#fffaf0;border-radius:18px;padding:20px;max-width:340px;width:100%;max-height:calc(100% - 8px);overflow:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2b1f66;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
+#card{background:#fffaf0;border-radius:22px;padding:20px;max-width:340px;width:100%;max-height:calc(100% - 8px);overflow:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #card h1{margin:0;font-size:30px}
 @media (max-height:420px){#card{padding:10px 16px;gap:6px;max-width:460px;font-size:14px}#card h1{font-size:22px}#card button{padding:9px}}
 #card p{margin:0}
 #levels{display:flex;gap:8px}#levels button{flex:1;background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:9px}#levels button.on{background:#2f6b45;color:#fff}
-#tricks{color:#2457a6;font:600 15px system-ui,sans-serif;text-align:center;padding:4px}
+#tricks{color:#2f6b45;font:600 15px system-ui,sans-serif;text-align:center;padding:4px}
 [hidden]{display:none!important}
-button.duo{background:#2457a6}
+button.duo{background:#e9dcc0;color:#2f6b45}
+#tilt{background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:11px 18px}
 button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6px}
 #joinbox,#invite{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .row{display:flex;gap:8px}
@@ -45,7 +46,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:6p
 </style>
 </head>
 <body>
-<div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span><button id="mute" aria-label="Ton">🔊</button> <button id="pause" aria-label="Pause">II</button></span></div>
+<div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div>
 <div id="flash"></div><div id="big"></div><div id="trick"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
@@ -842,7 +843,7 @@ const wheels = [-0.65,0.65].map(z=>{
   return w;
 });
 // Farben: Rot und Türkis heben sich von Erde, Wiese, Schotter und Asphalt ab
-const C = {frame:0x12939a,jersey:0xe0243a,jersey2:0x9c1226,white:0xffffff,shorts:0x1c2340,skin:0xf0c29a,hair:0x6b3b1c,helmet:0xffc61a,helmet2:0xd99a00,pack:0x146c72,black:0x1d1d1d};
+const C = {frame:0x12939a,jersey:0xe0243a,jersey2:0x9c1226,white:0xffffff,shorts:0x1c2340,skin:0xf0c29a,hair:0x6b3b1c,helmet:0xf6f1e6,helmet2:0xe0572b,helmet3:0xc9c2b2,pack:0x146c72,black:0x1d1d1d};
 for(const [a,b] of [[[0,0.5,0.05],[0,0.98,0.2]],
   [[0,0.95,0.2],[0,0.98,-0.45]],[[0,0.5,0.05],[0,0.98,-0.45]],[[0,0.9,-0.555],[0,1.18,-0.5]]]) tube(bike,C.frame,a,b,0.085);
 for(const s of [-0.12,0.12]){
@@ -891,15 +892,12 @@ const ponytail = new THREE.Group(); ponytail.position.set(0,0.84,-0.05); rider.a
 part(ponytail,ballG,C.hair,0.13,0.28,0.13,0,-0.1,0.05).rotation.x = -0.5;
 const domeG = new THREE.SphereGeometry(0.5,18,9,0,Math.PI*2,0,Math.PI/2);
 part(rider,domeG,C.helmet,0.46,0.4,0.52,0,0.91,-0.23);
-part(rider,domeG,C.white,0.1,0.43,0.54,0,0.91,-0.23);                                 // Streifen
-for(const s of [-1,1]) part(rider,ballG,C.black,0.04,0.05,0.16,s*0.13,1.05,-0.13);    // Lüftung
+part(rider,domeG,C.helmet2,0.1,0.43,0.54,0,0.91,-0.23);                                 // Streifen
 for(const s of [-1,1]){   // diagonal ridges, rear vents, chin strap
-  part(rider,domeG,C.helmet2,0.1,0.43,0.54,0,0.91,-0.23).rotation.y = s*0.62;
-  part(rider,ballG,C.black,0.05,0.05,0.1,s*0.1,1.0,-0.01);
+  part(rider,domeG,C.helmet3,0.1,0.43,0.54,0,0.91,-0.23).rotation.y = s*0.62;
   tube(rider,C.black,[s*0.2,0.9,-0.2],[s*0.14,0.76,-0.3],0.013);
 }
-part(rider,ballG,C.black,0.05,0.05,0.1,0,1.03,-0.03);
-part(rider,cylG,C.helmet2,0.47,0.05,0.53,0,0.9,-0.23);                                 // Randband
+part(rider,cylG,C.helmet3,0.47,0.05,0.53,0,0.9,-0.23);                                 // Randband
 part(rider,ballG,C.helmet,0.22,0.16,0.2,0,0.93,0.03);                                   // Hinterkopf-Schale
 part(rider,ballG,C.black,0.08,0.06,0.04,0,0.89,0.09);                                  // Verstellrad
 part(rider,boxG,C.helmet2,0.3,0.03,0.14,0,0.88,-0.5).rotation.x = 0.18;               // Schirm
@@ -950,7 +948,7 @@ function arms(){
 arms();
 
 // Mädchen oder Bub: eigene Farben, der Bub ohne Pferdeschwanz
-const BOY = {jersey:0x2456d6,jersey2:0x143a94,helmet:0xff7a1a,helmet2:0xc2500a,hair:0xc79a4a};
+const BOY = {jersey:0x2456d6,jersey2:0x143a94,helmet:0xf6f1e6,helmet2:0xe0572b,helmet3:0xc9c2b2,hair:0xc79a4a};
 const outfit = Object.keys(BOY).map(key=>{
   const parts = []; bike.traverse(m=>{ if(m.isMesh && m.material===mat(C[key])) parts.push(m); });
   return {key,parts};
@@ -1041,7 +1039,9 @@ function makeChicken(g,rooster,v=1){   // hens come as brown, white or dark (v 1
   for(const k of [-1,1]) part(g,ballG,rooster?0x7f2f17:HEN[3],0.36*s,0.26*s,0.08*s,-0.02*s,0.46*s,k*0.19*s);
   const tail = g.children.length;
   if(rooster){
-    for(const [c,y,r] of [[0x2d6a4f,0.78,0.9],[0x1d3f7a,0.7,0.6],[0xd9892b,0.64,0.3]]) part(g,ballG,c,0.5*s,0.14*s,0.1*s,-0.36*s,y*s,0).rotation.z = r;
+    // Schwanzfedern: fächern vom Schwanzansatz nach hinten oben (Mitte = Ansatz + halbe Federlänge)
+    for(const [c,a,k] of [[0x2d6a4f,1.3,0],[0x1d3f7a,0.95,0.07],[0x2d6a4f,0.6,-0.07],[0xd9892b,0.3,0]]){
+      const L = 0.62; part(g,ballG,c,L*s,0.12*s,0.09*s,(-0.3-Math.cos(a)*L/2)*s,(0.56+Math.sin(a)*L/2)*s,k*s).rotation.z = -a; }
   } else part(g,ballG,HEN[4],0.28*s,0.3*s,0.12*s,-0.3*s,0.58*s,0).rotation.z = 0.5;
   detach(g,tail,[-0.28*s,0.5*s,0],'tail');
   const head = g.children.length;
@@ -1059,15 +1059,17 @@ function makeChicken(g,rooster,v=1){   // hens come as brown, white or dark (v 1
 }
 
 // Wanderer und Hund (schauen nach +x)
-function makeHiker(g,x=0,shirt=0xd1432c,swing=true,poles=true){
+function makeHiker(g,x=0,shirt=0xd1432c,swing=true,poles=true,hat=0x6b4a2b){
   [-0.14,0.14].forEach((z,i)=>limb(g,[x,0.88,z],i*Math.PI,0.42,t=>{
-    tube(t,0x5a4632,[x,0.88,z],[x,0.1,z],0.17); part(t,boxG,0x33241a,0.3,0.14,0.18,x+0.06,0.07,z); }));
-  tube(g,shirt,[x,0.82,0],[x,1.45,0],0.45);
-  part(g,boxG,0x2f6b45,0.28,0.55,0.4,x-0.3,1.2,0);   // Rucksack
-  part(g,ballG,0xf0c29a,0.36,0.36,0.36,x,1.72,0);
-  part(g,cylG,0x6b4a2b,0.52,0.05,0.52,x,1.88,0); part(g,coneG,0x6b4a2b,0.32,0.24,0.32,x,2.01,0);
+    tube(t,0x4a3b2c,[x,0.88,z],[x,0.1,z],0.2); part(t,boxG,0x33241a,0.3,0.14,0.18,x+0.06,0.07,z); }));
+  tube(g,shirt,[x,0.82,0],[x,1.4,0],0.5);
+  part(g,ballG,shirt,0.56,0.3,0.46,x,1.4,0);                                  // rounded shoulders
+  part(g,ballG,0x5f7a3a,0.34,0.62,0.46,x-0.3,1.2,0);                         // rucksack
+  part(g,ballG,0xf0c29a,0.46,0.48,0.46,x,1.76,0);                             // head
+  part(g,cylG,hat,0.8,0.05,0.8,x,1.93,0); part(g,cylG,hat,0.46,0.2,0.46,x,2.04,0);   // wide brim and crown
+  part(g,cylG,hat===0x6b4a2b ? 0xd1432c : 0xf0e8d0,0.48,0.05,0.48,x,1.98,0);       // hat band
   [-0.34,0.34].forEach((z,i)=>{   // Arme schwingen gegengleich zu den Beinen, mit Hundeleine bleiben sie ruhig
-    const arm = t=>{ tube(t,shirt,[x,1.38,z*0.6],[x+0.22,1.05,z],0.12); if(poles) tube(t,0xbbbbbb,[x+0.22,1.07,z],[x+0.4,0.06,z],0.05); };
+    const arm = t=>{ tube(t,shirt,[x,1.38,z*0.6],[x+0.22,1.05,z],0.12); part(t,ballG,0xf0c29a,0.17,0.17,0.17,x+0.22,1.03,z); if(poles) tube(t,0xbbbbbb,[x+0.22,1.07,z],[x+0.4,0.06,z],0.05); };
     if(swing) limb(g,[x,1.38,z*0.6],(1-i)*Math.PI,0.22,arm,0.88*1.9); else arm(g);
   });
 }
@@ -1098,9 +1100,8 @@ function makeDeer(g,stag){   // roe deer (small, white rump) and red deer stag (
   detach(g,tail,[-0.38*s,0.8*s,0],'tail');
 }
 function makeHunter(g){   // hiker in green loden with a feathered hat and a rifle on the back
-  makeHiker(g,0,0x4f6b3a,true,false);
-  part(g,cylG,0x3f5a35,0.56,0.06,0.56,0,1.9,0); part(g,coneG,0x3f5a35,0.35,0.3,0.35,0,2.05,0);
-  tube(g,0xf2f0e0,[0.1,2.0,0.18],[0.04,2.3,0.22],0.025);
+  makeHiker(g,0,0x4f6b3a,true,false,0x3f5a35);
+  tube(g,0xf2f0e0,[0.12,2.08,0.2],[0.06,2.4,0.24],0.025);
   tube(g,0x2a2a2a,[-0.25,1.0,-0.22],[0.2,2.0,-0.22],0.04); tube(g,0x6b4a2b,[-0.25,1.0,-0.22],[-0.1,1.3,-0.22],0.06);
 }
 function makeHikerDog(g){
@@ -1256,9 +1257,11 @@ const KINDS = {
   roe:{w:0.5,d:0.3,h:1.1,make:g=>makeDeer(g,false)},
   stag:{w:0.8,d:0.4,h:1.9,make:g=>makeDeer(g,true)},
   hunter:{w:0.4,d:0.35,h:2.2,make:makeHunter},
-  hay:{w:0.8,d:0.6,h:2.2,make(g){
-    for(const y of [0.6,1.62]){ const b = part(g,cylG,0xe3c04f,1.1,1.6,1.1,0,y,0); b.rotation.z = Math.PI/2;
-      for(const x of [-0.4,0.4]){ part(g,cylG,0x9a7a24,1.13,0.1,1.13,x,y,0).rotation.z = Math.PI/2; } }
+  hay:{w:1.1,d:0.6,h:2.2,make(g,v){
+    const bale=(x,y)=>{ part(g,cylG,0xe3c04f,1.1,1.6,1.1,x,y,0).rotation.z = Math.PI/2;
+      for(const dx of [-0.4,0.4]) part(g,cylG,0x9a7a24,1.13,0.1,1.13,x+dx,y,0).rotation.z = Math.PI/2; };
+    if(v===1){ bale(-0.55,0.55); bale(0.55,0.55); bale(0,1.55); }
+    else { bale(0,0.6); bale(0,1.62); }
   }},
   log:{w:1.2,d:0.3,h:0.55,make(g){
     part(g,cylG,0x6b4a2b,0.6,2.4,0.6,0,0.3,0).rotation.z = Math.PI/2;
@@ -1350,7 +1353,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
-let jumpBuf = 0, logWob = 0;
+let jumpBuf = 0, logWob = 0, wasHigh = false;
 const PROG = 2.5;
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300};
@@ -1369,14 +1372,14 @@ function weather(dt){
   fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
   const f = scene.fog; f.near = 55-44*fogLevel; f.far = 105-58*fogLevel;
 }
-let coats = 0, hikers = 0, hens = 0;   // counters give every hiker / hen a deterministic look
+let coats = 0, hikers = 0, hens = 0, hays = 0;   // counters give every hiker / hen a deterministic look
 function coat(n){   // deterministic: both phones get the same herd; cows 40% spotted, 30% Tyrolean Grey, 15% brown, 15% Pinzgauer
   coats++; const r = (Math.imul(coats,2654435761)>>>8)%100;
   return n===2 ? (r<50 ? 0 : 1) : r<40 ? 0 : r<70 ? 1 : r<85 ? 2 : 3;
 }
 function add(kind,px,pz,py,variant){
   const g = new THREE.Group();
-  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : (variant||0), key = v ? kind+'#'+v : kind;
+  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : (variant||0), key = v ? kind+'#'+v : kind;
   const figure = (models[key] ||= model(kind,v)).clone(); g.add(figure);
   if(BLOB[kind]){
     const b = new THREE.Mesh(blobG,blobMat); b.scale.set(BLOB[kind][0],1,BLOB[kind][1]); b.position.y = 0.03-(py||0); b.renderOrder = 1; g.add(b); g.userData.blob = b;
@@ -1616,7 +1619,7 @@ function reset(seed=Date.now()|0){
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
-  setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
+  setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
@@ -1679,7 +1682,8 @@ const SFX = {
   crow(){ tone(520,0.18,{to:700,type:'square',vol:0.04}); tone(640,0.16,{to:880,type:'square',vol:0.04,delay:0.2}); tone(720,0.5,{to:420,type:'square',vol:0.04,delay:0.4}); },
   win(){ [523,659,784,659,784,1046].forEach((f,i)=>tone(f,0.16,{type:'triangle',vol:0.11,delay:i*0.11})); }
 };
-function setMute(m){ muted = m; $('mute').textContent = m ? '🔇' : '🔊'; try{ localStorage.setItem('almradl-mute',m?'1':'0'); }catch{} }
+const SVG_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>', SVG_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>', SVG_PAUSE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>';
+function setMute(m){ muted = m; $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('mute').setAttribute('aria-pressed',m?'true':'false'); try{ localStorage.setItem('almradl-mute',m?'1':'0'); }catch{} }
 $('mute').onclick = ()=>{ setMute(!muted); if(!muted) SFX.apple(); };
 setMute(muted);
 function hurt(){
@@ -1717,7 +1721,7 @@ function jump(){
   if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
   if(time-lastJump<0.7 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
-  if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; SFX.jump(); }
+  if(y<=floorY+0.001){ vy = 8.5; duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = false; } }   // from the deck tricks are possible
   else jumpBuf = performance.now();   // tapped a moment too early: jump as soon as we land
 }
 function crouch(){
@@ -1853,9 +1857,12 @@ function update(dt){
       bump = Math.max(bump,a<half ? SW_H*a/half : SW_H*(1-(a-half)/half));
     }
   }
+  for(const t of things) if(t.kind==='seesaw' && t.tipT!==undefined && !t.paid && t.g.position.z>SW_L/2+0.1){ t.paid = true; points += 10; pop('Wippe +10',700); SFX.trick(); }
   if(bump>floorY && y<bump+0.35) floorY = bump;
   if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,8,0.7); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<130){ vy = 8.5; duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
+  if(!big && wasHigh && floorY<DECK_H-0.1 && y>floorY+0.4){ big = true; didFlip = didFree = false; }   // rolled off the deck: also trick time
+  wasHigh = floorY>=DECK_H-0.1;
   if(big && vy<=0 && y<=floorY+0.001) big = false;
   if(wheelie) held += dt;
   if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1;
@@ -2068,7 +2075,7 @@ function leave(){
   const old = net; net = {};
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
-  state = 'menu'; reset(); $('big').textContent = ''; $('pause').textContent = 'II';
+  state = 'menu'; reset(); $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
   screenText('Alm-Radl',''); $('text').innerHTML = INTRO; labels('Start'); note(''); view('main');
 }
 function lobby(){

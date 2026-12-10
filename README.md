@@ -72,3 +72,9 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 3. Die angezeigte HTTPS-Adresse am Handy öffnen.
 
 Die Neigungssteuerung funktioniert nur über HTTPS.
+
+
+## Neu (Dezember)
+- Die Wippe gibt 10 Punkte; Tricks sind auch beim Sprung von der Plattform möglich.
+- Neues HUD und Menü (runde cremefarbene Elemente), überarbeiteter Helm und Wanderer mit Händen.
+- Strohballen auch zu dritt gestapelt; der Hahn hat korrigierte Schwanzfedern.
