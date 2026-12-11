@@ -851,6 +851,45 @@ for(let i=0;i<22;i++) for(const side of [-1,1]){ if(Math.random()<0.35) continue
 flushStatics(108,7.2,undefined,'alp');
 for(let i=0;i<10;i++) for(const side of [-1,1]){ if(Math.random()<0.4) continue; roseBush(side*(5.2+Math.random()*3),10-i*11-Math.random()*4); }
 flushStatics(108,7.2,undefined,'trees');
+// Alpine flowers per altitude zone (0 rock, 1 meadow, 2 mountain forest, 3 valley): compact clusters of 3-7 blooms. Neighbouring zones overlap by ~40 m.
+const FLORA = [
+  [['edel',3],['frue',3],['aster',3]],
+  [['gent',3],['arnica',3],['kuh',2],['silber',2],['verg',3]],
+  [['troll',3],['martag',3],['nigri',1]],
+  [['butter',3],['marg',3],['gera',2]],
+];
+function bloomAt(g,col,ctr,size,x,z,h=0.1,flat=0.35){ part(g,ballG,col,size,size*flat,size,x,h,z,false); if(ctr!==null) part(g,ballG,ctr,size*0.4,size*0.2,size*0.4,x,h+size*flat*0.6,z,false); }
+function flowerCluster(kind,px,pz){
+  const g = new THREE.Group(), R = Math.random, n = 3+Math.floor(R()*5);
+  part(g,ballG,0x4f8a34,0.5,0.1,0.5,0,0.04,0,false);   // leaf rosette
+  for(let i=0;i<n;i++){ const a = R()*6.28, r = 0.1+R()*0.28, x = Math.cos(a)*r, z = Math.sin(a)*r;
+    switch(kind){
+      case 'edel': bloomAt(g,0xf4f2e6,0xd4d28a,0.16,x,z,0.1,0.25); break;
+      case 'frue': bloomAt(g,0x1f5fd6,0xf1f1ff,0.1,x,z,0.07); break;
+      case 'aster': bloomAt(g,0x8a55c8,0xf0cf3c,0.15,x,z,0.12,0.3); break;
+      case 'gent': bloomAt(g,0x1a3fb8,0xdfe6ff,0.19,x,z,0.12,0.7); break;
+      case 'arnica': bloomAt(g,0xf7bf16,0xd98a10,0.17,x,z,0.18,0.3); break;
+      case 'kuh': bloomAt(g,i%2?0xf6f4ea:0xf2e27a,null,0.17,x,z,0.2,0.7); break;
+      case 'silber': bloomAt(g,0xc9ccd0,0xe6e8ea,0.24,x*1.2,z*1.2,0.07,0.2); break;
+      case 'verg': bloomAt(g,0x6fb4ee,0xf4d84a,0.08,x,z,0.1); break;
+      case 'troll': bloomAt(g,0xffcf1a,null,0.17,x,z,0.3,1); break;
+      case 'martag': bloomAt(g,0xb95a9a,0x6a2a58,0.15,x,z,0.45,0.8); break;
+      case 'nigri': bloomAt(g,0x4a1418,null,0.09,x,z,0.2,2); break;
+      case 'butter': bloomAt(g,0xffd21c,null,0.1,x,z,0.12,0.4); break;
+      case 'marg': bloomAt(g,0xfbfbf6,0xf2c21b,0.15,x,z,0.2,0.2); break;
+      case 'gera': bloomAt(g,0xd8232f,null,0.15,x,z,0.25,0.6); break;
+    } }
+  g.position.set(px,0,pz); stat(g);
+}
+for(let zn=0; zn<4; zn++){
+  const tab = FLORA[zn], tot = tab.reduce((a,b)=>a+b[1],0);
+  for(let i=0;i<40;i++) for(const side of [-1,1]){
+    let r = Math.random()*tot, kind = tab[0][0]; for(const [k,w] of tab){ if((r-=w)<0){ kind = k; break; } }
+    const bright = kind==='arnica'||kind==='troll'||kind==='butter'||kind==='edel'||kind==='gera';   // bright ones near the edge of the road as signposts
+    flowerCluster(kind,side*(bright ? 3.6+Math.random()*1.3 : 3.8+Math.random()*3.5),10-i*2.7-Math.random()*2);
+  }
+  flushStatics(108,7.2,undefined,'f'+zn);
+}
 for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   const g = new THREE.Group();
   const r = Math.random();   // now and then a different kind of fence
@@ -1380,10 +1419,16 @@ const KINDS = {
     for(const sx of [-1,1]) for(const sz of [-1,1]) part(g,boxG,0x7a5028,0.12,0.8,0.12,sx*0.5,0.4,sz*0.42);
     for(const y of [0.12,0.4,0.68]) part(g,boxG,0x8f6636,1.14,0.08,0.99,0,y,0);
   }},
-  rock:{w:0.5,d:0.5,h:0.95,make(g){
-    part(g,rockG,0x8b8d86,1.0,0.95,1.0,0,0.45,0);
-    part(g,rockG,0x74766f,0.6,0.55,0.6,0.15,0.75,0.1).rotation.set(0.7,0.4,0.2);
-    part(g,ballG,0x5f8f35,0.6,0.12,0.5,-0.1,0.93,0.05);
+  rock:{w:0.5,d:0.5,h:0.95,make(g){   // varied boulders: granite, dark slate or warm sandstone; moss, lichen, snow cap or a second small rock
+    const R = Math.random, tone = [[0x8b8d86,0x74766f],[0x6c7077,0x585c63],[0x9a9283,0x80796b]][Math.floor(R()*3)], sq = 0.85+R()*0.3;
+    part(g,rockG,tone[0],1.0*sq,0.95,1.0/sq,0,0.45,0).rotation.y = R()*3;
+    part(g,rockG,tone[1],0.6,0.55,0.6,(R()-0.5)*0.5,0.75,(R()-0.5)*0.3).rotation.set(0.7,R()*3,0.2);
+    if(R()<0.8) part(g,rockG,tone[1],0.4,0.4,0.4,(R()<0.5?-1:1)*0.42,0.2,0.2+R()*0.2).rotation.set(R(),R()*3,0);   // small rock at the foot
+    const d = R();
+    if(d<0.4) part(g,ballG,0x5f8f35,0.6,0.12,0.5,-0.1,0.93,0.05);                                              // moss on top
+    else if(d<0.6){ part(g,ballG,0xd9d28a,0.22,0.05,0.2,0.3,0.7,0.35); part(g,ballG,0xb7c46a,0.16,0.04,0.14,-0.3,0.5,0.4); }   // lichen patches
+    else if(d<0.8){ part(g,ballG,0xf1f5f9,0.62,0.1,0.55,0,0.97,0.02); part(g,ballG,0xe3ebf2,0.3,0.06,0.3,0.35,0.82,0.15); }      // snow cap
+    part(g,ballG,0x4f7a2e,0.28,0.12,0.2,0.45,0.04,0.5,false);   // grass tuft at the base
   }},
   seesaw:{w:0.9,d:SW_L/2,h:0,make:makeSeesaw},
   tractor:{w:0.95,d:1.3,h:2.2,long:true,make:g=>makeTractor(g,false)},
@@ -1524,7 +1569,8 @@ const DESC = 2000, DESC_S = DESC/0.6, ALT_TOP = 2200, ALT_BOT = 700;   // finite
 let runStarted = false, resuming = false;   // runStarted: the countdown has ended once; resuming: the short countdown after a pause
 const descending = () => !net.race && !trailLevel;
 const treesUp = () => !descending() || (dist+60)/DESC>0.2;   // treeline at about 1900 m, i.e. 400 m into the descent
-const altDecor = m => { if(m.alt) m.o.visible = m.alt==='trees' ? treesUp() : !treesUp(); };
+const floraOn = n => { if(!descending()) return n===1; const d = dist/DESC, B = [0,0.22,0.55,0.8,1], e = 0.01; return d>=B[n]-e && d<=B[n+1]+e; };
+const altDecor = m => { if(!m.alt) return; m.o.visible = m.alt[0]==='f' ? floraOn(+m.alt[1]) : m.alt==='trees' ? treesUp() : !treesUp(); };
 let tier = 0; try{ tier = Math.min(4,+localStorage.getItem('almradl-tier')||0); }catch{}   // every arrival in the valley makes the next descent harder (faster, more obstacles)
 const tierK = () => descending() ? tier : 0;
 const secAt = d => { const f = d/DESC; return f<0.22 ? 1 : f<0.55 ? 3 : f<0.8 ? 0 : 2; };   // gravel, meadow path, dirt, asphalt
@@ -1628,6 +1674,8 @@ const ALT_MEADOW = [[0.82,0.88,0.92],[1,1,1],[1,1,0.9]], ALT_FOG = [[0.79,0.85,0
 function altMix(tab,f){ const k = Math.min(1.999,f*2), i = Math.floor(k), t = k-i, a = tab[i], b = tab[i+1]; return a.map((v,j)=>v+(b[j]-v)*t); }
 const hex = c => (Math.round(c[0]*255)<<16)|(Math.round(c[1]*255)<<8)|Math.round(c[2]*255);
 function altitudeLook(dt){
+  const fz = !descending() ? -1 : Math.floor(Math.min(0.999,(dist+20)/DESC*1)*100/1)*0 + [0,1,2,3].filter(n=>floraOn(n)).join('');
+  if(fz!==altDecor.key){ altDecor.key = fz; for(const m of movers) altDecor(m); }
   const target = descending() ? Math.min(1,dist/DESC) : 0.5;
   altS += (target-altS)*Math.min(1,dt*(state==='menu' ? 8 : 1.2));
   meadowMat.color.set(hex(altMix(ALT_MEADOW,altS)));
@@ -2036,6 +2084,16 @@ function stopWheelie(clean){
   if(clean){ points += n; pop(`Wheelie +${n}`); SFX.trick(); } else { pop('Punkte weg'); SFX.lost(); }
 }
 const highUp = () => big && y>floorY+0.01;
+// Test mode: the second device drives itself (simple lane picker; jumps when every lane is blocked soon)
+let autoDrive = false, autoLane = 0, autoJump = 0;
+function autoSteer(dt){
+  const look = lx=>{ for(let d=2; d<=30; d+=2) if(powBlocked(lx,-d,null)) return d; return 40; };
+  const sc = lanes3.map(lx=>look(lx)+(Math.abs(lx-autoLane)<0.1 ? 5 : 0)-Math.abs(lx-x)*0.8);
+  const best = sc.indexOf(Math.max(...sc)); autoLane = lanes3[best];
+  steer = Math.max(-smax,Math.min(smax,autoLane));
+  autoJump -= dt;
+  if(look(autoLane)<=7 && autoJump<=0 && y<=0.05){ autoJump = 0.8; jump(); }
+}
 function jump(){
   if(state!=='run') return;
   const ramp = rampAhead();
@@ -2157,6 +2215,7 @@ function update(dt){
   } else {
     steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
   }
+  if(autoDrive && state==='run') autoSteer(dt);
   steer = Math.max(-smax,Math.min(smax,steer));
   const dx = (steer-x)*Math.min(1,dt*12); x += dx;
   // Boden unter dem Rad: Weg oder Holzsteg
@@ -2276,7 +2335,7 @@ function update(dt){
     } else if(t.kind==='edel'){
       t.g.rotation.y += dt*2.2; p.y = 1.0+Math.sin(time*3.5+p.z)*0.12;
       if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);
-      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){ gone = true; points += 25; pop('🌼 Edelweiß +25',900); SFX.apple(); }
+      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){ gone = true; points += 25; pop('❄️ Edelweiß +25',900); SFX.apple(); }
     } else if(t.kind==='ramp'){
       const f = (p.z+1.2)/2.4;   // 0 = unten, 1 = oben
       if(!t.used && f>0 && f<1.1 && Math.abs(p.x-x)<1.1 && y<=0.8*f+0.15 && vy<=0){
@@ -2447,7 +2506,7 @@ async function route(conn){
 const NO_LINK = 'Keine Verbindung möglich. Prüfe das Internet, am besten beide Handys ins selbe WLAN.';
 
 function leave(){
-  const old = net; net = {};
+  const old = net; net = {}; autoDrive = false; setFinish(600);
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
   state = 'menu'; reset(); $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
@@ -2513,7 +2572,7 @@ function bind(conn){
     log('VERBUNDEN'); setTimeout(()=>route(conn),500);
     if(net!==me) return;
     clearTimeout(me.timer); me.heard = performance.now();
-    screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${FINISH} m schafft, gewinnt. Wähle deine Steuerung.`);
+    screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${net.test ? TEST_FINISH : FINISH} m schafft, gewinnt. Wähle deine Steuerung.`);
     note(''); labels('Bereit'); view('ready');
   });
   conn.on('data',m=>{ if(net===me) receive(m); });
@@ -2636,7 +2695,7 @@ $('back').onclick = leave;
 $('host').onclick = ()=>host();
 $('join').onclick = ()=>join($('code').value.trim());
 $('testA').onclick = ()=>host(0,true);
-$('testB').onclick = ()=>join(TEST_CODE,true);
+$('testB').onclick = ()=>{ join(TEST_CODE,true); autoDrive = true; };
 $('share').onclick = async()=>{
   try{
     if(navigator.share) await navigator.share({title:'Alm-Radl',text:'Fahr mit mir um die Wette!',url:net.url});
