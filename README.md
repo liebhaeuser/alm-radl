@@ -116,3 +116,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Hintergrund nach Höhe: Wiesenfarbe, Dunstfarbe und Berghöhe ändern sich weich vom kalten Fels oben zum warmen Grün im Tal (nur Abstieg).
 - Fracht sichtbar: drei Kisten auf dem Gepäckträger, jedes verlorene Herz lässt eine abspringen. Im Abstieg verläuft die Straße überwiegend bergab (kein Anstieg mehr).
 - Bach wird im Abstieg mit der Höhe breiter (Brücke 2,4 m oben bis 5,2 m im Tal).
+- Natürliche Rampen im Abstieg: Felsplatte mit Schnee (oben), Wiesenkuppe, Baumstamm, Holzrampe im Dorf; gleiche Form und Flugbahn wie bisher.
