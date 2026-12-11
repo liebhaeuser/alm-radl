@@ -109,3 +109,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Countdown-Kamera: sanfterer Schwenk, etwas höher
 - Schatten: nur Radler wirft echte Schatten, Bäume/Hütte bekommen feste Bodenschatten (kein Wandern mehr)
 - Gameplay: Sprung-Toleranz 0,14 s (Coyote), Sprungschuhe 10 s mit Landestaub, Schild-Aufleuchten bei Treffer, Vorderrad dreht beim Wheelie langsam aus
+- Neue Objekte: Murmeltier, Wegweiser, Steinmännchen, Holzbank (Deko), Edelweiß (+25 Punkte), Milchkanne und Kiste (Hindernisse)

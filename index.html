@@ -795,6 +795,26 @@ for(let i=0;i<90;i++){ // Grasbüschel in der Wiese und am Wegrand
   const near = i%3===0;
   g.position.set((i%2?1:-1)*(near ? 4.0+Math.random()*0.45 : 4.8+Math.random()*9),0,10-i*1.2); stat(g);
 }
+for(let i=0;i<6;i++){ // Wegweiser
+  const g = new THREE.Group(), side = i%2?1:-1;
+  part(g,cylG,0x7a5a36,0.14,1.75,0.14,0,0.87,0,false);
+  [[1.5,0.9,0.12],[1.15,0.8,-0.1]].forEach(([y,w,r],j)=>{ const b = part(g,boxG,0x9c6638,0.07,0.22,w,0.03,y,-side*w*0.35,false); b.rotation.y = r*side; part(g,boxG,0xf1e6c4,0.075,0.06,0.12,0.03,y,-side*w*0.35+ (j?-1:1)*w*0.42,false).rotation.y = r*side; });
+  part(g,cylG,0x4a7834,1.0,0.02,1.0,0,0.01,0,false);
+  g.position.set(side*(4.9+Math.random()*0.5),0,10-i*18-Math.random()*6); stat(g);
+}
+for(let i=0;i<4;i++){ // Holzbank, Lehne zeigt weg vom Weg
+  const g = new THREE.Group(), side = i%2?1:-1;
+  part(g,boxG,0x9c6638,0.42,0.08,1.4,0,0.46,0,false);
+  part(g,boxG,0x8a5a2f,0.07,0.38,1.4,side*0.2,0.72,0,false);
+  for(const z of [-0.55,0.55]) for(const dx of [-0.14,0.14]) part(g,boxG,0x6b4a2b,0.07,0.46,0.07,dx,0.23,z,false);
+  part(g,cylG,0x4a7834,1.2,0.02,2.0,0,0.01,0,false);
+  g.position.set(side*(5.6+Math.random()*0.6),0,5-i*27-Math.random()*8); stat(g);
+}
+for(let i=0;i<9;i++){ // Steinmännchen
+  const g = new THREE.Group(), side = i%2?1:-1;
+  [[0.55,0.4,0.2],[0.4,0.3,0.5],[0.26,0.22,0.72],[0.14,0.12,0.88]].forEach(([w,h,y],j)=>part(g,rockG,j%2?0x8b8d86:0x7a7c76,w,h,w*0.9,(j%2?0.02:-0.02),y,0,false));
+  g.position.set(side*(4.8+Math.random()*3.5),0,10-i*12-Math.random()*5); stat(g);
+}
 flushStatics(108,7.2);
 for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   const g = new THREE.Group();
@@ -1271,6 +1291,28 @@ const KINDS = {
   logbridge:{w:1.7,d:LOGLEN/2,h:0,make:makeLogBridge},
   brook:{w:0.1,d:1.0,h:0,make:makeBrook},
   root:{w:1.9,d:0.7,h:0,make:makeRoot},
+  marmot:{w:0.3,d:0.3,h:0,make(g){   // pops up beside the path, whistles and dives when the rider gets close
+    part(g,ballG,0x8a6d4a,1.5,0.35,1.3,0,0.1,0,false); part(g,cylG,0x2a1c12,0.7,0.04,0.6,0,0.27,0.1,false);
+    const up = new THREE.Group(); up.userData.marm = true;
+    part(up,ballG,0x9a7b55,0.55,0.8,0.5,0,0.5,-0.05,false); part(up,ballG,0xd6b98a,0.35,0.5,0.2,0,0.45,0.12,false);
+    part(up,ballG,0xa88660,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xd8c3a0,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
+    for(const sx of [-1,1]){ part(up,ballG,0x8a6d4a,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0x8a6d4a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
+    g.userData.extra = [up];
+  }},
+  edel:{w:0.3,d:0.3,h:0,make(g){   // edelweiss: woolly white star with a yellow heart
+    const th = 0.9, c = Math.cos(th), sn = Math.sin(th);
+    for(let i=0;i<7;i++){ const a = i/7*Math.PI*2, px = Math.cos(a)*0.24, pz = Math.sin(a)*0.24; part(g,ballG,0xfdfcf4,0.2,0.07,0.15,px,pz*sn,pz*c,false).rotation.y = -a; }
+    part(g,ballG,0xf1d34a,0.2,0.2,0.2,0,0,0,false); part(g,boxG,0x4f8f33,0.04,0.35,0.04,0,-0.25,-0.1,false);
+  }},
+  can:{w:0.5,d:0.5,h:1.0,make(g){   // milk churn
+    part(g,cylG,0xc9ced3,0.5,0.8,0.5,0,0.4,0); part(g,cylG,0xc8442f,0.52,0.1,0.52,0,0.42,0); part(g,cylG,0xaab0b6,0.34,0.18,0.34,0,0.85,0); part(g,cylG,0x8a9096,0.42,0.06,0.42,0,0.96,0);
+    for(const sx of [-1,1]) part(g,boxG,0x8a9096,0.06,0.26,0.1,sx*0.3,0.58,0);
+  }},
+  crate:{w:0.6,d:0.55,h:0.85,make(g){   // wooden crate that breaks apart when hit
+    part(g,boxG,0xb9894f,1.1,0.75,0.95,0,0.4,0);
+    for(const sx of [-1,1]) for(const sz of [-1,1]) part(g,boxG,0x7a5028,0.12,0.8,0.12,sx*0.5,0.4,sz*0.42);
+    for(const y of [0.12,0.4,0.68]) part(g,boxG,0x8f6636,1.14,0.08,0.99,0,y,0);
+  }},
   rock:{w:0.5,d:0.5,h:0.95,make(g){
     part(g,rockG,0x8b8d86,1.0,0.95,1.0,0,0.45,0);
     part(g,rockG,0x74766f,0.6,0.55,0.6,0.15,0.75,0.1).rotation.set(0.7,0.4,0.2);
@@ -1399,7 +1441,7 @@ const PROG = 2.5;
 const FULLW = new Set(['ditch','gate','brook','tree','narrow']);
 function powBlocked(lx,z,self){   // true if something solid is, or could be, in the way of a power-up at this spot
   for(const o of things){
-    if(o===self || !o.g || o.kind==='apple' || o.kind==='power' || o.kind==='deck' || o.amb) continue;
+    if(o===self || !o.g || o.kind==='apple' || o.kind==='edel' || o.kind==='power' || o.kind==='deck' || o.amb) continue;
     const q = o.g.position, k = KINDS[o.kind]; if(!k) continue;
     if(FULLW.has(o.kind)){ if(z<=q.z+3 && z>=q.z-(o.len||k.d*2)-1) return true; continue; }
     const mover = o.vx || o.vz;
@@ -1407,7 +1449,7 @@ function powBlocked(lx,z,self){   // true if something solid is, or could be, in
   }
   return false;
 }
-const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300};
+const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300,can:70,crate:95};
 const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer'];
 let enabled = {}, unlockAt = {}, curDist = 0, lastKinds = new Set();
 const on = f => enabled[f] && curDist>unlockAt[f];
@@ -1542,6 +1584,10 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
     const v = 1+Math.floor(rnd()*3); if(free.length){ const th = add('power',free[Math.floor(rnd()*free.length)],z,1.0,v); th.v = v; }
   }
+  if(at*0.6/PROG>20 && rnd()<0.04){   // edelweiss: a bonus flower floating in a free lane
+    const fl = (trailLevel ? [-0.9,0,0.9] : lanes3).filter(lx=>!powBlocked(lx,z-1.5,null));
+    if(fl.length) add('edel',fl[Math.floor(rnd()*fl.length)],z-1.5,1.0);
+  }
 }
 function addAmbient(z){   // very rarely an animal stands in the meadow beside the path
   const side = rnd()<0.5 ? -1 : 1, k = rnd(), kind = k<0.35 ? 'cow' : k<0.6 ? 'sheep' : k<0.9 ? 'roe' : 'stag';
@@ -1556,6 +1602,7 @@ function spawnRow0(z,at){
   }
   if(skip>0){ skip--; return; }   // freier Platz zum Landen
   if(!trailLevel && dist>8 && rnd()<0.03) addAmbient(z);
+  if(!trailLevel && dist>5 && rnd()<0.035){ const sd = rnd()<0.5 ? -1 : 1, th = add('marmot',sd*(5.3+rnd()*1.4),z); th.amb = true; th.g.rotation.y = -sd*0.5; }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<0.12) return addRamp(z,lanes[free],at);
   if(on('stone') && rnd()<0.08) return add('stone',lanes[Math.floor(rnd()*3)],z,0.58);   // allein in seiner Reihe
@@ -1573,7 +1620,7 @@ function spawnRow0(z,at){
   else lanes.forEach((lx,i)=>{
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
     const k = rnd(), pool = ['cow','hay','log','puddle'];   // Neues kommt erst nach und nach dazu
-    if(on('sheep')) pool.push('sheep'); if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
+    if(on('can')) pool.push('can'); if(on('crate')) pool.push('crate'); if(on('sheep')) pool.push('sheep'); if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
     const name = k<0.05 && on('bull') ? 'bull' : pool[Math.floor(k*pool.length)%pool.length];   // ab und zu ein Bulle
     const th = add(name,lx,z);
     if((name==='cow'||name==='bull'||name==='sheep') && dist>100 && rnd()<0.4){   // läuft dem Radl entgegen oder von ihm weg
@@ -2065,6 +2112,19 @@ function update(dt){
       }
       if(t.tx!==undefined){ p.x += (t.tx-p.x)*Math.min(1,dt*5); if(Math.abs(p.x-t.tx)<0.03){ p.x = t.tx; t.tx = undefined; } }
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.15 && Math.abs(p.y-(y+0.9))<1.1){ takePower(t.v); gone = true; }
+    } else if(t.kind==='marmot'){
+      t.up ||= t.figure.children.find(c=>c.userData.marm);
+      if(t.up){
+        const d = -p.z, want = d<26 && d>7 ? 1 : 0;
+        t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
+        if(t.mk>0.5) t.seen = true;
+        if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }
+        t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.7+p.z)*0.35*t.mk;
+      }
+    } else if(t.kind==='edel'){
+      t.g.rotation.y += dt*2.2; p.y = 1.0+Math.sin(time*3.5+p.z)*0.12;
+      if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);
+      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){ gone = true; points += 25; pop('🌼 Edelweiß +25',900); SFX.apple(); }
     } else if(t.kind==='ramp'){
       const f = (p.z+1.2)/2.4;   // 0 = unten, 1 = oben
       if(!t.used && f>0 && f<1.1 && Math.abs(p.x-x)<1.1 && y<=0.8*f+0.15 && vy<=0){
@@ -2093,9 +2153,10 @@ function update(dt){
       if(t.kind==='hay' && t.fall===undefined && Math.abs(p.z)<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && y>=eh-0.1){   // drübergesprungen: der Stapel kippt um
         t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10; pop('Umgeworfen +10',700);
       }
-      if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall); t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*0.35; }
+      if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall);
+        if(t.kind==='crate'){ const sc = 1+e*0.6; t.g.scale.set(sc,Math.max(0.06,1-e),sc); } else { t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*(t.kind==='can' ? 0.2 : 0.35); } }
       else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : y<(t.base||0)+eh)){
-        if(t.kind==='hay'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,5,0.5); }   // the stack topples when hit
+        if(t.kind==='hay' || t.kind==='can' || t.kind==='crate'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,t.kind==='crate' ? 10 : 5,0.5); }   // the stack topples when hit
         hurt();
       }
     }
