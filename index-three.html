@@ -120,9 +120,10 @@ const ballG = new THREE.SphereGeometry(0.5,12,9);
 const cylG = new THREE.CylinderGeometry(0.5,0.5,1,12);
 const coneG = new THREE.ConeGeometry(0.5,1,9);
 const rockG = new THREE.IcosahedronGeometry(0.5,0);
+let casting = false;   // only the rider and the bike cast real shadows; everything else has soft blob shadows (no crawling while the world scrolls)
 function part(group,geo,color,sx,sy,sz,x,y,z,shade=true){
   const m = new THREE.Mesh(geo,mat(color));
-  m.scale.set(sx,sy,sz); m.position.set(x,y,z); m.castShadow = shade; group.add(m); return m;
+  m.scale.set(sx,sy,sz); m.position.set(x,y,z); m.castShadow = shade && casting; group.add(m); return m;
 }
 const baked = bendable(new THREE.MeshLambertMaterial({vertexColors:true}));
 function bake(group){
@@ -397,10 +398,12 @@ for(let i=0;i<44;i++){
     part(g,boxG,0x8a5a34,3,1.8,2.6,0,0.9,0);
     for(const s of [-1,1]) part(g,boxG,0x5b3524,2.1,0.18,3.2,s*0.8,2.3,0).rotation.z = -s*0.62;
     part(g,boxG,0x3a2415,0.6,1.1,0.1,0,0.55,1.32); for(const x of [-0.9,0.9]) part(g,boxG,0xf6e3a0,0.5,0.5,0.1,x,1.1,1.32);
+    part(g,cylG,0x4a7834,4.6,0.02,4,0,0.01,0,false);   // ground shadow
     g.position.x = side*10;
   } else { // Tanne
     const k = 0.8+Math.random()*0.6;
     part(g,cylG,0x6e472b,0.4,1,0.4,0,0.5,0);
+    part(g,cylG,0x4a7834,3.2,0.02,3.2,0.5,0.01,0.3,false);   // ground shadow
     [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,[0x2b6e44,0x34794c,0x3d8c56][j],w,h,w,0,y,0));
     g.scale.setScalar(k); g.position.x = side*(6+Math.random()*10);
   }
@@ -455,6 +458,7 @@ for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
 for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail
   const g = new THREE.Group(), k = 0.9+Math.random()*0.7;
   part(g,cylG,0x5a3f26,0.4,1,0.4,0,0.5,0);
+  part(g,cylG,0x233a1e,3.2,0.02,3.2,0.5,0.01,0.3,false);   // ground shadow
   [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,[0x24603b,0x2b6e44,0x347a4c][j],w,h,w,0,y,0));
   g.scale.setScalar(k); g.position.set(side*(3.7+Math.random()*4.5),0,10-i*2.4-Math.random()*1.2); stat(g);
   if(i%2){
@@ -466,6 +470,7 @@ for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail
 flushStatics(108,21.6,'forest');
 
 // Radl mit Fahrerin oder Fahrer
+casting = true;
 const bike = new THREE.Group(); scene.add(bike); bike.rotation.order = 'YXZ';
 const tyreG = new THREE.TorusGeometry(0.38,0.075,10,24), rimG = new THREE.TorusGeometry(0.31,0.022,6,24);
 const wheels = [-0.65,0.65].map(z=>{
@@ -587,6 +592,7 @@ function arms(){
   }
 }
 arms();
+casting = false;
 
 // Mädchen oder Bub: eigene Farben, der Bub ohne Pferdeschwanz
 const BOY = {jersey:0x2456d6,jersey2:0x143a94,helmet:0xf6f1e6,helmet2:0xe0572b,helmet3:0xc9c2b2,hair:0xc79a4a};
