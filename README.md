@@ -142,3 +142,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. 16:50 step 2 finished: thin separate roots, apple rows of 4-6
 - 11.12. 17:15 marmot no longer jitters (phase no longer tied to position), collectibles no longer bob, apple gloss spot removed
 - 11.12. 17:30 step 2 finished: power-up/combo chips bottom-left, orange warning bands on the fallen tree, marmot '!' warning
+- 11.12. 18:00 milk tanker (rideable catwalk, launches you over the cab, +30), fallen tree: 4 species, mirrored, no warning bands, apple glow as child mesh

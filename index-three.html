@@ -946,6 +946,25 @@ function makeTractor(g,trailer){
     part(g,boxG,0xff3b30,0.16,0.1,0.04,0.7,0.95,Z(4.36),false);
   }
 }
+// Milk tanker: yellow cab in front (-z), steel tank behind; the flat catwalk on the tank (top = MILK_TOP) can be ridden, the cab cannot
+const MILK_TOP = 1.45;
+function makeMilk(g){
+  const Y = 0xf2c53d, steel = 0xc9d1d5, steelD = 0xa6b0b6;
+  part(g,boxG,0x3a3d40,1.2,0.3,9.0,0,0.5,0);                                    // chassis
+  part(g,boxG,Y,1.7,1.5,2.3,0,1.35,-3.35);                                      // cab
+  part(g,boxG,0xa9d6ea,1.4,0.65,0.05,0,1.75,-4.51,false);                       // windshield
+  for(const sx of [-1,1]) part(g,boxG,0xa9d6ea,0.05,0.55,0.9,sx*0.86,1.7,-3.7,false);
+  part(g,boxG,0x2b2b2b,1.6,0.2,0.1,0,0.62,-4.52,false);                         // bumper
+  for(const sx of [-1,1]) part(g,boxG,0xfff3b0,0.28,0.16,0.05,sx*0.55,0.95,-4.53,false);
+  part(g,cylG,steel,1.3,6.6,1.3,0,0.78,1.2).rotation.x = Math.PI/2;             // tank
+  for(const z of [-1.4,0.2,1.8,3.4]) part(g,cylG,steelD,1.36,0.14,1.36,0,0.78,z).rotation.x = Math.PI/2;
+  for(const sx of [-1,1]) part(g,boxG,0x8cc63f,0.03,0.24,3.0,sx*0.655,0.8,1.2,false);   // green band on the tank
+  part(g,boxG,0x8d979d,0.8,0.05,6.2,0,1.42,1.2);                                // catwalk
+  for(const sx of [-1,1]) part(g,boxG,0xe6e6e6,0.03,0.12,6.0,sx*0.42,1.52,1.2);
+  part(g,cylG,0x7d868b,0.4,0.12,0.4,0,1.5,0.2);                                 // hatch
+  for(const sx of [-1,1]) part(g,boxG,0xff3b30,0.2,0.12,0.05,sx*0.5,0.6,4.52,false);
+  for(const x of [-0.78,0.78]){ wheel(g,x,0.5,-3.7,0.5,0.34); wheel(g,x,0.5,2.7,0.5,0.34); wheel(g,x,0.5,3.9,0.5,0.34); }
+}
 // Wippe: man fährt am unteren Ende auf, in der Mitte kippt sie und man rollt auf der anderen Seite hinunter
 const SW_L = 4, SW_H = 0.55, SW_PHI = Math.atan2(SW_H,SW_L/2);
 function makeSeesaw(g){   // natural version: a flat stone slab balanced on a boulder (same dimensions as before, so riding and tipping are unchanged)
@@ -1098,6 +1117,7 @@ const KINDS = {
   seesaw:{w:0.9,d:SW_L/2,h:0,make:makeSeesaw},
   tractor:{w:0.95,d:1.3,h:2.2,long:true,make:g=>makeTractor(g,false)},
   trailer:{w:0.95,d:2.8,h:2.2,long:true,make:g=>makeTractor(g,true)},
+  milk:{w:0.95,d:4.5,h:1.3,long:true,make:makeMilk},
   cow:{w:0.8,d:0.55,h:2.2,make:(g,v)=>makeCow(g,false,v)},
   bull:{w:0.85,d:0.6,h:2.2,make(g,v){ makeCow(g,true,v); g.scale.set(1.12,1.12,1.15); }},   // nur mit der Rampe zu überspringen
   sheep:{w:0.55,d:0.4,h:0.9,make:makeSheep},
@@ -1134,25 +1154,34 @@ const KINDS = {
   ditch:{w:4,d:0.9,h:0.3,make(g){
     part(g,boxG,0x33251a,8,0.04,1.8,0,0.02,0,false); for(const z of [-0.95,0.95]) part(g,boxG,0x8a6a45,8,0.1,0.14,0,0.04,z,false);
   }},
-  tree:{w:4,d:0.3,h:9,duck:true,make(g){ // umgestürzte Tanne: nur geduckt kommt man durch
+  tree:{w:4,d:0.3,h:9,duck:true,make(g,v=0){ // fallen tree: only ducking gets you through. Species v%4: 0 spruce, 1 birch, 2 pine, 3 autumn beech; add() mirrors v>=4 so the root end can be on either side
+    const sp = v%4;
     g.scale.set(0.86,1,1);
-    tube(g,0x5e4026,[-4.4,2.45,0],[0,2.2,0],0.7);                   // Stamm, nach rechts dünner
-    tube(g,0x6b4a2b,[-0.1,2.2,0],[4.4,1.95,0],0.52);
-    for(const bx of [-2.6,-0.9,0.8,2.5]) tube(g,0xff8a1a,[bx,2.3-bx*0.057,0],[bx+0.45,2.3-(bx+0.45)*0.057,0],bx<0 ? 0.74 : 0.56);   // bright warning bands: 'duck here'
-    part(g,ballG,0x4a3220,0.7,2.1,1.7,-4.6,1.9,0);                  // Wurzelteller mit Erde
+    const t1 = [0x5e4026,0xe6e3d6,0xa05a36,0x6f6252][sp], t2 = [0x6b4a2b,0xd9d6c8,0x8e4e2e,0x7d6f5c][sp], k = sp===3 ? 1.15 : 1;
+    tube(g,t1,[-4.4,2.45,0],[0,2.2,0],0.7*k);                       // trunk, thinner towards the right
+    tube(g,t2,[-0.1,2.2,0],[4.4,1.95,0],0.52*k);
+    if(sp===1) for(const [bx,a] of [[-3.2,0.3],[-1.9,-0.5],[-0.4,0.6],[1.1,-0.3],[2.6,0.4],[3.7,-0.6]]) part(g,boxG,0x2b2b28,0.35,0.07,0.2,bx,2.45-(bx+4.4)*0.056+0.33,a*0.5);   // dark birch marks
+    part(g,ballG,0x4a3220,0.7,2.1,1.7,-4.6,1.9,0);                  // root plate with soil
     for(const [y,z] of [[3.3,0.4],[2.6,1.2],[1.2,0.9],[0.4,0.2],[1,-0.9],[2.7,-1.1]])
-      tube(g,0x6b4a2b,[-4.6,1.9,0],[-4.9,y,z],0.16);
-    part(g,ballG,0x8f938c,1.5,1.5,1.2,4.5,0.55,0);                  // Felsen, auf dem sie liegt
-    // Krone: buschige Zweige am Ende, seitlich vom Weg
-    for(let i=0;i<22;i++){
+      tube(g,t2,[-4.6,1.9,0],[-4.9,y,z],0.16);
+    part(g,ballG,0x8f938c,1.5,1.5,1.2,4.5,0.55,0);                  // the rock it rests on
+    // crown at the far end, beside the path
+    if(sp===0) for(let i=0;i<22;i++){
       const x = 3.3+i*0.13, spread = 1-i/30;
       const m = part(g,coneG,i%2?0x2f7348:0x255c3a,0.55*spread+0.15,1.3*spread,0.55*spread+0.15,
         x,2+Math.sin(i*2.4)*0.55*spread,Math.cos(i*2.4)*0.65*spread);
       m.rotation.set(Math.cos(i*2.4)*0.9,0,-Math.PI/2+Math.sin(i*2.4)*0.8);
+    } else if(sp===2) for(let i=0;i<9;i++){   // pine: a few dark tufts on bare branches
+      const x = 3.0+i*0.28, a = i*2.1;
+      tube(g,0x8e4e2e,[x-0.3,2.05,0],[x+0.1,2.05+Math.sin(a)*0.7,Math.cos(a)*0.8],0.09);
+      for(let j=0;j<3;j++) part(g,coneG,j%2?0x3f6b4a:0x2e5a3f,0.5,0.9,0.5,x+0.1+j*0.08,2.05+Math.sin(a)*0.75+j*0.1,Math.cos(a)*0.85+(j-1)*0.15).rotation.set(Math.cos(a)*0.8,0,-Math.PI/2+Math.sin(a)*0.6);
+    } else for(let i=0;i<16;i++){   // birch (light green) and beech (autumn colours): rounded leaf clusters
+      const x = 3.2+i*0.14, spread = 1-i/24, a = i*2.4, cols = sp===1 ? [0x86b84e,0x6fa043,0x9cc65e] : [0xd98a2b,0xc9622a,0xe3a93a];
+      part(g,ballG,cols[i%3],(0.9+((i*7)%5)*0.12)*spread+0.35,(0.7+((i*3)%4)*0.1)*spread+0.3,(0.9+((i*5)%4)*0.12)*spread+0.35,x,2.05+Math.sin(a)*0.6*spread,Math.cos(a)*0.75*spread);
     }
-    for(const [x,a] of [[-3,0.5],[-1.5,-0.6],[0.2,0.35],[1.8,-0.45]]){   // abgebrochene Äste und Moos
+    for(const [x,a] of [[-3,0.5],[-1.5,-0.6],[0.2,0.35],[1.8,-0.45]]){   // broken branches and moss
       const y = 2.32-(x+4.4)*0.056;
-      tube(g,0x5e4026,[x,y,0],[x+a,y+0.8,a*0.4],0.13);
+      tube(g,t1,[x,y,0],[x+a,y+0.8,a*0.4],0.13);
       part(g,ballG,0x5f8f35,0.8,0.16,0.6,x+0.55,y+0.24,0.08);
     }
   }},
@@ -1228,7 +1257,8 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
     r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75]};
+const haloMat = new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false});
+const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999;
 const NOT_OBST = new Set(['landmark','apple','edel','power','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
@@ -1258,8 +1288,8 @@ function powBlocked(lx,z,self){   // true if something solid is, or could be, in
   }
   return false;
 }
-const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300,can:70,crate:95};
-const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer'];
+const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300,can:70,crate:95,milk:160};
+const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer','milk'];
 let enabled = {}, unlockAt = {}, curDist = 0, lastKinds = new Set();
 const on = f => enabled[f] && curDist>unlockAt[f];
 function newCast(seed){
@@ -1362,8 +1392,10 @@ function coat(n){   // deterministic: both phones get the same herd; cows 40% sp
 }
 function add(kind,px,pz,py,variant){
   const g = new THREE.Group();
-  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? [0,1,2,3,5,2][(KINDS.rock.n = (KINDS.rock.n||0)+1)%6]+(descending() && [0,2].includes(secAt((s+60)*0.6)) ? 6 : 0) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : (variant||0), key = v ? kind+'#'+v : kind;
+  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? [0,1,2,3,5,2][(KINDS.rock.n = (KINDS.rock.n||0)+1)%6]+(descending() && [0,2].includes(secAt((s+60)*0.6)) ? 6 : 0) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : kind==='tree' ? [0,5,2,7,1,4,3,6][(KINDS.tree.n = (KINDS.tree.n||0)+1)%8] : (variant||0), key = v ? kind+'#'+v : kind;
   const figure = (models[key] ||= model(kind,v)).clone(); g.add(figure);
+  if(kind==='tree' && v>=4) figure.rotation.y = Math.PI;   // fell in from the other side
+  if(kind==='apple'){ const h = new THREE.Mesh(ballG,haloMat); h.scale.set(0.9,0.9,0.9); h.renderOrder = 2; g.add(h); }   // soft glow, a child of the apple so it can never drift
   if(BLOB[kind]){
     const b = new THREE.Mesh(blobG,blobMat); b.scale.set(BLOB[kind][0],1,BLOB[kind][1]); b.position.y = 0.03-(py||0); b.renderOrder = 1; g.add(b); g.userData.blob = b;
   }
@@ -1457,6 +1489,7 @@ function spawnRow0(z,at){
   else if(onx('logbridge','logbridge') && rnd()<0.07) addLogBridge(z);
   else if(onx('brook','brook') && rnd()<0.07) addBrook(z,lanes,false,at);   // a stream with a log across
   else if(onx('tractor','tractor') && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // fährt langsam vor einem her, man überholt
+  else if(onx('milk','milk') && rnd()<0.07) addMilk(z,lanes[(free+1+Math.floor(rnd()*2))%3]);   // milk tanker: ride past it or hop onto the catwalk
   else lanes.forEach((lx,i)=>{
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
     const k = rnd(), pool = ['cow','hay','log','puddle'];   // Neues kommt erst nach und nach dazu
@@ -1557,6 +1590,7 @@ function addFlock(z,lx,dist){   // ein Hahn mit zwei, drei Hühnern; später lau
 function addTractor(z,lx,dist){
   const th = add(rnd()<0.4 && on('trailer') ? 'trailer' : 'tractor',lx,z); th.vz = -(3+rnd()*2.2);
 }
+function addMilk(z,lx){ const th = add('milk',lx,z); th.vz = -(3+rnd()*2); }
 function addGame(z,dist){   // deer dash across the path, a hunter strolls over
   const dir = rnd()<0.5 ? -1 : 1, pick = rnd();
   const kind = pick<0.3 && on('hunter') ? 'hunter' : pick<0.5 && on('stag') ? 'stag' : 'roe';
@@ -1656,7 +1690,7 @@ function reset(seed=Date.now()|0){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
@@ -1965,6 +1999,8 @@ function update(dt){
     if(p.z>=-0.4 && p.z-t.len<=0.4 && dx<hw){ if(y>=DECK_H-0.8){ floorY = DECK_H; onNarrow = !!t.narrow; } else below = true; }
     else if(t.narrow && wasNarrow && p.z>=-0.4 && p.z-t.len<=0.4 && dx<1.3 && y>=DECK_H-0.8) fellOff = true;
   }
+  let onMilk = null;   // standing on the catwalk of a milk tanker
+  for(const t of things) if(t.kind==='milk'){ const p = t.g.position; if(Math.abs(p.x-x)<0.8 && p.z>-5.0 && p.z<2.1 && y>=1.3){ floorY = Math.max(floorY,MILK_TOP); onMilk = t; } }
   let onLog = false, inWater = false, hitT = null;
   for(const t of things) if(t.kind==='logbridge'){
     const p = t.g.position;
@@ -2003,6 +2039,10 @@ function update(dt){
   if(bump>floorY && y<bump+0.35) floorY = bump;
   if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,shoesT>0?14:8,shoesT>0?1.0:0.7); if(shoesT>0) shake = Math.max(shake,0.1); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
+  if(onMilk && y<=floorY+0.02 && vy<=0 && onMilk.g.position.z>-0.9){   // end of the tank: the cab is ahead, so the bike is launched over it
+    vy = 9.5; SFX.jump(); big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1;
+    if(!onMilk.paid){ onMilk.paid = true; points += 30; pop('🥛 Milchlaster +30',900); }
+  }
   if(!big && wasHigh && floorY<DECK_H-0.1 && y>floorY+0.4){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; }   // rolled off the deck: also trick time
   wasHigh = floorY>=DECK_H-0.1;
   if(big && vy<=0 && y<=floorY+0.001) big = false;
