@@ -298,6 +298,9 @@ function surfaces(move,dt){
   if(edge.value>-1000){
     edge.value += move;
     if(edge.value>20) setSurface(coming);
+  } else if(descending()){
+    const want = secAt((s+60)*0.6);
+    if(want!==coming){ coming = want; nextMap.value = SURFACES[coming].map; edge.value = -100; }
   } else if(!trailLevel && (nextSurface -= move)<=0){
     nextSurface = 130+groundRnd()*130;
     coming = (surface+1+Math.floor(groundRnd()*(NORMAL-1)))%NORMAL;
@@ -1073,6 +1076,9 @@ function activeKinds(){   // which kinds of obstacle are currently on the stretc
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
 const PROG = 2.5;
+const DESC = 2000, DESC_S = DESC/0.6, ALT_TOP = 2200, ALT_BOT = 700;   // finite descent: metres, as a track position, altitude from/to
+const descending = () => !net.race && !trailLevel;
+const secAt = d => { const f = d/DESC; return f<0.22 ? 1 : f<0.55 ? 3 : f<0.8 ? 0 : 2; };   // gravel, meadow path, dirt, asphalt
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FULLW = new Set(['ditch','gate','brook','tree','narrow']);
 function powBlocked(lx,z,self){   // true if something solid is, or could be, in the way of a power-up at this spot
@@ -1262,7 +1268,11 @@ function spawnRow0(z,at){
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
     const k = rnd(), pool = ['cow','hay','log','puddle'];   // Neues kommt erst nach und nach dazu
     if(on('can')) pool.push('can'); if(on('crate')) pool.push('crate'); if(on('sheep')) pool.push('sheep'); if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
-    const pp = act.size<5 ? pool : (pool.filter(n=>act.has(n)).length ? pool.filter(n=>act.has(n)) : pool);
+    let pp = act.size<5 ? pool : (pool.filter(n=>act.has(n)).length ? pool.filter(n=>act.has(n)) : pool);
+    if(descending()){   // the obstacles follow the altitude
+      const sec = secAt(at*0.6);
+      pp = sec===1 ? ['rock','rock','log','puddle','sheep'] : sec===0 ? ['log','log','puddle','hay','cow'] : sec===2 ? ['can','crate','hay','log','cow'] : pp;
+    }
     const name = k<0.05 && on('bull') && roomFor('bull') ? 'bull' : pp[Math.floor(k*pp.length)%pp.length];   // ab und zu ein Bulle
     const th = add(name,lx,z);
     if((name==='cow'||name==='bull'||name==='sheep') && dist>100 && rnd()<0.4){   // läuft dem Radl entgegen oder von ihm weg
@@ -1288,7 +1298,7 @@ function addRamp(z,lx,at){
   // Äpfel entlang der Flugbahn
   for(const t of [0.25,0.52,0.8]) Object.assign(add('apple',lx,z-1-(net.race?racePace():speed)*t,1.5+12*t-11*t*t),{ramp,at:t});
   // Jede zweite Rampe führt auf einen Holzsteg (im Rennen nicht kurz vor dem Ziel)
-  if(at*0.6>50 && rnd()<0.5 && !(net.race && at>FINISH_S-140)){
+  if(at*0.6>50 && rnd()<0.5 && !((net.race || descending()) && at>(net.race ? FINISH_S : DESC_S)-140)){
     const v = net.race ? Math.min(26,12+at*0.01) : pace();
     const len = Math.ceil((v*0.86+25)/4)*4, start = 9.84;   // Absprung bei 0.84, Steg beginnt 9 danach
     addDeck(lx,z-start,len,on('narrow') && rnd()<0.4);   // später auch schmale Stege: nur 1 m breit
@@ -1399,7 +1409,7 @@ function walk(t,dt){
 // Reihen bis zum Sichtende auffüllen
 function fill(){
   while(nextAt-s<=90){
-    if(!net.race || nextAt<FINISH_S-25) spawnRow(-(nextAt-s),nextAt);
+    if((!net.race && !descending()) || nextAt<(net.race ? FINISH_S : DESC_S)-25) spawnRow(-(nextAt-s),nextAt);
     nextAt += (trailLevel ? 0.75 : 1)*Math.max(15,(net.race ? Math.min(26,12+nextAt*0.01) : pace())*0.95);
   }
 }
@@ -1429,7 +1439,7 @@ function reset(seed=Date.now()|0){
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
-  setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
+  setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
   things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
@@ -1449,7 +1459,8 @@ function hud(){
     hudSet('score','innerHTML',`${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`);
     hudSet('lives','textContent',ahead>0 ? `Gegner ${ahead} m vorn` : `Du ${-ahead} m vorn`);
   } else {
-    hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
+    if(descending()) hudSet('score','innerHTML',`${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
+    else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
     hudSet('lives','textContent','❤'.repeat(lives) + '♡'.repeat(3-lives));
   }
 }
@@ -1819,13 +1830,24 @@ function update(dt){
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
+  else if(descending() && dist>=DESC){
+    state = 'over'; SFX.win(); bike.visible = true;
+    const heil = lives; points += heil*50;
+    const rp = runPoints(); bank();
+    let bt = 0; try{ bt = +localStorage.getItem('almradl-besttal')||0; }catch{}
+    const record = !bt || time<bt;
+    if(record){ bt = time; try{ localStorage.setItem('almradl-besttal',time); }catch{} }
+    const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+    showMenu(record?'Neue Bestzeit im Tal!':'Im Tal angekommen!',`${clock(time)} min, Fracht ${heil} von 3 heil, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Bestzeit: ${clock(bt)}.${nextTrick()}`);
+    $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
+  }
   else if(lives===0){
     state = 'over';
-    const m = Math.floor(dist), record = m>best;
+    const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = m>best;
     if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
     bike.visible = true;
     const rp = runPoints(); bank();
-    showMenu(record?'Neuer Rekord!':'Geschafft',`${m} m, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Beste Strecke: ${best} m.${nextTrick()}`);
+    showMenu(record?'Neuer Rekord!':(descending()?'Nicht ganz im Tal':'Geschafft'),`${m} m${descending() ? `, noch ${DESC-m} m bis ins Tal` : ''}, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Beste Strecke: ${best} m.${nextTrick()}`);
     $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
   }
 }
@@ -2083,7 +2105,10 @@ startArch.userData.z = -9;
 
 // Jedes Bild: Position schicken, Gegner zeichnen, Verbindung überwachen
 function duoFrame(now){
-  if(!net.race) return;
+  if(!net.race){
+    if(descending()){ finishArch.position.z = -(DESC_S-s); finishArch.visible = state!=='menu' && finishArch.position.z>-100 && finishArch.position.z<6; }
+    return;
+  }
   finishArch.position.z = -(FINISH_S-s);
   finishArch.visible = finishArch.position.z>-100 && finishArch.position.z<6;
   // zwischen den Meldungen (alle 0,1 s) mit seinem Tempo weiterfahren, Abweichungen sanft ausgleichen

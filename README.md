@@ -112,3 +112,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Neue Objekte: Murmeltier, Wegweiser, Steinmännchen, Holzbank (Deko), Edelweiß (+25 Punkte), Milchkanne und Kiste (Hindernisse)
 - Dichte: Ruhephasen (ca. 10 s alle 45-60 s), höchstens 5 Hindernisarten gleichzeitig, Power-ups mindestens ca. 20 s Abstand
 - Testmodus fürs Rennen: in der Lobby „Test: Gerät A“ und „Test: Gerät B“ (fester Code, keine Eingabe, Strecke 150 m); B sucht, bis A bereit ist.
+- Endlicher Abstieg (Stufe 0): 2000 m von 2200 auf 700 m, Wegart wechselt (Schotter, Wiesenweg, Erde, Asphalt), Hindernisse nach Abschnitt, Zielbanner, Zielbildschirm mit Zeit und Fracht (übrige Herzen, +50 Punkte je Stück), Bestzeit. Rennen und Trail unverändert.
