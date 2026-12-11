@@ -102,3 +102,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Neu: Fahrer steht beim Trackstand (Countdown) auf den Pedalen
 - Trackstand überarbeitet: Beine strecken sich, Pedale waagrecht, Fahrer steht wirklich auf
 - Trackstand: Kamera schwenkt beim Countdown zur Seite (Profilansicht)
+- Trackstand: Fahrer lehnt sich nach vorn statt nach hinten
