@@ -904,6 +904,7 @@ function makeLogBridge(g,v){
   for(let i=0;i<5;i++){ const a = i*1.26, rx = Math.cos(a), rz = Math.sin(a); tube(g,0x5a3d22,[sx+rx*0.35,0.35,sz+rz*0.35],[sx+rx*1.15,0.04,sz+rz*1.15],0.1); }   // roots
   const so = sx>0 ? 1 : -1; for(const [dx,dz,k] of [[0.9,0.9,1],[1.7,-0.6,1],[1.2,1.4,1]]) tube(g,0x5a3d22,[sx+so*dx,0.08,sz+dz],[sx+so*(dx+k*0.9),0.2,sz+dz+0.5],0.07);   // branches lie outside the fence   // branches on the grass
 }
+const RL = 3.2, RH = 0.32;   // rollers: length and height of one hump
 const BR_L = 3.6, BR_H = 0.6, brH = z => Math.abs(z)<BR_L/2 ? BR_H*Math.pow(Math.cos(Math.PI*z/BR_L),2) : 0;   // hump of the brook bridge
 function makeBrook(g,v){   // a brook across the whole field with an arched wooden bridge as wide as the road
   const bw = v===4 ? 4.8 : 8.3, W = 84;
@@ -948,6 +949,11 @@ const KINDS = {
   logbridge:{w:1.7,d:LOGLEN/2,h:0,make:makeLogBridge},
   brook:{w:0.1,d:1.0,h:0,make:makeBrook},
   root:{w:1.9,d:0.7,h:0,make:makeRoot},
+  roller:{w:3.9,d:0.1,h:0,make(g,v=0){   // low rhythm hump across the whole path; the rider rolls over it (see RL/RH)
+    const N = 10, sg = RL/N;
+    for(let i=0;i<N;i++){ const z = -RL/2+(i+0.5)*sg, h = Math.max(0.03,RH*Math.pow(Math.cos(Math.PI*z/RL),2));
+      part(g,boxG,v ? 0x7a5a3a : 0x6f9f45,7.8,h,sg*1.02,0,h/2,z,false); }
+  }},
   marmot:{w:0.3,d:0.3,h:0,make(g){   // pops up beside the path, whistles and dives when the rider gets close
     part(g,ballG,0x8a6d4a,1.5,0.35,1.3,0,0.1,0,false); part(g,cylG,0x2a1c12,0.7,0.04,0.6,0,0.27,0.1,false);
     const up = new THREE.Group(); up.userData.marm = true;
@@ -1105,7 +1111,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999;
-const NOT_OBST = new Set(['apple','edel','power','deck','ramp','egg','marmot']);
+const NOT_OBST = new Set(['apple','edel','power','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
@@ -1300,6 +1306,13 @@ function spawnRow0(z,at){
     if(rnd()<0.3) for(let k=0;k<3;k++) add('apple',lanes[free],z+4.5-k*1.3,0.9);
     return;
   }
+  if(descending()){   // trail elements by altitude: rock garden up high, rollers on the meadow and in the forest, a root carpet in the forest
+    const sec = secAt(at*0.6), q = rnd();
+    if(sec===3 && q<0.06) return addRollers(z,lanes[free],0);
+    if(sec===0 && q<0.05) return addRollers(z,lanes[free],1);
+    if(sec===0 && q>=0.05 && q<0.10) return addRootCarpet(z);
+    if(sec===1 && q<0.07) return addRockGarden(z,free);
+  }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<0.12) return addRamp(z,lanes[free],at);
   if(onx('stone','stone') && rnd()<0.08) return add('stone',lanes[Math.floor(rnd()*3)],z,0.58);   // allein in seiner Reihe
@@ -1341,6 +1354,22 @@ function addBrook(z,lanes,trail,at=0){
   }
   th.bx = 0; th.hw = 99;   // the bridge spans the whole road
   if(!trail) for(let k=0;k<3;k++) add('apple',lanes[i],z+4.5-k*1.3,0.9);
+}
+function addRollers(z,lx,v){   // four humps in a row with apples on the crests
+  for(let k=0;k<4;k++){ add('roller',0,z-k*4.2,0,v); add('apple',lx,z-k*4.2,RH+0.9); }
+  skip = 1;
+}
+function addRootCarpet(z){   // a strip of roots over the whole width: shakes, never hurts
+  for(let k=0;k<3;k++) for(const lx of lanes3) add('root',lx,z-k*1.8);
+  skip = 1;
+}
+function addRockGarden(z,free){   // rocks in two of three lanes, the open lane drifts by at most one lane per row
+  let f = free;
+  for(let k=0;k<3;k++){
+    for(let i=0;i<3;i++) if(i!==f) add('rock',lanes3[i],z-k*3.6);
+    f = Math.max(0,Math.min(2,f+Math.floor(rnd()*3)-1));
+  }
+  skip = 1;
 }
 function addLogBridge(z){
   const th = add('logbridge',0,z,0,0); th.len = LOGLEN; skip = 1;
@@ -1738,6 +1767,7 @@ function update(dt){
   wasNarrow = onNarrow;
   let bump = 0;
   for(const t of things) if(t.kind==='brook'){ const bz = t.g.position.z*BR_L/(t.bl||BR_L); if(Math.abs(bz)<BR_L/2) bump = Math.max(bump,brH(bz)); }
+  for(const t of things) if(t.kind==='roller'){ const bz = t.g.position.z; if(Math.abs(bz)<RL/2) bump = Math.max(bump,RH*Math.pow(Math.cos(Math.PI*bz/RL),2)); }
   for(const t of things) if(t.kind==='seesaw'){
     const p = t.g.position;
     if(Math.abs(p.x-x)<0.95 && Math.abs(p.z)<SW_L/2){

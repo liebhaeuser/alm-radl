@@ -118,3 +118,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Bach wird im Abstieg mit der Höhe breiter (Brücke 2,4 m oben bis 5,2 m im Tal).
 - Natürliche Rampen im Abstieg: Felsplatte mit Schnee (oben), Wiesenkuppe, Baumstamm, Holzrampe im Dorf; gleiche Form und Flugbahn wie bisher.
 - Schwererer nächster Abtrieb: jede Ankunft im Tal erhöht die Stufe (bis 5): schneller, mehr Hindernisse, eigene Bestzeit je Stufe; Knopf heißt dann „Nächster Abtrieb“.
+- Trail-Elemente im Abstieg: Rollers (4 Bodenwellen mit Äpfeln auf den Kuppen, Wiese und Wald), Wurzelteppich (Wald, rüttelt ohne Schaden), Rockgarden (oben, Felsen mit wandernder freier Gasse). Noch offen: Landezonen-Markierung und Anlieger.
