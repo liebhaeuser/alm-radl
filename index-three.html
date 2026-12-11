@@ -605,6 +605,7 @@ part(cargo,boxG,0x4a4a4a,0.34,0.03,0.38,0,0.93,0.68,false);
 const crate = (g,sc=1)=>{ part(g,boxG,0xb98a52,0.15*sc,0.15*sc,0.15*sc,0,0,0,false); part(g,boxG,0x8b6234,0.16*sc,0.03*sc,0.16*sc,0,0.05*sc,0,false); part(g,boxG,0xf3efe4,0.06*sc,0.06*sc,0.152*sc,0,0,0,false); };
 const crates = [[-0.09,1.03,0.7],[0.09,1.03,0.7],[0,1.18,0.7]].map(([cx,cy,cz])=>{ const g = new THREE.Group(); g.position.set(cx,cy,cz); cargo.add(g); crate(g); return g; });
 const flying = []; let cargoN = 3;
+function cargoReset(){ cargoN = 3; crates.forEach(c=>{ c.visible = true; }); for(const f of flying) scene.remove(f.m); flying.length = 0; cargo.visible = descending(); }
 function cargoTick(dt){
   const on = descending(); cargo.visible = on;
   const n = Math.max(0,Math.min(3,lives));
@@ -1132,6 +1133,7 @@ function activeKinds(){   // which kinds of obstacle are currently on the stretc
 }
 const PROG = 2.5;
 const DESC = 2000, DESC_S = DESC/0.6, ALT_TOP = 2200, ALT_BOT = 700;   // finite descent: metres, as a track position, altitude from/to
+let runStarted = false, resuming = false;   // runStarted: the countdown has ended once; resuming: the short countdown after a pause
 const descending = () => !net.race && !trailLevel;
 const treesUp = () => !descending() || (dist+60)/DESC>0.2;   // treeline at about 1900 m, i.e. 400 m into the descent
 const altDecor = m => { if(m.alt) m.o.visible = m.alt==='trees' ? treesUp() : !treesUp(); };
@@ -1549,6 +1551,7 @@ function reset(seed=Date.now()|0){
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
   shown = TRICKS.filter(t=>saved>=t[2]).length;
   for(const m of movers) altDecor(m);
+  cargoReset(); runStarted = resuming = false;
   fill();
   hud();
 }
@@ -1706,7 +1709,9 @@ async function start(wanted){
   mode = wanted;
   if(linked()) return getReady();
   if(state!=='pause') reset();
-  state = 'count'; count = 2.4; $('menu').hidden = true; startArch.position.z = startArch.userData.z; startArch.visible = true;
+  resuming = runStarted;   // after a pause in mid-ride: short countdown, no start banner, no balancing in place
+  state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
+  if(!resuming){ startArch.position.z = startArch.userData.z; startArch.visible = true; }
 }
 function showMenu(title,text){
   $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false; renderMissions();
@@ -2265,7 +2270,7 @@ renderer.setAnimationLoop(now=>{
     const shown = count>0 ? Math.ceil(count/0.8) : '';
     if(shown!==$('big').textContent){ if(shown) SFX.beep(false); else SFX.beep(true); }
     $('big').textContent = shown;
-    if(count<=0){ state = 'run'; net.t0 = now; if(tiltNow!==null) tiltZero = tiltNow; pop('Los!',600); }
+    if(count<=0){ state = 'run'; runStarted = true; resuming = false; net.t0 = now; if(tiltNow!==null) tiltZero = tiltNow; pop('Los!',600); }
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);
@@ -2273,7 +2278,7 @@ renderer.setAnimationLoop(now=>{
   const turn = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, spin = turn*flipDir, side = Math.sin(turn/2);
   // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
   bike.rotation.y = steerYaw + nose*0.85 + side*0.9 + (spinT>=0 ? spinDir*Math.PI*2*Math.min(1,spinT/0.7) : 0);
-  tsK += ((state==='count' ? 1 : 0)-tsK)*Math.min(1,dt*6);
+  tsK += ((state==='count' && !resuming ? 1 : 0)-tsK)*Math.min(1,dt*6);
   const tt = now/1000;
   standK = tsK;
   if(tsK>0.01 && state==='count'){ bike.rotation.z = 0.1*tsK + Math.sin(tt*3.1)*0.05*tsK; pedal(1.57+Math.sin(tt*4.2)*0.12*tsK); }   // track stand: tiny rocking and pedal corrections
