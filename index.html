@@ -595,13 +595,13 @@ function ground(map,w,rx,y,material){
   m.frustumCulled = false;
   m.rotation.x = -Math.PI/2; m.position.set(0,y,-90); m.receiveShadow = true; scene.add(m);
 }
-const meadow = texture('#62a046',['#58963d','#6fb04c','#7cb856'],128,700);
+const meadow = texture('#62a046',['#58963d','#6fb04c','#7cb856','#8bb84a','#8bb84a'],128,700);
 ground(meadow,200,40,-0.03,bendable(new THREE.MeshLambertMaterial({map:meadow})));
 meadow.repeat.set(40,48);
 const ruts = color => g=>{ g.fillStyle = color; for(const u of [0.344,0.656]) g.fillRect(u*256-9,0,18,128); };
 // shake = Holpern
 const SURFACES = [
-  {shake:0,map:texture('#c39b69',['#b99160','#ccA473','#ad855a'],256,480,2,ruts('#b78d5d'))},      // Erde
+  {shake:0,map:texture('#c39b69',['#b99160','#ccA473','#ad855a'],256,480,2,ruts('#9e764c'))},      // Erde
   {shake:0.035,map:texture('#aaa59a',['#98938a','#bbb6ab','#a09b91'],256,900,3)},       // Schotter
   {shake:0,map:texture('#5d6166',['#54585d','#696d72'],256,500,2,g=>{                              // Asphalt
     g.fillStyle = '#f1efe6'; g.fillRect(124,0,8,64); g.fillRect(8,0,5,128); g.fillRect(243,0,5,128); })},
@@ -718,7 +718,7 @@ function mountains(pts,z,lit,dark,snowline){
   const m = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide}));
   m.frustumCulled = false; range.add(m);
 }
-mountains(ridge(15,42,7),-165,0x9db4cd,0x819cba,21);   // hohe Felsgipfel mit Schnee
+mountains(ridge(15,42,7),-165,0x9fb3c8,0x8fa3b8,21);   // hohe Felsgipfel mit Schnee
 mountains(ridge(3,13,4),-148,0x6f9484,0x628576,99);    // bewaldete Vorberge
 const clouds = [];
 const white = new THREE.MeshBasicMaterial({color:0xffffff,fog:false});
@@ -768,8 +768,8 @@ for(let i=0;i<44;i++){
     g.position.x = side*10;
   } else { // Tanne
     const k = 0.8+Math.random()*0.6;
-    part(g,cylG,0x6b4a2b,0.4,1,0.4,0,0.5,0);
-    [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,j===1?0x2f7348:0x2a6640,w,h,w,0,y,0));
+    part(g,cylG,0x6e472b,0.4,1,0.4,0,0.5,0);
+    [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,[0x2b6e44,0x34794c,0x3d8c56][j],w,h,w,0,y,0));
     g.scale.setScalar(k); g.position.x = side*(6+Math.random()*10);
   }
   g.position.z = 10-i*2.4; mover(g,105.6,i%15===7 ? 0 : 1);
@@ -823,7 +823,7 @@ for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
 for(let i=0;i<45;i++) for(const side of [-1,1]){ // Wald am Trail
   const g = new THREE.Group(), k = 0.9+Math.random()*0.7;
   part(g,cylG,0x5a3f26,0.4,1,0.4,0,0.5,0);
-  [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,j===1?0x2a6a42:0x235a37,w,h,w,0,y,0));
+  [[2.4,1.7,1.5],[1.9,1.5,2.3],[1.3,1.3,3.1]].forEach(([w,h,y],j)=>part(g,coneG,[0x24603b,0x2b6e44,0x347a4c][j],w,h,w,0,y,0));
   g.scale.setScalar(k); g.position.set(side*(3.7+Math.random()*4.5),0,10-i*2.4-Math.random()*1.2); stat(g);
   if(i%2){
     const b = new THREE.Group();
@@ -1224,7 +1224,7 @@ const BR_L = 3.6, BR_H = 0.6, brH = z => Math.abs(z)<BR_L/2 ? BR_H*Math.pow(Math
 function makeBrook(g,v){   // a brook across the whole field with an arched wooden bridge as wide as the road
   const bw = v===4 ? 4.8 : 8.3, W = 84;
   part(g,boxG,0x5a4229,W,0.05,4.0,0,0.02,0,false);                                  // earth banks across the whole field
-  part(g,boxG,0x5f9fc9,W,0.1,2.4,0,0.05,0,false);                                  // water
+  part(g,boxG,0x5fa8b5,W,0.1,2.4,0,0.05,0,false);                                  // water
   for(let i=-9;i<=9;i++) part(g,boxG,0xb4d7e8,1.0+(i%3+3)%3*0.4,0.07,0.1,i*4.4+0.7,0.04,((i*5)%7-3)*0.14,false);   // flow streaks
   for(let i=-20;i<=20;i++){ const x = i*2.1+(i%3)*0.3; if(Math.abs(x)<bw/2+0.4) continue; const k = i%2?1:-1;
     part(g,rockG,i%3?0x8b8d86:0x74766f,0.3+(i%3)*0.12,0.2,0.3,x,0.1,k*1.3,false); if(i%2) part(g,coneG,0x4f8f33,0.12,0.5,0.12,x+0.8,0.25,-k*1.6,false); }   // stones and reeds off the road

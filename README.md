@@ -104,3 +104,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Trackstand: Kamera schwenkt beim Countdown zur Seite (Profilansicht)
 - Trackstand: Fahrer lehnt sich nach vorn statt nach hinten
 - Trackstand nach Foto-Vorlage (Vorderrad stark eingeschlagen, Knie gebeugt); Feinschliff: wärmeres Licht, wärmerer Zaun (Gemini-Vorschläge)
+- Optik-Feinschliff (Gemini): Tannen-Farbverlauf, Wiese mit Gelbgrün-Tupfen, dunklere Reifenspuren, kühlere Berge, Bachfarbe
