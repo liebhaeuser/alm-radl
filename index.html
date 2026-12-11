@@ -1481,6 +1481,8 @@ function activeKinds(){   // which kinds of obstacle are currently on the stretc
 const PROG = 2.5;
 const DESC = 2000, DESC_S = DESC/0.6, ALT_TOP = 2200, ALT_BOT = 700;   // finite descent: metres, as a track position, altitude from/to
 const descending = () => !net.race && !trailLevel;
+let tier = 0; try{ tier = Math.min(4,+localStorage.getItem('almradl-tier')||0); }catch{}   // every arrival in the valley makes the next descent harder (faster, more obstacles)
+const tierK = () => descending() ? tier : 0;
 const secAt = d => { const f = d/DESC; return f<0.22 ? 1 : f<0.55 ? 3 : f<0.8 ? 0 : 2; };   // gravel, meadow path, dirt, asphalt
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FULLW = new Set(['ditch','gate','brook','tree','narrow']);
@@ -1653,7 +1655,7 @@ function addAmbient(z){   // very rarely an animal stands in the meadow beside t
   const th = add(kind,side*(6.5+rnd()*3.5),z+(rnd()-0.5)*3); th.amb = true; th.g.rotation.y = rnd()*6.28;
 }
 function spawnRow0(z,at){
-  const dist = at*0.6/PROG; curDist = dist;   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
+  const dist = at*0.6/PROG+tierK()*100; curDist = dist;   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
   const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, free = Math.floor(rnd()*3), hard = Math.min(dist/800,1);
   const act = activeKinds(), roomFor = k => act.size<5 || act.has(k), onx = (f,k) => on(f) && roomFor(k);
   if(at<deckEnd){   // neben dem Steg liegt unten nur Unbewegliches, darunter bleibt frei
@@ -1851,7 +1853,7 @@ function terrain(move,dt){
   curve += (goalCurve-curve)*f; hill += (goalHill-hill)*f;
 }
 // Grundtempo wächst mit der Spielzeit: Start 11, Höchstwert 34 nach gut zweieinhalb Minuten
-const pace = () => trailLevel ? Math.min(24,11+time*0.12)+Math.min(3,Math.max(0,time-108)*0.03) : Math.min(34,11+time*0.15)+Math.min(5,Math.max(0,time-153)*0.03);   // after the cap the pace keeps creeping up, so the curve has no end
+const pace = () => trailLevel ? Math.min(24,11+time*0.12)+Math.min(3,Math.max(0,time-108)*0.03) : Math.min(34,11+time*0.15)+Math.min(5,Math.max(0,time-153)*0.03)+tierK()*1.5;   // after the cap the pace keeps creeping up, so the curve has no end
 function reset(seed=Date.now()|0){
   setRider(Math.random()<0.5);
   time = 0; s = 0; nextAt = 30; finishArch.visible = false;
@@ -2254,12 +2256,13 @@ function update(dt){
     state = 'over'; SFX.win(); bike.visible = true;
     const heil = lives; points += heil*50;
     const rp = runPoints(); bank();
-    let bt = 0; try{ bt = +localStorage.getItem('almradl-besttal')||0; }catch{}
+    const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
     const record = !bt || time<bt;
-    if(record){ bt = time; try{ localStorage.setItem('almradl-besttal',time); }catch{} }
+    if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
+    tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-    showMenu(record?'Neue Bestzeit im Tal!':'Im Tal angekommen!',`${clock(time)} min, Fracht ${heil} von 3 heil, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Bestzeit: ${clock(bt)}.${nextTrick()}`);
-    $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
+    showMenu(record?'Neue Bestzeit im Tal!':'Im Tal angekommen!',`Abtrieb ${played}: ${clock(time)} min, Fracht ${heil} von 3 heil, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Bestzeit: ${clock(bt)}.${played<5 ? ` Der nächste Abtrieb ist schwerer: schneller, mehr Hindernisse.` : ''}${nextTrick()}`);
+    $('tilt').textContent = (played<5 ? 'Nächster Abtrieb' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächster Abtrieb' : 'Nochmal')+' mit Wischen';
   }
   else if(lives===0){
     state = 'over';
