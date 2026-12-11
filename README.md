@@ -127,3 +127,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Testspieler-Fixes (Zielschirm, Fracht im HUD, Traktor, Toasts am Ziel, Doppeltipp), Steine nie gleichartig nebeneinander
 - 11.12. Stufe 1: Rang aus Gesamtpunkten und Stempelkarte (Lieferungen) im Menü
 - 11.12. Schnee verfeinert (gezackte Schneegrenze, kühle Schatten, Schneeflecken, Schneepolster), Pfützen (nasser Rand, Wassertiefe, Himmelsreflex, Wellen bei Regen und Durchfahrt)
+- 11.12. Tonengine neu (Hall, Kompressor, Wind/Rad/Regen/Vögel/Kuhglocken), Äpfel neu, Edelweiß-Icon als Grafik, sechs Felsformen (Modelle wurden vorher gecacht), Lenken nach Wisch/Wheelie
