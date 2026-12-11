@@ -15,6 +15,7 @@ canvas{display:block}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lives{flex:none;white-space:nowrap}
 #text{white-space:pre-line}
+#rank{margin:0 0 6px;font-size:14px;color:#456;font-weight:600}
 @media (max-width:260px){#hud{flex-wrap:wrap;row-gap:4px}}
 @media (max-width:380px){.km{display:none}#pause,#mute{padding:0;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#trick{top:56px!important;font-size:15px!important}}
 @media (max-height:420px){#hud{top:6px}#trick{top:48px!important;font-size:15px!important}#score,#lives{padding:2px 8px}#pause,#mute{padding:0;min-width:44px;min-height:44px}}
@@ -54,6 +55,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 <div id="flash"></div><div id="big" role="status" aria-live="polite"></div><div id="trick"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
+  <p id="rank"></p>
   <p id="text">Liefere die 3 Kisten vom Rad ins Tal: Weich Hindernissen aus, sammle Äpfel. Wischen: springen, ducken, lenken.</p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
@@ -1793,7 +1795,16 @@ async function start(wanted){
   state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
   if(!resuming){ startArch.position.z = startArch.userData.z; startArch.visible = true; }
 }
+const RANKS = [[0,'Lehrling'],[500,'Bote'],[2000,'Lieferant'],[5000,'Senner'],[12000,'Alm-Meister']];
+function rankLine(){   // rank from total points + stamp card of finished deliveries
+  let i = 0; while(i<RANKS.length-1 && saved>=RANKS[i+1][0]) i++;
+  let st = 0; try{ st = Math.min(5,+localStorage.getItem('almradl-stamps')||0); }catch{}
+  const next = RANKS[i+1] ? ` · noch ${RANKS[i+1][0]-saved} bis ${RANKS[i+1][1]}` : '';
+  return `Rang: ${RANKS[i][1]}${next}\nStempel: ${'📦'.repeat(st)}${'▫'.repeat(5-st)}`;
+}
+$('rank').textContent = rankLine();
 function showMenu(title,text){
+  $('rank').textContent = rankLine();
   $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false; renderMissions();
 }
 function setLevel(n){
@@ -2029,6 +2040,7 @@ function update(dt){
     const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
     const record = !bt || time<bt;
     if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
+    try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
     tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
     showMenu(record?'Neue Bestzeit!':'Im Tal!',`Geschafft! Lieferung ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})${played<5 ? `\nDie nächste Lieferung ist schwerer.` : ''}${nextTrick()}`);
@@ -2067,7 +2079,7 @@ function view(name){
   $('menu').hidden = false;
 }
 function labels(prefix){ $('tilt').textContent = prefix+' mit Neigen'; $('touch').textContent = prefix+' mit Wischen'; }
-function screenText(title,text){ $('title').textContent = title; $('text').textContent = text; }
+function screenText(title,text){ $('title').textContent = title; $('text').textContent = text; $('rank').textContent = title==='Alm-Radl' ? rankLine() : ''; }
 
 const loaded = {};
 const load = url => loaded[url] ||= new Promise((ok,fail)=>{
