@@ -1066,7 +1066,11 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
-let jumpBuf = 0, logWob = 0, wasHigh = false;
+let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999;
+const NOT_OBST = new Set(['apple','edel','power','deck','ramp','egg','marmot']);
+function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
+  const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
+}
 const PROG = 2.5;
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FULLW = new Set(['ditch','gate','brook','tree','narrow']);
@@ -1211,9 +1215,9 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     things.length = n; skip = sk; lastKinds = new Set(); return;
   }
   lastKinds = kinds;
-  if(at*0.6/PROG>35 && rnd()<0.05){   // power-up in a free lane
+  if(at*0.6/PROG>35 && at-lastPowerAt>220 && rnd()<0.05){   // power-up in a free lane, at least about 20 s after the previous one
     const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
-    const v = 1+Math.floor(rnd()*3); if(free.length){ const th = add('power',free[Math.floor(rnd()*free.length)],z,1.0,v); th.v = v; }
+    const v = 1+Math.floor(rnd()*3); if(free.length){ const th = add('power',free[Math.floor(rnd()*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
   }
   if(at*0.6/PROG>20 && rnd()<0.04){   // edelweiss: a bonus flower floating in a free lane
     const fl = (trailLevel ? [-0.9,0,0.9] : lanes3).filter(lx=>!powBlocked(lx,z-1.5,null));
@@ -1227,6 +1231,7 @@ function addAmbient(z){   // very rarely an animal stands in the meadow beside t
 function spawnRow0(z,at){
   const dist = at*0.6/PROG; curDist = dist;   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
   const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, free = Math.floor(rnd()*3), hard = Math.min(dist/800,1);
+  const act = activeKinds(), roomFor = k => act.size<5 || act.has(k), onx = (f,k) => on(f) && roomFor(k);
   if(at<deckEnd){   // neben dem Steg liegt unten nur Unbewegliches, darunter bleibt frei
     for(const lx of lanes) if(lx!==deckLane && lx!==lanes[free] && rnd()<0.5) add((trailLevel ? ['rock','log','puddle','root'] : ['cow','sheep','hay','log','puddle'])[Math.floor(rnd()*(trailLevel?4:5))],lx,z);
     return;
@@ -1234,25 +1239,30 @@ function spawnRow0(z,at){
   if(skip>0){ skip--; return; }   // freier Platz zum Landen
   if(!trailLevel && dist>8 && rnd()<0.03) addAmbient(z);
   if(!trailLevel && dist>5 && rnd()<0.035){ const sd = rnd()<0.5 ? -1 : 1, th = add('marmot',sd*(5.3+rnd()*1.4),z); th.amb = true; th.g.rotation.y = -sd*0.5; }
+  if(at>400 && at%650>=540){   // rest phase: roughly 10 s of calm after every 45 s or so, only some apples
+    if(rnd()<0.3) for(let k=0;k<3;k++) add('apple',lanes[free],z+4.5-k*1.3,0.9);
+    return;
+  }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<0.12) return addRamp(z,lanes[free],at);
-  if(on('stone') && rnd()<0.08) return add('stone',lanes[Math.floor(rnd()*3)],z,0.58);   // allein in seiner Reihe
+  if(onx('stone','stone') && rnd()<0.08) return add('stone',lanes[Math.floor(rnd()*3)],z,0.58);   // allein in seiner Reihe
   let low = false;
-  if(on('ditch') && rnd()<0.14) add('ditch',0,z);
-  else if(on('tree') && rnd()<0.14){ add('tree',0,z); low = true; }
+  if(onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
+  else if(onx('tree','tree') && rnd()<0.14){ add('tree',0,z); low = true; }
   else if(dist>40 && rnd()<0.18) addWalker(z,dist);
-  else if(on('flock') && rnd()<0.1) addFlock(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // Hühner mit Hahn
-  else if(on('seesaw') && rnd()<0.09) addSeesaw(z,lanes[Math.floor(rnd()*3)]);
-  else if(on('game') && rnd()<0.07) addGame(z,dist);
-  else if(on('gate') && rnd()<0.07){ add('gate',0,z); [0.9,1.4,0.9].forEach((h,i)=>add('apple',0,z+2.6-i*2.6,h)); }   // cattle grid to jump over
-  else if(on('logbridge') && rnd()<0.07) addLogBridge(z);
-  else if(on('brook') && rnd()<0.07) addBrook(z,lanes,false);   // a stream with a log across
-  else if(on('tractor') && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // fährt langsam vor einem her, man überholt
+  else if(onx('flock','hen') && rnd()<0.1) addFlock(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // Hühner mit Hahn
+  else if(onx('seesaw','seesaw') && rnd()<0.09) addSeesaw(z,lanes[Math.floor(rnd()*3)]);
+  else if(onx('game','hunter') && rnd()<0.07) addGame(z,dist);
+  else if(onx('gate','gate') && rnd()<0.07){ add('gate',0,z); [0.9,1.4,0.9].forEach((h,i)=>add('apple',0,z+2.6-i*2.6,h)); }   // cattle grid to jump over
+  else if(onx('logbridge','logbridge') && rnd()<0.07) addLogBridge(z);
+  else if(onx('brook','brook') && rnd()<0.07) addBrook(z,lanes,false);   // a stream with a log across
+  else if(onx('tractor','tractor') && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // fährt langsam vor einem her, man überholt
   else lanes.forEach((lx,i)=>{
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
     const k = rnd(), pool = ['cow','hay','log','puddle'];   // Neues kommt erst nach und nach dazu
     if(on('can')) pool.push('can'); if(on('crate')) pool.push('crate'); if(on('sheep')) pool.push('sheep'); if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
-    const name = k<0.05 && on('bull') ? 'bull' : pool[Math.floor(k*pool.length)%pool.length];   // ab und zu ein Bulle
+    const pp = act.size<5 ? pool : (pool.filter(n=>act.has(n)).length ? pool.filter(n=>act.has(n)) : pool);
+    const name = k<0.05 && on('bull') && roomFor('bull') ? 'bull' : pp[Math.floor(k*pp.length)%pp.length];   // ab und zu ein Bulle
     const th = add(name,lx,z);
     if((name==='cow'||name==='bull'||name==='sheep') && dist>100 && rnd()<0.4){   // läuft dem Radl entgegen oder von ihm weg
       th.vz = (rnd()<0.5 ? -1 : 1)*(1.3+rnd()*1.2); th.g.rotation.y = th.vz>0 ? -Math.PI/2 : Math.PI/2;
@@ -1419,7 +1429,7 @@ function reset(seed=Date.now()|0){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : 0); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;

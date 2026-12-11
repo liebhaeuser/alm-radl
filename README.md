@@ -110,3 +110,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Schatten: nur Radler wirft echte Schatten, Bäume/Hütte bekommen feste Bodenschatten (kein Wandern mehr)
 - Gameplay: Sprung-Toleranz 0,14 s (Coyote), Sprungschuhe 10 s mit Landestaub, Schild-Aufleuchten bei Treffer, Vorderrad dreht beim Wheelie langsam aus
 - Neue Objekte: Murmeltier, Wegweiser, Steinmännchen, Holzbank (Deko), Edelweiß (+25 Punkte), Milchkanne und Kiste (Hindernisse)
+- Dichte: Ruhephasen (ca. 10 s alle 45-60 s), höchstens 5 Hindernisarten gleichzeitig, Power-ups mindestens ca. 20 s Abstand
