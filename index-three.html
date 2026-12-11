@@ -13,13 +13,13 @@ canvas{display:block}
   font-weight:700;font-size:clamp(12px,3.8vw,16px);pointer-events:none}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lives{flex:none;white-space:nowrap;font-size:.86em;letter-spacing:-.5px}
-#score{font-size:.95em}
+#lives{flex:none;white-space:nowrap;font-size:.95em;letter-spacing:-.5px}#lives i{font-style:normal;opacity:.28}
+#score{font-size:.95em;font-weight:700;padding-left:10px!important;padding-right:10px!important}#lives{padding-left:10px!important;padding-right:10px!important}
 #text{white-space:pre-line}
 #rank{margin:0 0 6px;font-size:14px;color:#456;font-weight:600}
 @media (max-width:260px){#hud{flex-wrap:wrap;row-gap:4px}}
-@media (max-width:380px){.km{display:none}#pause,#mute{padding:0;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#trick{top:56px!important;font-size:15px!important}}
-@media (max-height:420px){#hud{top:6px}#trick{top:48px!important;font-size:15px!important}#score,#lives{padding:2px 8px}#pause,#mute{padding:0;min-width:44px;min-height:44px}}
+@media (max-width:380px){.km{display:none}#pause,#mute{padding:0;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#trick{top:56px!important}#big{top:98px!important}}
+@media (max-height:420px){#hud{top:6px}#trick{top:48px!important}#big{top:84px!important}#score,#lives{padding:2px 8px}#pause,#mute{padding:0;min-width:44px;min-height:44px}}
 #pause{pointer-events:auto}
 #score,#lives{background:#fffaf0e6;color:#1d2b1f;border-radius:999px;padding:6px 14px;box-shadow:0 1px 4px #0003}
 #lives{color:#d1202f}
@@ -46,9 +46,9 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 #log{margin:0;max-height:32vh;overflow:auto;text-align:left;font:11px/1.35 ui-monospace,monospace;background:#1d2b1f;color:#d8f0d0;border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;touch-action:pan-y}
 #qr svg{width:180px;height:180px;background:#fff}
 #codeshow{font:800 34px system-ui;letter-spacing:6px}
-#trick{position:fixed;left:0;right:0;top:60px;width:max-content;max-width:92%;margin:0 auto;text-align:center;font:800 17px system-ui,sans-serif;color:#fff;background:#1d2b1fcc;border-radius:999px;padding:2px 14px;pointer-events:none}#trick:empty{display:none}
+#trick{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 54px);width:max-content;max-width:92%;margin:0 auto;text-align:center;font:800 15px system-ui,sans-serif;color:#fff;background:#1d2b1fcc;border-radius:999px;padding:2px 14px;pointer-events:none}#trick:empty{display:none}
 #flash{position:fixed;inset:0;background:#d1202f;opacity:0;pointer-events:none}
-#big{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 58px);text-align:center;font-size:min(24px,5.6vw);font-weight:800;color:#fff;opacity:.75;text-shadow:0 2px 6px #0008;pointer-events:none}
+#big{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 96px);text-align:center;font-size:min(24px,5.6vw);font-weight:800;color:#fff;opacity:.75;text-shadow:0 2px 6px #0008;pointer-events:none}
 </style>
 </head>
 <body>
@@ -87,10 +87,11 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9fd3f5);
 scene.fog = new THREE.Fog(0x9fd3f5,45,95);
 const camera = new THREE.PerspectiveCamera(65,1,0.1,200);
+let baseFov = 65;
 function resize(){
   renderer.setSize(innerWidth,innerHeight);
   camera.aspect = innerWidth/innerHeight;
-  camera.fov = camera.aspect>1 ? Math.max(52,65-(camera.aspect-1)*12) : 65;   // quer: Fahrerin nicht winzig
+  baseFov = camera.fov = camera.aspect>1 ? Math.max(52,65-(camera.aspect-1)*12) : 65;   // quer: Fahrerin nicht winzig
   camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize); resize();
@@ -1021,13 +1022,14 @@ function makeGate(g){   // cattle grid: steel bars over a dark pit, flat on the 
   for(const x of [-3.95,3.95]) for(const z of [-0.62,0.62]) part(g,boxG,0xf2c230,0.2,0.07,0.2,x,0.1,z);
 }
 function makePower(g,v){   // collectable power-up: a coin with a white symbol; 1 magnet, 2 spring shoes, 3 shield
-  const col = [0,0x8a4fd8,0xf2c53d,0x4fb8e8][v]||0x8a4fd8;
+  const col = [0,0x8a4fd8,0xf2c53d,0x4fb8e8,0xe8502f][v]||0x8a4fd8;
   g.scale.set(1.3,1.3,1.3);
   part(g,cylG,col,0.95,0.16,0.95,0,0,0).rotation.x = Math.PI/2;
   part(g,cylG,0xffffff,1.0,0.1,1.0,0,0,0).rotation.x = Math.PI/2;   // white rim behind the coloured face
   part(g,cylG,col,0.8,0.19,0.8,0,0,0).rotation.x = Math.PI/2;
   for(const zz of [0.1,-0.1]){
     if(v===1){ for(const x of [-0.17,0.17]) part(g,boxG,0xffffff,0.13,0.34,0.04,x,-0.04,zz); part(g,boxG,0xffffff,0.47,0.13,0.04,0,0.17,zz); for(const x of [-0.17,0.17]) part(g,boxG,0xd62f2f,0.13,0.1,0.05,x,-0.24,zz); }
+    else if(v===4){ for(const [i,y] of [-0.17,0.0,0.17].entries()){ part(g,boxG,0xffffff,0.34,0.07,0.04,-0.1,y+0.04,zz).rotation.z = 0.5; part(g,boxG,0xffffff,0.34,0.07,0.04,0.1,y+0.04,zz).rotation.z = -0.5; } }   // three chevrons
     else if(v===2){ for(const [i,y] of [-0.2,-0.07,0.06,0.19].entries()) part(g,boxG,0xffffff,0.4,0.06,0.04,(i%2?0.04:-0.04),y,zz); }
     else { part(g,boxG,0xffffff,0.44,0.3,0.04,0,0.1,zz); part(g,boxG,0xffffff,0.31,0.31,0.04,0,-0.06,zz).rotation.z = Math.PI/4; }
   }
@@ -1211,7 +1213,9 @@ const models = {};
 function model(kind,v=0){
   const g = new THREE.Group();
   if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); part(g,ballG,0x4fa03c,0.22,0.05,0.11,0.13,0.37,0).rotation.z = 0.45; }  else KINDS[kind].make(g,v);
-  const whole = new THREE.Group(); whole.add(bake(g),...(g.userData.limbs||[]),...(g.userData.extra||[]));
+  const bk = bake(g), GLOW = {apple:'#ff7a55',edel:'#fff3c4',power:'#ffd84a'};   // collectibles glow (Babylon GlowLayer)
+  if(GLOW[kind]) bk.geometry.glow = GLOW[kind];
+  const whole = new THREE.Group(); whole.add(bk,...(g.userData.limbs||[]),...(g.userData.extra||[]));
   whole.scale.copy(g.scale);
   return whole;
 }
@@ -1267,21 +1271,22 @@ function newCast(seed){
 let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.random;   // fog comes by distance (metres) from a seeded generator
 
 // ---------- Power-ups und Tagesaufgaben ----------
-let magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
+let boostT = 0, boostK = 0, magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
 const canJump = () => y<=floorY+0.001 || (vy<=0 && time-lastGround<0.14 && y<floorY+1.2);   // coyote time: a jump still works a moment after leaving a ramp or edge
 const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
 const shieldMesh = new THREE.Mesh(ballG,new THREE.MeshBasicMaterial({color:0x6fc3ff,transparent:true,opacity:0.26,depthWrite:false}));
 shieldMesh.scale.set(1.8,2.2,3.0); shieldMesh.position.set(0,1.0,0); shieldMesh.visible = false; bike.add(shieldMesh);
 function powerTick(dt){
+  boostT = Math.max(0,boostT-dt); boostK += ((boostT>0 ? 1 : 0)-boostK)*Math.min(1,dt*(boostT>0 ? 3 : 2));
   magnetT = Math.max(0,magnetT-dt); shoesT = Math.max(0,shoesT-dt); shield = Math.max(0,shield-dt);
   shieldMesh.visible = shield>0 && (shield>3 || Math.floor(shield*6)%2===0);
   shieldFlash = Math.max(0,shieldFlash-dt);
   if(shieldMesh.visible){ const k = 1+Math.sin(time*5)*0.04+shieldFlash*0.5; shieldMesh.scale.set(1.8*k,2.2*k,3.0*k); shieldMesh.material.opacity = 0.12+0.07*shieldHits+shieldFlash*1.2; }
 }
-const POWERS = [null,['Magnet','🧲'],['Sprungschuhe','🦘'],['Schutzschild','🛡']];
+const POWERS = [null,['Magnet','🧲'],['Sprungschuhe','🦘'],['Schutzschild','🛡'],['Rückenwind','💨']];
 function takePower(v){
-  if(v===1) magnetT = 12; else if(v===2) shoesT = 10; else { shield = 20; shieldHits = 3; }   // the shield takes up to 3 hits
-  pop(POWERS[v][1]+' '+POWERS[v][0],1100); SFX.trick(); mp('power',1);
+  if(v===1) magnetT = 12; else if(v===2) shoesT = 10; else if(v===4){ boostT = 5; SFX.boost(); } else { shield = 20; shieldHits = 3; }   // the shield takes up to 3 hits
+  pop(POWERS[v][1]+' '+POWERS[v][0],1100); if(v!==4) SFX.trick(); mp('power',1);
 }
 const MPOOL = [
   {id:'apples',t:'Sammle {n} Äpfel',g:[30,50,70],k:'sum'},
@@ -1399,7 +1404,7 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
   lastKinds = kinds;
   if(at*0.6/PROG>35 && at-lastPowerAt>220 && rnd()<0.05){   // power-up in a free lane, at least about 20 s after the previous one
     const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
-    const v = 1+Math.floor(rnd()*3); if(free.length){ const th = add('power',free[Math.floor(rnd()*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
+    const v = 1+Math.floor(rnd()*4); if(free.length){ const th = add('power',free[Math.floor(rnd()*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
   }
   if(at*0.6/PROG>20 && rnd()<0.04){   // edelweiss: a bonus flower floating in a free lane
     const fl = (trailLevel ? [-0.9,0,0.9] : lanes3).filter(lx=>!powBlocked(lx,z-1.5,null));
@@ -1648,7 +1653,7 @@ function reset(seed=Date.now()|0){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
@@ -1663,15 +1668,15 @@ function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop
 function hud(){
   checkUnlock();
   const running = wheelie ? Math.round(held*20) : 0;
-  hudSet('trick','textContent',((points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '')+(magnetT>0 ? `  🧲 ${Math.ceil(magnetT)} s` : '')+(shoesT>0 ? `  🦘 ${Math.ceil(shoesT)} s` : '')+(shield>0 ? `  🛡 ${Math.ceil(shield)} s · ${shieldHits}×` : ''));
+  hudSet('trick','textContent',((points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '')+(boostT>0 ? `  💨 ${Math.ceil(boostT)} s · Äpfel ×2` : '')+(magnetT>0 ? `  🧲 ${Math.ceil(magnetT)} s` : '')+(shoesT>0 ? `  🦘 ${Math.ceil(shoesT)} s` : '')+(shield>0 ? `  🛡 ${Math.ceil(shield)} s · ${shieldHits}×` : ''));
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     hudSet('score','innerHTML',`${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`);
     hudSet('lives','textContent',ahead>0 ? `Gegner ${ahead} m vorn` : `Du ${-ahead} m vorn`);
   } else {
-    if(descending()) hudSet('score','innerHTML',`${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
+    if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','textContent','❤'.repeat(lives) + '♡'.repeat(3-lives) + (descending() ? ' 📦'+cargoN : ''));
+    hudSet('lives','innerHTML','❤'.repeat(lives) + '<i>❤</i>'.repeat(3-lives) + (descending() ? ' 📦'+cargoN : ''));
   }
 }
 let popTimer = 0;
@@ -1743,6 +1748,7 @@ const SFX = {
   beep(high){ if(high){ tone(880,0.4,{type:'triangle',vol:0.1,verb:0.2}); tone(1760,0.35,{vol:0.04,verb:0.3}); } else tone(440,0.16,{type:'triangle',vol:0.09,lp:2200}); },
   moo(bull){ const b = bull?105:150; tone(b,0.85,{to:b*0.8,type:'sawtooth',vol:0.05,attack:0.12,lp:520,verb:0.25,detune:6}); },
   crow(){ [0,0.2,0.4].forEach((d,i)=>tone(i===2?700:560+i*60,i===2?0.45:0.16,{to:i===2?400:800,type:'sawtooth',vol:0.035,delay:d,lp:2600,attack:0.01})); },
+  boost(){ noise(0.6,{vol:0.16,freq:400,to:4200,type:'bandpass',q:1.1,verb:0.2}); tone(260,0.5,{to:900,type:'sawtooth',vol:0.05,lp:2200,attack:0.05,detune:8}); tone(1175,0.18,{type:'triangle',vol:0.07,delay:0.3}); },
   hut(){ [0,4,7,12].forEach((st,i)=>bell(659*Math.pow(2,st/12),0.07,i*0.09,1.1)); },
   win(){   // brass-like fanfare in C major with bells on top
     [[0,0],[4,0.14],[7,0.28],[12,0.46]].forEach(([s,d],i)=>{ const f = 392*Math.pow(2,s/12); tone(f,i===3?0.9:0.26,{type:'sawtooth',vol:0.06,delay:d,lp:1700,attack:0.02,detune:7,verb:0.3}); });
@@ -1930,7 +1936,7 @@ addEventListener('keyup',e=>keys[e.key]=false);
 function update(dt){
   // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
   time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(1+0.4*boostK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
@@ -2052,7 +2058,7 @@ function update(dt){
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
       if(magnetT>0 && !t.high && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);   // magnet pulls apples in
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
-        apples++; mp('apples',1); gone = true; SFX.apple();
+        apples += boostT>0 ? 2 : 1; mp('apples',1); gone = true; SFX.apple();
         if(apples%60===0 && lives<3){ lives++; pop('+ ❤'); }
       }
     } else if(t.kind==='power'){
@@ -2513,6 +2519,7 @@ renderer.setAnimationLoop(now=>{
   camLift += ((floorY>=1 ? 2.4 : Math.max(0,y-1.8)*0.6)-camLift)*Math.min(1,dt*4);
   const cs = trailLevel ? curve : 0;   // in the trail the camera leans into the curves
   const k1 = 1-tsK;   // during the track stand the camera swings to the side to show the rider in profile
+  camera.fov = baseFov+9*boostK; camera.updateProjectionMatrix?.();
   camera.position.set(x*0.55-cs*0.35 + 2.4*tsK, 4.2+camLift - 0.6*tsK, 6.5 - 1.2*tsK);
   camera.lookAt((x*0.55+cs*1.6)*k1 + x*tsK, (1+camLift*0.9)*k1 + 1.1*tsK, -6*k1);
   renderer.render(scene,camera);
