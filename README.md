@@ -120,3 +120,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Schwererer nächster Abtrieb: jede Ankunft im Tal erhöht die Stufe (bis 5): schneller, mehr Hindernisse, eigene Bestzeit je Stufe; Knopf heißt dann „Nächster Abtrieb“.
 - Trail-Elemente im Abstieg: Rollers (4 Bodenwellen mit Äpfeln auf den Kuppen, Wiese und Wald), Wurzelteppich (Wald, rüttelt ohne Schaden), Rockgarden (oben, Felsen mit wandernder freier Gasse). Noch offen: Landezonen-Markierung und Anlieger.
 - Rollende Steine liegen am Wegrand und rollen quer über den Weg (statt dem Fahrer entgegen); sie starten so, dass sie ihre Spur genau dann kreuzen, wenn der Fahrer ankommt.
+- Baumgrenze bei ca. 1900 m (400 m nach dem Start): oben Felsbrocken, Latschen und Lärchen statt Tannen; ab dort Tannen und Hütten. Wippe jetzt natürlich: Steinplatte auf Felsblock mit Moos.
