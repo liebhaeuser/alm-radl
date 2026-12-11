@@ -599,7 +599,8 @@ function ground(map,w,rx,y,material){
   m.rotation.x = -Math.PI/2; m.position.set(0,y,-90); m.receiveShadow = true; scene.add(m);
 }
 const meadow = texture('#62a046',['#58963d','#6fb04c','#7cb856','#8bb84a','#8bb84a'],128,700);
-ground(meadow,200,40,-0.03,bendable(new THREE.MeshLambertMaterial({map:meadow})));
+const meadowMat = bendable(new THREE.MeshLambertMaterial({map:meadow}));
+ground(meadow,200,40,-0.03,meadowMat);
 meadow.repeat.set(40,48);
 const ruts = color => g=>{ g.fillStyle = color; for(const u of [0.344,0.656]) g.fillRect(u*256-9,0,18,128); };
 // shake = Holpern
@@ -1540,6 +1541,20 @@ function weather(dt){
   else if(fogTarget===1 && dist>fogUntil){ fogTarget = 0; nextFog = dist+150+fogRnd()*200; }
   fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
   const f = scene.fog; f.near = Math.max(16,55-44*fogLevel-14*rainLevel); f.far = Math.max(52,105-58*fogLevel-24*rainLevel);
+  altitudeLook(dt);
+}
+// The background follows the altitude: cold and bare on top, usual green in the middle, warm and lush in the valley
+let altS = 0.5;
+const ALT_MEADOW = [[0.82,0.88,0.92],[1,1,1],[1,1,0.9]], ALT_FOG = [[0.79,0.85,0.92],[0.66,0.78,0.81],[0.72,0.81,0.70]];
+function altMix(tab,f){ const k = Math.min(1.999,f*2), i = Math.floor(k), t = k-i, a = tab[i], b = tab[i+1]; return a.map((v,j)=>v+(b[j]-v)*t); }
+const hex = c => (Math.round(c[0]*255)<<16)|(Math.round(c[1]*255)<<8)|Math.round(c[2]*255);
+function altitudeLook(dt){
+  const target = descending() ? Math.min(1,dist/DESC) : 0.5;
+  altS += (target-altS)*Math.min(1,dt*(state==='menu' ? 8 : 1.2));
+  meadowMat.color.set(hex(altMix(ALT_MEADOW,altS)));
+  const fc = hex(altMix(ALT_FOG,altS));
+  if(typeof scene.fog.color==='number') scene.fog.color = fc; else scene.fog.color.set(fc);
+  range.position.y = descending() ? -9*(1-altS) : 0;   // from the top the peaks lie lower, further down they tower over you
 }
 let coats = 0, hikers = 0, hens = 0, hays = 0;   // counters give every hiker / hen a deterministic look
 function coat(n){   // deterministic: both phones get the same herd; cows 40% spotted, 30% Tyrolean Grey, 15% brown, 15% Pinzgauer
