@@ -126,3 +126,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Blumen-Zonen (14 Arten), Testmodus: Gerät B fährt autonom, Edelweiß-Icon, Steine abwechslungsreicher
 - 11.12. Testspieler-Fixes (Zielschirm, Fracht im HUD, Traktor, Toasts am Ziel, Doppeltipp), Steine nie gleichartig nebeneinander
 - 11.12. Stufe 1: Rang aus Gesamtpunkten und Stempelkarte (Lieferungen) im Menü
+- 11.12. Schnee verfeinert (gezackte Schneegrenze, kühle Schatten, Schneeflecken, Schneepolster), Pfützen (nasser Rand, Wassertiefe, Himmelsreflex, Wellen bei Regen und Durchfahrt)
