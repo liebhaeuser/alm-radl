@@ -106,3 +106,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Trackstand nach Foto-Vorlage (Vorderrad stark eingeschlagen, Knie gebeugt); Feinschliff: wärmeres Licht, wärmerer Zaun (Gemini-Vorschläge)
 - Optik-Feinschliff (Gemini): Tannen-Farbverlauf, Wiese mit Gelbgrün-Tupfen, dunklere Reifenspuren, kühlere Berge, Bachfarbe
 - Schatten: Schattenbereich enger (18 statt 24), weiches Ausblenden am Rand (Babylon)
+- Countdown-Kamera: sanfterer Schwenk, etwas höher

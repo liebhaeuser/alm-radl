@@ -2440,7 +2440,7 @@ renderer.setAnimationLoop(now=>{
   camLift += ((floorY>=1 ? 2.4 : Math.max(0,y-1.8)*0.6)-camLift)*Math.min(1,dt*4);
   const cs = trailLevel ? curve : 0;   // in the trail the camera leans into the curves
   const k1 = 1-tsK;   // during the track stand the camera swings to the side to show the rider in profile
-  camera.position.set(x*0.55-cs*0.35 + 4.6*tsK, 4.2+camLift - 2.6*tsK, 6.5 - 2.6*tsK);
+  camera.position.set(x*0.55-cs*0.35 + 2.4*tsK, 4.2+camLift - 0.6*tsK, 6.5 - 1.2*tsK);
   camera.lookAt((x*0.55+cs*1.6)*k1 + x*tsK, (1+camLift*0.9)*k1 + 1.1*tsK, -6*k1);
   renderer.render(scene,camera);
 });
