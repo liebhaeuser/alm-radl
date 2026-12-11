@@ -101,3 +101,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Neu: Trackstand beim Countdown (Rad wippt, Vorderrad eingedreht); Vorderrad dreht sich beim Wheelie nicht
 - Neu: Fahrer steht beim Trackstand (Countdown) auf den Pedalen
 - Trackstand überarbeitet: Beine strecken sich, Pedale waagrecht, Fahrer steht wirklich auf
+- Trackstand: Kamera schwenkt beim Countdown zur Seite (Profilansicht)
