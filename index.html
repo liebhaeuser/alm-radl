@@ -1583,7 +1583,7 @@ const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
 const models = {};
 function model(kind,v=0){
   const g = new THREE.Group();
-  if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); part(g,ballG,0x4fa03c,0.22,0.05,0.11,0.13,0.37,0).rotation.z = 0.45; part(g,ballG,0xffd7c8,0.15,0.1,0.07,-0.12,0.14,0.2); }  else KINDS[kind].make(g,v);
+  if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); part(g,ballG,0x4fa03c,0.22,0.05,0.11,0.13,0.37,0).rotation.z = 0.45; }  else KINDS[kind].make(g,v);
   const whole = new THREE.Group(); whole.add(bake(g),...(g.userData.limbs||[]),...(g.userData.extra||[]));
   whole.scale.copy(g.scale);
   return whole;
@@ -2423,7 +2423,6 @@ function update(dt){
     let gone = p.z>10;
     if(t.kind==='apple'){
       t.g.rotation.y += dt*3;
-      if(t.y0===undefined) t.y0 = p.y; if(!t.ramp) p.y = t.y0+Math.sin(time*4+p.z*0.7)*0.07;   // gentle bob
       if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<-8;   // von unten stünden sie riesig vor der Kamera
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
       if(magnetT>0 && !t.high && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);   // magnet pulls apples in
@@ -2432,7 +2431,7 @@ function update(dt){
         if(apples%60===0 && lives<3){ lives++; pop('+ ❤'); }
       }
     } else if(t.kind==='power'){
-      t.g.rotation.y += dt*2.5; p.y = 1.0+Math.sin(time*3+p.z)*0.1;
+      t.g.rotation.y += dt*2.5; p.y = 1.0;
       if(p.z>-24 && p.z<1.5 && t.tx===undefined && powBlocked(p.x,p.z,t)){   // something moved into its lane: slide to a free lane
         let best = null; for(const lx of (trailLevel ? [-0.9,0,0.9] : lanes3)) if(!powBlocked(lx,p.z,t) && (best===null || Math.abs(lx-p.x)<Math.abs(best-p.x))) best = lx;
         if(best!==null) t.tx = best;
@@ -2447,10 +2446,10 @@ function update(dt){
         t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
         if(t.mk>0.5) t.seen = true;
         if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }
-        t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.7+p.z)*0.35*t.mk;
+        t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.1+t.phase)*0.25*t.mk;
       }
     } else if(t.kind==='edel'){
-      t.g.rotation.y += dt*2.2; p.y = 1.0+Math.sin(time*3.5+p.z)*0.12;
+      t.g.rotation.y += dt*2.2; p.y = 1.0;
       if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){ gone = true; points += 25; pop('<svg viewBox="0 0 40 40" width="1.15em" height="1.15em" style="vertical-align:-0.2em"><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(8 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(41 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(73 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(106 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(139 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(172 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(204 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(237 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(270 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(303 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(335 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(25 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(85 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(145 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(205 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(265 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(325 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><circle cx="20" cy="20" r="3.4" fill="#d9d58a" stroke="#a9a55c" stroke-width=".5"/><circle cx="23.1" cy="20.0" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="21.6" cy="22.7" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="18.4" cy="22.7" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="16.9" cy="20.0" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="18.4" cy="17.3" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="21.6" cy="17.3" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/></svg> Edelweiß +25',900); SFX.apple(); }
     } else if(t.kind==='ramp'){
