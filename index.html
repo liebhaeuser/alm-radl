@@ -2412,7 +2412,7 @@ function update(dt){
     vy = 9.5; SFX.jump(); big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1;
     if(!onMilk.paid){ onMilk.paid = true; points += 30; pop('🥛 Milchlaster +30',900); }
   }
-  if(!big && wasHigh && floorY<DECK_H-0.1 && y>floorY+0.4){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; }   // rolled off the deck: also trick time
+  // rolling off an elevated surface (deck, tanker) is not a jump: no trick time, so a spin needs a real jump from up there
   wasHigh = floorY>=DECK_H-0.1;
   if(big && vy<=0 && y<=floorY+0.001) big = false;
   if(wheelie) held += dt;
