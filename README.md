@@ -100,3 +100,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Neu: Trick Drehung (im hohen Sprung seitlich wischen, ab 350 Punkten), Kombi-Bonus bei mehreren Tricks pro Sprung, stärkere Schräglage in Kurven.
 - Neu: Trackstand beim Countdown (Rad wippt, Vorderrad eingedreht); Vorderrad dreht sich beim Wheelie nicht
 - Neu: Fahrer steht beim Trackstand (Countdown) auf den Pedalen
+- Trackstand überarbeitet: Beine strecken sich, Pedale waagrecht, Fahrer steht wirklich auf

@@ -921,12 +921,13 @@ const legsOfRider = [-1,1].map(s=>({s,
   knee:part(bike,ballG,C.skin,0.13,0.13,0.13,0,0,0), sock:part(bike,cylG,C.white,0.12,0.12,0.12,0,0,0),
   shoe:part(bike,ballG,C.black,0.15,0.11,0.27,0,0,0), crank:part(bike,cylG,0x9aa0a6,0.04,1,0.04,0,0,0)
 }));
+var standK = 0;   // 0..1: rider stands up out of the saddle (track stand)
 function pedal(angle){
   const L1 = 0.42, L2 = 0.46;
   for(const l of legsOfRider){
     const a = angle + (l.s>0 ? Math.PI : 0), x = l.s*0.17;
     const py = 0.5+0.15*Math.cos(a), pz = 0.05-0.15*Math.sin(a);   // Pedal: oben nach vorne (-z), unten nach hinten
-    const hy = 1.12, hz = 0.2, fy = py+0.09, fz = pz+0.03;
+    const hy = 1.12+0.22*standK, hz = 0.2-0.1*standK, fy = py+0.09, fz = pz+0.03;
     const d = Math.hypot(fy-hy,fz-hz), uy = (fy-hy)/d, uz = (fz-hz)/d;
     const along = (L1*L1-L2*L2+d*d)/(2*d), out = Math.sqrt(Math.max(0,L1*L1-along*along));
     const knee = [x*1.15,hy+uy*along-uz*out,hz+uz*along+uy*out];
@@ -2419,7 +2420,8 @@ renderer.setAnimationLoop(now=>{
   bike.rotation.y = steerYaw + nose*0.85 + side*0.9 + (spinT>=0 ? spinDir*Math.PI*2*Math.min(1,spinT/0.7) : 0);
   tsK += ((state==='count' ? 1 : 0)-tsK)*Math.min(1,dt*6);
   const tt = now/1000;
-  if(tsK>0.01 && state==='count'){ bike.rotation.z = Math.sin(tt*3.1)*0.07*tsK; pedal(0.9+Math.sin(tt*4.2)*0.14*tsK); }   // track stand: tiny rocking and pedal corrections
+  standK = tsK;
+  if(tsK>0.01 && state==='count'){ bike.rotation.z = Math.sin(tt*3.1)*0.07*tsK; pedal(1.57+Math.sin(tt*4.2)*0.12*tsK); }   // track stand: tiny rocking and pedal corrections
   steerG.rotation.y = steerYaw*1.4 + tsK*(0.38+Math.sin(tt*2.3)*0.1);   // the front wheel turns into the curve; turned in for the track stand
   tip(bike,nose,x,y+shake);
   // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)
@@ -2428,7 +2430,7 @@ renderer.setAnimationLoop(now=>{
   bike.position.z -= Math.sin(spin)*Math.cos(bike.rotation.y);
   spread += ((free>=0 && free<0.5 ? 1 : 0)-spread)*Math.min(1,dt*14);
   rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
-  rider.rotation.x += 0.3*tsK; rider.position.y = 1.15+0.24*tsK; rider.position.z = 0.18-0.1*tsK;   // track stand: rider stands up on the pedals
+  rider.rotation.x += 0.3*tsK; rider.position.y = 1.15+0.22*tsK; rider.position.z = 0.18-0.1*tsK;   // track stand: rider stands up on the pedals
   arms();
   bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose+spin;
   bend.value.set(curve*0.0022,hill*0.0011);
