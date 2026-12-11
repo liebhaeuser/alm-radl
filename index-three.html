@@ -48,7 +48,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 #codeshow{font:800 34px system-ui;letter-spacing:6px}
 #trick{position:fixed;left:0;right:0;top:60px;width:max-content;max-width:92%;margin:0 auto;text-align:center;font:800 17px system-ui,sans-serif;color:#fff;background:#1d2b1fcc;border-radius:999px;padding:2px 14px;pointer-events:none}#trick:empty{display:none}
 #flash{position:fixed;inset:0;background:#d1202f;opacity:0;pointer-events:none}
-#big{position:fixed;left:0;right:0;top:26%;text-align:center;font-size:min(34px,7.5vw);font-weight:800;color:#fff;opacity:.75;text-shadow:0 2px 6px #0008;pointer-events:none}
+#big{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 58px);text-align:center;font-size:min(24px,5.6vw);font-weight:800;color:#fff;opacity:.75;text-shadow:0 2px 6px #0008;pointer-events:none}
 </style>
 </head>
 <body>
@@ -239,7 +239,7 @@ const SURFACES = [
   {shake:0.035,map:texture('#aaa59a',['#98938a','#bbb6ab','#a09b91'],256,900,3)},       // Schotter
   {shake:0,map:texture('#5d6166',['#54585d','#696d72'],256,500,2,g=>{                              // Asphalt
     g.fillStyle = '#f1efe6'; g.fillRect(124,0,8,64); g.fillRect(8,0,5,128); g.fillRect(243,0,5,128); })},
-  {shake:0.015,map:texture('#7fae4a',['#6a9a3a','#96c35c','#5f8c34','#a98c5a'],256,900,2,ruts('#9a8a55'))}, // Wiesenweg
+  {shake:0.015,map:texture('#a7b86a',['#9aab5c','#b4c47a','#93a456','#b59a64'],256,900,2,ruts('#8a6b45'))}, // Wiesenweg
   {shake:0.05,map:texture('#3c5a2c',['#34502a','#4c6c36','#2b4423','#6a5238'],256,900,2,g=>{               // Trail: Waldboden mit schmalem Pfad
     g.fillStyle = '#6a4f35'; g.fillRect(70,0,116,128); g.fillStyle = '#5a4229'; for(const u of [100,148]) g.fillRect(u,0,9,128);
     g.fillStyle = '#7a5d40'; g.fillRect(122,0,12,128); })}
@@ -1074,7 +1074,7 @@ const KINDS = {
     for(const y of [0.12,0.4,0.68]) part(g,boxG,0x8f6636,1.14,0.08,0.99,0,y,0);
   }},
   rock:{w:0.5,d:0.5,h:0.95,make(g,v6=0){   // six distinct boulder shapes (tall, flat, twin, round, stacked, angular) x three stone tones x decoration; consecutive boulders always differ
-    const R = Math.random, T = [[0xa9aba2,0x8a8c84],[0x56606e,0x3d4652],[0xc0a672,0x9a8250]], tone = T[[0,1,2,1,2,0][v6]], dk = tone[1];
+    const R = Math.random; let warm = v6>=6; v6 %= 6; const T = warm ? [[0xb07a45,0x86592f],[0x8a5a3a,0x633e26],[0xc4934f,0x94693a]] : [[0x6f7378,0x4f5358],[0x4a5260,0x323946],[0x8a7b62,0x675a45]], tone = T[[0,1,2,1,2,0][v6]], dk = tone[1];
     const ry = R()*3;
     if(v6===0){ part(g,rockG,tone[0],0.7,1.3,0.7,0,0.6,0).rotation.y = ry; part(g,rockG,dk,0.45,0.55,0.45,0.28,0.2,0.15); }                        // tall pillar
     else if(v6===1){ part(g,rockG,tone[0],1.9,0.55,1.2,0,0.25,0).rotation.y = ry*0.2; part(g,rockG,dk,1.1,0.4,0.8,-0.2,0.5,0.1).rotation.set(0,ry,0.15); }   // flat slab
@@ -1082,7 +1082,7 @@ const KINDS = {
     else if(v6===3){ part(g,rockG,tone[0],1.35,1.2,1.3,0,0.55,0).rotation.set(0.2,ry,0.1); }                                                    // one big round
     else if(v6===4){ part(g,rockG,tone[0],1.5,0.6,1.2,0,0.28,0); part(g,rockG,dk,1.0,0.55,0.9,0.1,0.75,0).rotation.y = ry; part(g,rockG,tone[0],0.55,0.45,0.5,-0.15,1.1,0.05); }   // stacked pile
     else { part(g,rockG,tone[0],1.0,1.0,0.8,0,0.5,0).rotation.set(0.6,ry,0.5); part(g,rockG,dk,0.7,0.6,0.6,0.25,0.3,0.25).rotation.set(0.3,1.2,0.9); }   // angular, tilted
-    const top = [1.4,0.65,1.0,1.15,1.35,1.05][v6], d = [0,1,2,3,2,1][v6];
+    const top = [1.12,0.65,1.0,1.15,1.35,1.05][v6], d = [0,1,2,3,2,1][v6];
     const tw = [0.55,1.3,0.7,1.0,0.5,0.7][v6];   // width of the top, so moss and snow stay on the rock
     if(d===0) part(g,ballG,0x5f8f35,tw*0.8,0.16,tw*0.7,0,top-0.08,0.05);                                     // moss
     else if(d===1){ snowCap(g,tw,tw*0.85,0,top-0.08,0.02); }   // snow cap
@@ -1221,7 +1221,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
     r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
+const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999;
 const NOT_OBST = new Set(['landmark','apple','edel','power','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
@@ -1354,7 +1354,7 @@ function coat(n){   // deterministic: both phones get the same herd; cows 40% sp
 }
 function add(kind,px,pz,py,variant){
   const g = new THREE.Group();
-  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? ((KINDS.rock.n = (KINDS.rock.n||0)+1)%6) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : (variant||0), key = v ? kind+'#'+v : kind;
+  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? ((KINDS.rock.n = (KINDS.rock.n||0)+1)%6)+(descending() && [0,2].includes(secAt((s+60)*0.6)) ? 6 : 0) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : (variant||0), key = v ? kind+'#'+v : kind;
   const figure = (models[key] ||= model(kind,v)).clone(); g.add(figure);
   if(BLOB[kind]){
     const b = new THREE.Mesh(blobG,blobMat); b.scale.set(BLOB[kind][0],1,BLOB[kind][1]); b.position.y = 0.03-(py||0); b.renderOrder = 1; g.add(b); g.userData.blob = b;
@@ -2093,7 +2093,7 @@ function update(dt){
     } else if(t.kind==='deck'){
       gone = p.z-t.len>10;
       const under = p.z>-3 && p.z-t.len<7 && Math.abs(p.x-x)<1.6 && y<DECK_H-0.8;
-      t.see.opacity += ((under?0.25:1)-t.see.opacity)*Math.min(1,dt*10);
+      t.see.opacity += ((under?0.45:1)-t.see.opacity)*Math.min(1,dt*10);
       if(gone) t.see.dispose();
     } else {
       const k = KINDS[t.kind], eh = (shoesT>0 && k.h>=1.5 && k.h<5 && !k.duck) ? 1.2 : k.h;   // with the spring shoes big things (cow, bull, hay, hiker, tractor) can be jumped over
@@ -2386,24 +2386,24 @@ function makeGhost(){
 }
 // Zielbogen
 const finishArch = new THREE.Group(); finishArch.visible = false; scene.add(finishArch);
-for(const px of [-4.2,4.2]) part(finishArch,boxG,0x6b4a2b,0.35,4.2,0.35,px,2.1,0);
+for(const px of [-4.2,4.2]) part(finishArch,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
 const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,g=>{
   g.fillStyle = '#c8442f'; g.fillRect(0,0,448,64);
   g.fillStyle = '#fff'; for(let i=0;i<16;i++){ g.fillRect(i*8,(i%2)*8,8,8); g.fillRect(320+i*8,48+(i%2)*8,8,8); }
   g.font = 'bold 46px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ZIEL',224,34);
 })})));
-banner.position.set(0,3.9,0); finishArch.add(banner);
+banner.position.set(0,6.1,0); finishArch.add(banner);
 
 // Almhütten als Etappenziele im Abstieg: Bogen über der Strecke plus Hütte am Rand; wer durchfährt, bekommt Punkte und ein Herz zurück
 const huts = HUT_D.map(()=>{
   const g = new THREE.Group(); g.visible = false; scene.add(g);
-  for(const px of [-4.2,4.2]) part(g,boxG,0x6b4a2b,0.35,4.2,0.35,px,2.1,0);
+  for(const px of [-4.2,4.2]) part(g,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
   const b = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,c=>{
     c.fillStyle = '#d99a2b'; c.fillRect(0,0,448,64);
     c.fillStyle = '#fff'; for(let i=0;i<16;i++){ c.fillRect(i*8,(i%2)*8,8,8); c.fillRect(320+i*8,48+(i%2)*8,8,8); }
     c.font = 'bold 42px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#4a2f1c'; c.fillText('ALMHÜTTE',224,34);
   })})));
-  b.position.set(0,3.9,0); g.add(b);
+  b.position.set(0,6.1,0); g.add(b);
   const h = new THREE.Group(); h.position.set(8.2,0,-3); h.rotation.y = -0.35; g.add(h);   // the hut beside the road
   part(h,boxG,0x6e4528,3.4,0.9,2.8,0,0.45,0); part(h,boxG,0x8a5a34,3.4,1.5,2.8,0,1.65,0);   // stone-wood base and plank walls
   for(const sx of [-1,1]) part(h,boxG,0x7a3b25,1.9,0.14,3.3,sx*0.82,2.85-0,0).rotation.z = -sx*0.5;   // gable roof
@@ -2418,13 +2418,13 @@ const huts = HUT_D.map(()=>{
 
 // Startbogen: steht beim Countdown vor dem Rad und bleibt dann hinter dir zurück
 const startArch = new THREE.Group(); startArch.visible = false; scene.add(startArch);
-for(const px of [-4.2,4.2]) part(startArch,boxG,0x6b4a2b,0.35,4.2,0.35,px,2.1,0);
+for(const px of [-4.2,4.2]) part(startArch,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
 const startBanner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,g=>{
   g.fillStyle = '#2f6b45'; g.fillRect(0,0,448,64);
   g.fillStyle = '#fff'; for(let i=0;i<16;i++){ g.fillRect(i*8,(i%2)*8,8,8); g.fillRect(320+i*8,48+(i%2)*8,8,8); }
   g.font = 'bold 46px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('START',224,34);
 })})));
-startBanner.position.set(0,3.9,0); startArch.add(startBanner);
+startBanner.position.set(0,6.1,0); startArch.add(startBanner);
 startArch.userData.z = -9;
 
 // Jedes Bild: Position schicken, Gegner zeichnen, Verbindung überwachen

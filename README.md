@@ -136,3 +136,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Prototyp proto-welt.html: Fahrer fährt durch echte Serpentinenstrecke (Hütte, Dorf mit Kirche fest in der Welt)
 - 11.12. Murmeltiere schauen mitten auf dem Weg aus ihrem Bau (Hindernis: ausweichen oder springen)
 - 11.12. Kein Lenken im Wheelie; Prototyp: Lenkrichtung korrigiert
+- 11.12. Experten-Fixes Stufe 1: Bögen höher (Kamera fährt nicht mehr durchs Banner), Einblendungen unter dem HUD, Felsen dunkler bzw. warm auf Asphalt/Erde mit kräftigerem Schatten, Wiesenweg heller, Steg unten weniger durchsichtig, Moos sitzt auf
