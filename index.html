@@ -1592,6 +1592,8 @@ function activeKinds(){   // which kinds of obstacle are currently on the stretc
 }
 const PROG = 2.5;
 const DESC = 2000, DESC_S = DESC/0.6, ALT_TOP = 2200, ALT_BOT = 700;   // finite descent: metres, as a track position, altitude from/to
+const HUT_D = [500,1000,1500];
+let hutTaken = [false,false,false], hutsGot = 0;
 let runStarted = false, resuming = false;   // runStarted: the countdown has ended once; resuming: the short countdown after a pause
 const descending = () => !net.race && !trailLevel;
 const treesUp = () => !descending() || (dist+60)/DESC>0.2;   // treeline at about 1900 m, i.e. 400 m into the descent
@@ -1772,7 +1774,8 @@ function addAmbient(z){   // very rarely an animal stands in the meadow beside t
   const th = add(kind,side*(6.5+rnd()*3.5),z+(rnd()-0.5)*3); th.amb = true; th.g.rotation.y = rnd()*6.28;
 }
 function spawnRow0(z,at){
-  const dist = at*0.6/PROG+tierK()*100; curDist = dist;   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
+  const dist = at*0.6/PROG+tierK()*100; curDist = dist;
+  if(descending() && HUT_D.some(d=>Math.abs(at*0.6-d)<9)) return;   // keep the road in front of a hut free   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
   const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, free = Math.floor(rnd()*3), hard = Math.min(dist/800,1);
   const act = activeKinds(), roomFor = k => act.size<5 || act.has(k), onx = (f,k) => on(f) && roomFor(k);
   if(at<deckEnd){   // neben dem Steg liegt unten nur Unbewegliches, darunter bleibt frei
@@ -2013,7 +2016,7 @@ function reset(seed=Date.now()|0){
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
   shown = TRICKS.filter(t=>saved>=t[2]).length;
   for(const m of movers) altDecor(m);
-  cargoReset(); runStarted = resuming = false;
+  cargoReset(); runStarted = resuming = false; hutTaken = [false,false,false]; hutsGot = 0;
   fill();
   hud();
 }
@@ -2102,6 +2105,7 @@ const SFX = {
   beep(high){ if(high){ tone(880,0.4,{type:'triangle',vol:0.1,verb:0.2}); tone(1760,0.35,{vol:0.04,verb:0.3}); } else tone(440,0.16,{type:'triangle',vol:0.09,lp:2200}); },
   moo(bull){ const b = bull?105:150; tone(b,0.85,{to:b*0.8,type:'sawtooth',vol:0.05,attack:0.12,lp:520,verb:0.25,detune:6}); },
   crow(){ [0,0.2,0.4].forEach((d,i)=>tone(i===2?700:560+i*60,i===2?0.45:0.16,{to:i===2?400:800,type:'sawtooth',vol:0.035,delay:d,lp:2600,attack:0.01})); },
+  hut(){ [0,4,7,12].forEach((st,i)=>bell(659*Math.pow(2,st/12),0.07,i*0.09,1.1)); },
   win(){   // brass-like fanfare in C major with bells on top
     [[0,0],[4,0.14],[7,0.28],[12,0.46]].forEach(([s,d],i)=>{ const f = 392*Math.pow(2,s/12); tone(f,i===3?0.9:0.26,{type:'sawtooth',vol:0.06,delay:d,lp:1700,attack:0.02,detune:7,verb:0.3}); });
     bell(1568,0.06,0.46,1.4); bell(2093,0.04,0.6,1.2);
@@ -2371,6 +2375,7 @@ function update(dt){
     }
   }
   const under = surfaces(move,dt);
+  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; points += 40; pop(lives<3 ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(lives<3) lives++; SFX.hut(); }
   ambTick(dt,under,descending() ? 1-Math.min(1,dist/DESC) : 0.5,state==='run',y<=floorY+0.05);
   for(const c of clouds){ c.position.x += dt*0.8; if(c.position.x>90) c.position.x = -90; }
   for(let i=things.length-1;i>=0;i--){
@@ -2494,7 +2499,7 @@ function update(dt){
     try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
     tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-    showMenu(record?'Neue Bestzeit!':'Im Tal!',`Geschafft! Lieferung ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})${played<5 ? `\nDie nächste Lieferung ist schwerer.` : ''}${nextTrick()}`);
+    showMenu(record?'Neue Bestzeit!':'Im Tal!',`Geschafft! Lieferung ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})${played<5 ? `\nDie nächste Lieferung ist schwerer.` : ''}${nextTrick()}`);
     $('tilt').textContent = (played<5 ? 'Nächste Lieferung' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächste Lieferung' : 'Nochmal')+' mit Wischen';
   }
   else if(lives===0){
@@ -2749,6 +2754,28 @@ const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THRE
 })})));
 banner.position.set(0,3.9,0); finishArch.add(banner);
 
+// Almhütten als Etappenziele im Abstieg: Bogen über der Strecke plus Hütte am Rand; wer durchfährt, bekommt Punkte und ein Herz zurück
+const huts = HUT_D.map(()=>{
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  for(const px of [-4.2,4.2]) part(g,boxG,0x6b4a2b,0.35,4.2,0.35,px,2.1,0);
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,c=>{
+    c.fillStyle = '#d99a2b'; c.fillRect(0,0,448,64);
+    c.fillStyle = '#fff'; for(let i=0;i<16;i++){ c.fillRect(i*8,(i%2)*8,8,8); c.fillRect(320+i*8,48+(i%2)*8,8,8); }
+    c.font = 'bold 42px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#4a2f1c'; c.fillText('ALMHÜTTE',224,34);
+  })})));
+  b.position.set(0,3.9,0); g.add(b);
+  const h = new THREE.Group(); h.position.set(8.2,0,-3); h.rotation.y = -0.35; g.add(h);   // the hut beside the road
+  part(h,boxG,0x6e4528,3.4,0.9,2.8,0,0.45,0); part(h,boxG,0x8a5a34,3.4,1.5,2.8,0,1.65,0);   // stone-wood base and plank walls
+  for(const sx of [-1,1]) part(h,boxG,0x7a3b25,1.9,0.14,3.3,sx*0.82,2.85-0,0).rotation.z = -sx*0.5;   // gable roof
+  part(h,boxG,0xf4f7fa,0.5,0.1,3.35,0,3.28,0,false);   // snow on the ridge
+  part(h,boxG,0x4a2f1c,0.7,1.2,0.08,0.6,0.75,1.43,false);   // door
+  part(h,boxG,0xf3d77a,0.6,0.5,0.08,-0.8,1.6,1.43,false);   // lit window
+  part(h,boxG,0x8b8d86,0.4,1.0,0.4,-1.0,3.3,-0.6);   // chimney
+  part(h,boxG,0x8a5a34,1.6,0.08,0.45,0.2,0.45,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,-0.5,0.22,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,0.9,0.22,2.3,false);   // bench
+  part(h,cylG,0x6b4a2b,0.05,2.6,0.05,1.9,3.0,0,false); part(h,boxG,0xc8442f,0.7,0.4,0.03,2.25,4.0,0,false);   // flag
+  return g;
+});
+
 // Startbogen: steht beim Countdown vor dem Rad und bleibt dann hinter dir zurück
 const startArch = new THREE.Group(); startArch.visible = false; scene.add(startArch);
 for(const px of [-4.2,4.2]) part(startArch,boxG,0x6b4a2b,0.35,4.2,0.35,px,2.1,0);
@@ -2763,7 +2790,9 @@ startArch.userData.z = -9;
 // Jedes Bild: Position schicken, Gegner zeichnen, Verbindung überwachen
 function duoFrame(now){
   if(!net.race){
-    if(descending()){ finishArch.position.z = -(DESC_S-s); finishArch.visible = state!=='menu' && finishArch.position.z>-100 && finishArch.position.z<6; }
+    if(descending()){ finishArch.position.z = -(DESC_S-s); finishArch.visible = state!=='menu' && finishArch.position.z>-100 && finishArch.position.z<6;
+      huts.forEach((g,i)=>{ g.position.z = -(HUT_D[i]/0.6-s); g.visible = state!=='menu' && g.position.z>-110 && g.position.z<8; }); }
+    else huts.forEach(g=>{ g.visible = false; });
     return;
   }
   finishArch.position.z = -(FINISH_S-s);
