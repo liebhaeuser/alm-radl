@@ -130,3 +130,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Tonengine neu (Hall, Kompressor, Wind/Rad/Regen/Vögel/Kuhglocken), Äpfel neu, Edelweiß-Icon als Grafik, sechs Felsformen (Modelle wurden vorher gecacht), Lenken nach Wisch/Wheelie
 - 11.12. Almhütten als Etappenziele (500/1000/1500 m): Bogen, Hütte am Rand, +40 Punkte und ein Herz zurück, Zählung im Zielbildschirm
 - 11.12. Landezonen-Markierung nach Rampen ohne Steg, Rollers mit hellem Kamm
+- 11.12. Äpfel wieder einfach (Kugel, Stiel, Blatt)

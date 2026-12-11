@@ -1201,13 +1201,7 @@ const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
 const models = {};
 function model(kind,v=0){
   const g = new THREE.Group();
-  if(kind==='apple'){   // shiny apple: two-lobed red body with a yellow-green blush, dimple, highlight, stem and leaf
-    part(g,ballG,0xcf2b2b,0.56,0.5,0.56,0,0,0); part(g,ballG,0xb81f27,0.36,0.3,0.4,-0.12,-0.13,0); part(g,ballG,0xb81f27,0.36,0.3,0.4,0.12,-0.13,0);
-    part(g,ballG,0xdcc23a,0.2,0.28,0.1,0.2,0.0,0.24,false); part(g,ballG,0x6e1218,0.17,0.07,0.17,0,0.25,0,false);
-    part(g,ballG,0xff9c8c,0.15,0.1,0.07,-0.13,0.13,0.24,false);
-    part(g,boxG,0x5b3a22,0.05,0.2,0.05,0.02,0.33,0).rotation.z = -0.25; part(g,ballG,0x4fa03c,0.22,0.05,0.11,0.13,0.37,0).rotation.z = 0.45;
-  }
-  else KINDS[kind].make(g,v);
+  if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); part(g,ballG,0x4fa03c,0.22,0.05,0.11,0.13,0.37,0).rotation.z = 0.45; }  else KINDS[kind].make(g,v);
   const whole = new THREE.Group(); whole.add(bake(g),...(g.userData.limbs||[]),...(g.userData.extra||[]));
   whole.scale.copy(g.scale);
   return whole;
