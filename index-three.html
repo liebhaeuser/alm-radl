@@ -14,6 +14,7 @@ canvas{display:block}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lives{flex:none;white-space:nowrap}
+#text{white-space:pre-line}
 @media (max-width:260px){#hud{flex-wrap:wrap;row-gap:4px}}
 @media (max-width:380px){.km{display:none}#pause,#mute{padding:0;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#trick{top:56px!important;font-size:15px!important}}
 @media (max-height:420px){#hud{top:6px}#trick{top:48px!important;font-size:15px!important}#score,#lives{padding:2px 8px}#pause,#mute{padding:0;min-width:44px;min-height:44px}}
@@ -656,7 +657,7 @@ const legsOfRider = [-1,1].map(s=>({s,
 const cargo = new THREE.Group(); bike.add(cargo);
 part(cargo,boxG,0x4a4a4a,0.34,0.03,0.38,0,0.93,0.68,false);
 const crate = (g,sc=1)=>{ part(g,boxG,0xb98a52,0.15*sc,0.15*sc,0.15*sc,0,0,0,false); part(g,boxG,0x8b6234,0.16*sc,0.03*sc,0.16*sc,0,0.05*sc,0,false); part(g,boxG,0xf3efe4,0.06*sc,0.06*sc,0.152*sc,0,0,0,false); };
-const crates = [[-0.09,1.03,0.7],[0.09,1.03,0.7],[0,1.18,0.7]].map(([cx,cy,cz])=>{ const g = new THREE.Group(); g.position.set(cx,cy,cz); cargo.add(g); crate(g); return g; });
+const crates = [[-0.09,1.03,0.7],[0.09,1.03,0.7],[0,1.18,0.7]].map(([cx,cy,cz])=>{ const g = new THREE.Group(); g.position.set(cx,cy,cz); cargo.add(g); crate(g,1.5); return g; });
 const flying = []; let cargoN = 3;
 function cargoReset(){ cargoN = 3; crates.forEach(c=>{ c.visible = true; }); for(const f of flying) scene.remove(f.m); flying.length = 0; cargo.visible = descending(); }
 function cargoTick(dt){
@@ -1051,14 +1052,14 @@ const KINDS = {
     for(const y of [0.12,0.4,0.68]) part(g,boxG,0x8f6636,1.14,0.08,0.99,0,y,0);
   }},
   rock:{w:0.5,d:0.5,h:0.95,make(g){   // varied boulders: granite, dark slate or warm sandstone; moss, lichen, snow cap or a second small rock
-    const R = Math.random, tone = [[0x8b8d86,0x74766f],[0x6c7077,0x585c63],[0x9a9283,0x80796b]][Math.floor(R()*3)], sq = 0.85+R()*0.3;
+    const R = Math.random, v6 = KINDS.rock.n = ((KINDS.rock.n||0)+1)%6, tone = [[0x8b8d86,0x74766f],[0x6c7077,0x585c63],[0x9a9283,0x80796b]][v6%3], sq = 0.8+R()*0.4;   // consecutive boulders always look different (tone x decoration)
     part(g,rockG,tone[0],1.0*sq,0.95,1.0/sq,0,0.45,0).rotation.y = R()*3;
     part(g,rockG,tone[1],0.6,0.55,0.6,(R()-0.5)*0.5,0.75,(R()-0.5)*0.3).rotation.set(0.7,R()*3,0.2);
     if(R()<0.8) part(g,rockG,tone[1],0.4,0.4,0.4,(R()<0.5?-1:1)*0.42,0.2,0.2+R()*0.2).rotation.set(R(),R()*3,0);   // small rock at the foot
-    const d = R();
-    if(d<0.4) part(g,ballG,0x5f8f35,0.6,0.12,0.5,-0.1,0.93,0.05);                                              // moss on top
-    else if(d<0.6){ part(g,ballG,0xd9d28a,0.22,0.05,0.2,0.3,0.7,0.35); part(g,ballG,0xb7c46a,0.16,0.04,0.14,-0.3,0.5,0.4); }   // lichen patches
-    else if(d<0.8){ part(g,ballG,0xf1f5f9,0.62,0.1,0.55,0,0.97,0.02); part(g,ballG,0xe3ebf2,0.3,0.06,0.3,0.35,0.82,0.15); }      // snow cap
+    const d = [0,1,2,3,2,1][v6];
+    if(d===0) part(g,ballG,0x5f8f35,0.6,0.12,0.5,-0.1,0.93,0.05);                                              // moss on top
+    else if(d===2){ part(g,ballG,0xd9d28a,0.22,0.05,0.2,0.3,0.7,0.35); part(g,ballG,0xb7c46a,0.16,0.04,0.14,-0.3,0.5,0.4); }   // lichen patches
+    else if(d===1){ part(g,ballG,0xf1f5f9,0.62,0.1,0.55,0,0.97,0.02); part(g,ballG,0xe3ebf2,0.3,0.06,0.3,0.35,0.82,0.15); }      // snow cap
     part(g,ballG,0x4f7a2e,0.28,0.12,0.2,0.45,0.04,0.5,false);   // grass tuft at the base
   }},
   seesaw:{w:0.9,d:SW_L/2,h:0,make:makeSeesaw},
@@ -1278,7 +1279,7 @@ renderMissions();
 let rainLevel = 0, rainTarget = 0, nextRain = 100, rainUntil = 0, rainRnd = Math.random, rainSnd = 0, rainDrawn = false;
 const rainCv = document.getElementById('rain'), rainCx = rainCv.getContext('2d'), DROPS = Array.from({length:150},()=>({x:Math.random(),y:Math.random(),v:0.9+Math.random()*0.6,l:0.5+Math.random()*0.6}));
 function rain(dt){   // rain like the fog comes by distance from a seeded generator (look only, no effect on the track)
-  if(rainTarget===0 && dist>nextRain){ rainTarget = 1; rainUntil = dist+80+rainRnd()*80; pop('🌧 Es beginnt zu regnen',1600); }
+  if(rainTarget===0 && dist>nextRain){ rainTarget = 1; rainUntil = dist+80+rainRnd()*80; if(!(descending() && dist>DESC-110)) pop('🌧 Es beginnt zu regnen',1600); }
   else if(rainTarget===1 && dist>rainUntil){ rainTarget = 0; nextRain = dist+180+rainRnd()*220; }
   rainLevel += (rainTarget-rainLevel)*Math.min(1,dt*0.5);
   if(rainLevel<0.01){ if(rainDrawn){ rainCx.clearRect(0,0,rainCv.width,rainCv.height); rainDrawn = false; } return; }
@@ -1293,7 +1294,7 @@ function rain(dt){   // rain like the fog comes by distance from a seeded genera
 }
 function weather(dt){
   rain(dt); powerTick(dt); mp('dist',dist);
-  if(fogTarget===0 && dist>nextFog){ fogTarget = 1; fogUntil = dist+70+fogRnd()*70; pop('🌫 Nebel zieht auf',1600); }
+  if(fogTarget===0 && dist>nextFog){ fogTarget = 1; fogUntil = dist+70+fogRnd()*70; if(!(descending() && dist>DESC-110)) pop('🌫 Nebel zieht auf',1600); }
   else if(fogTarget===1 && dist>fogUntil){ fogTarget = 0; nextFog = dist+150+fogRnd()*200; }
   fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
   const f = scene.fog; f.near = Math.max(16,55-44*fogLevel-14*rainLevel); f.far = Math.max(52,105-58*fogLevel-24*rainLevel);
@@ -1405,6 +1406,7 @@ function spawnRow0(z,at){
   let low = false;
   if(onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
   else if(onx('tree','tree') && rnd()<0.14){ add('tree',0,z); low = true; }
+  else if(descending() && secAt(at*0.6)===2 && onx('tractor','tractor') && rnd()<0.08) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // village road: tractor
   else if(dist>40 && rnd()<0.18) addWalker(z,dist);
   else if(onx('flock','hen') && rnd()<0.1) addFlock(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // Hühner mit Hahn
   else if(onx('seesaw','seesaw') && rnd()<0.09) addSeesaw(z,lanes[Math.floor(rnd()*3)]);
@@ -1635,7 +1637,7 @@ function hud(){
   } else {
     if(descending()) hudSet('score','innerHTML',`${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','textContent','❤'.repeat(lives) + '♡'.repeat(3-lives));
+    hudSet('lives','textContent','❤'.repeat(lives) + '♡'.repeat(3-lives) + (descending() ? ' ' + '📦'.repeat(cargoN) : ''));
   }
 }
 let popTimer = 0;
@@ -1765,6 +1767,7 @@ function onTilt(e){
   tiltNow = Math.asin(Math.max(-1,Math.min(1,v)))/r;
 }
 async function start(wanted){
+  if(state==='count' || state==='run') return;   // a double tap on Weiter must not restart
   sound(); keepAwake();
   $('note').textContent = '';
   if(wanted==='tilt'){
@@ -1802,7 +1805,7 @@ $('lvl0').onclick = ()=>setLevel(0); $('lvl1').onclick = ()=>setLevel(1); setLev
 $('resetall').onclick = ()=>{ if(!confirm('Alle gespeicherten Punkte, Tricks, Aufgaben und Einstellungen löschen?')) return; try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('tilt').onclick = ()=>start('tilt');
 $('touch').onclick = ()=>start('touch');
-function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren eine Steuerung wählen.'); } }
+function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren eine Steuerung wählen.'); labels('Weiter'); } }
 $('pause').onclick = ()=> net.race ? leave() : pause();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); else if(state==='run') keepAwake(); });
 function keepAwake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch{} }   // screen stays on while riding
@@ -2019,8 +2022,8 @@ function update(dt){
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
-  else if(descending() && dist>=DESC){
-    state = 'over'; SFX.win(); bike.visible = true;
+  else if(descending() && dist>=DESC && lives>0){
+    state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); bike.visible = true;
     const heil = lives; points += heil*50;
     const rp = runPoints(); bank();
     const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
@@ -2028,7 +2031,7 @@ function update(dt){
     if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
     tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-    showMenu(record?'Neue Bestzeit!':'Im Tal angekommen!',`Lieferung ${played}: ${clock(time)} min, ${heil} von 3 Kisten heil, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Bestzeit: ${clock(bt)}.${played<5 ? ` Die nächste Lieferung ist schwerer: schneller, mehr Hindernisse.` : ''}${nextTrick()}`);
+    showMenu(record?'Neue Bestzeit!':'Im Tal!',`Geschafft! Lieferung ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})${played<5 ? `\nDie nächste Lieferung ist schwerer.` : ''}${nextTrick()}`);
     $('tilt').textContent = (played<5 ? 'Nächste Lieferung' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächste Lieferung' : 'Nochmal')+' mit Wischen';
   }
   else if(lives===0){
@@ -2244,6 +2247,7 @@ function beginRace(seed,isGirl,fin=600){
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
 function finish(){
+  popQ.length = 0; $('big').textContent = '';
   state = 'over'; SFX.win(); bank();
   net.myTime = time;   // game time, so slow phones are not punished twice
   send({t:'finish',time:net.myTime});

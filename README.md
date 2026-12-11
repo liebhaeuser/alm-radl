@@ -124,3 +124,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Neustart: die drei Kisten sind beim Countdown wieder da. Nach einer Pause kurzer Countdown (2, 1) ohne Startbanner und ohne Balancieren im Stand.
 - 11.12. Edelweiß nach Foto, Alpenrosen im Gelände, Texte: Lieferung statt Abtrieb
 - 11.12. Blumen-Zonen (14 Arten), Testmodus: Gerät B fährt autonom, Edelweiß-Icon, Steine abwechslungsreicher
+- 11.12. Testspieler-Fixes (Zielschirm, Fracht im HUD, Traktor, Toasts am Ziel, Doppeltipp), Steine nie gleichartig nebeneinander
