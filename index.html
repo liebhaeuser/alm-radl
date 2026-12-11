@@ -952,6 +952,27 @@ const legsOfRider = [-1,1].map(s=>({s,
   knee:part(bike,ballG,C.skin,0.13,0.13,0.13,0,0,0), sock:part(bike,cylG,C.white,0.12,0.12,0.12,0,0,0),
   shoe:part(bike,ballG,C.black,0.15,0.11,0.27,0,0,0), crank:part(bike,cylG,0x9aa0a6,0.04,1,0.04,0,0,0)
 }));
+// Cargo on the rear rack: three crates, every lost heart throws one off (descent only)
+const cargo = new THREE.Group(); bike.add(cargo);
+part(cargo,boxG,0x4a4a4a,0.34,0.03,0.38,0,0.93,0.68,false);
+const crate = (g,sc=1)=>{ part(g,boxG,0xb98a52,0.15*sc,0.15*sc,0.15*sc,0,0,0,false); part(g,boxG,0x8b6234,0.16*sc,0.03*sc,0.16*sc,0,0.05*sc,0,false); part(g,boxG,0xf3efe4,0.06*sc,0.06*sc,0.152*sc,0,0,0,false); };
+const crates = [[-0.09,1.03,0.7],[0.09,1.03,0.7],[0,1.18,0.7]].map(([cx,cy,cz])=>{ const g = new THREE.Group(); g.position.set(cx,cy,cz); cargo.add(g); crate(g); return g; });
+const flying = []; let cargoN = 3;
+function cargoTick(dt){
+  const on = descending(); cargo.visible = on;
+  const n = Math.max(0,Math.min(3,lives));
+  if(state==='run' && on && n<cargoN) for(let i=n;i<cargoN;i++){
+    const m = new THREE.Group(); m.position.set(x+(i-1)*0.09,y+1.05+(i===2?0.15:0),0.7); crate(m); scene.add(m);
+    flying.push({m,vx:(Math.random()-0.5)*3,vy:3.5+Math.random()*2,vz:speed*0.95+Math.random()*2-1,sp:3+Math.random()*4,life:1.6});
+  }
+  cargoN = n;
+  crates.forEach((c,i)=>{ c.visible = n>i; });
+  for(let i=flying.length-1;i>=0;i--){
+    const f = flying[i]; f.life -= dt; f.vy -= 14*dt;
+    f.m.position.x += f.vx*dt; f.m.position.y = Math.max(0.08,f.m.position.y+f.vy*dt); f.m.position.z += f.vz*dt; f.m.rotation.x += f.sp*dt; f.m.rotation.z += f.sp*0.6*dt;
+    if(f.life<=0){ scene.remove(f.m); flying.splice(i,1); }
+  }
+}
 var standK = 0;   // 0..1: rider stands up out of the saddle (track stand)
 function pedal(angle){
   const L1 = 0.42, L2 = 0.46;
@@ -1541,7 +1562,7 @@ function weather(dt){
   else if(fogTarget===1 && dist>fogUntil){ fogTarget = 0; nextFog = dist+150+fogRnd()*200; }
   fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
   const f = scene.fog; f.near = Math.max(16,55-44*fogLevel-14*rainLevel); f.far = Math.max(52,105-58*fogLevel-24*rainLevel);
-  altitudeLook(dt);
+  altitudeLook(dt); cargoTick(dt);
 }
 // The background follows the altitude: cold and bare on top, usual green in the middle, warm and lush in the valley
 let altS = 0.5;
@@ -1809,7 +1830,7 @@ function terrain(move,dt){
   if(nextBend<=0){
     nextBend += 60+trackRnd()*60;
     goalCurve = [-1,0,1][Math.floor(trackRnd()*3)];
-    goalHill = [-1,0,1][Math.floor(trackRnd()*3)];
+    goalHill = (descending() ? [-1,-1,0] : [-1,0,1])[Math.floor(trackRnd()*3)];   // the descent goes mostly downhill
   }
   const f = Math.min(1,dt*0.8);
   curve += (goalCurve-curve)*f; hill += (goalHill-hill)*f;
