@@ -1945,6 +1945,7 @@ function update(dt){
   }
   if(autoDrive && state==='run') autoSteer(dt);
   steer = Math.max(-smax,Math.min(smax,steer));
+  if(wheelie) steer = x;   // no steering during a wheelie: the bike holds its line
   const dx = (steer-x)*Math.min(1,dt*12); x += dx;
   // Boden unter dem Rad: Weg oder Holzsteg
   floorY = 0; let below = false;

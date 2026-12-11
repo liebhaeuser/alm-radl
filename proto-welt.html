@@ -54,7 +54,7 @@ const P = [spline[0].clone()]; { let acc = 0;
 const LEN = P.length-1;
 for(let i=0;i<=LEN;i++) P[i].y = (TOP-BOT)*VSCALE*(1-i/LEN);   // even descent along the road
 const T = P.map((p,i)=>P[Math.min(LEN,i+2)].subtract(P[Math.max(0,i-2)]).normalize());
-const S = T.map(t=>BABYLON.Vector3.Cross(BABYLON.Axis.Y,t).normalize());   // side vector (left)
+const S = T.map(t=>BABYLON.Vector3.Cross(BABYLON.Axis.Y,t).normalize());   // side vector (to the rider's right in Babylon's left-handed world)
 const at = (arr,s)=>{ const i = Math.max(0,Math.min(LEN-1,Math.floor(s))), f = Math.max(0,Math.min(1,s-i)); return BABYLON.Vector3.Lerp(arr[i],arr[i+1],f); };
 
 // spatial buckets for "nearest road point"
@@ -152,7 +152,7 @@ let s = 12, lat = 0, latT = 0, speed = 0, state = 'menu', got = 0, mode = 'touch
 const keys = {}; addEventListener('keydown',e=>keys[e.key] = true); addEventListener('keyup',e=>keys[e.key] = false);
 let drag = null;
 canvas.addEventListener('pointerdown',e=>{ drag = e.clientX; });
-canvas.addEventListener('pointermove',e=>{ if(drag===null || mode!=='touch') return; latT -= (e.clientX-drag)*12/innerWidth; drag = e.clientX; latT = Math.max(-2.4,Math.min(2.4,latT)); });
+canvas.addEventListener('pointermove',e=>{ if(drag===null || mode!=='touch') return; latT += (e.clientX-drag)*12/innerWidth; drag = e.clientX; latT = Math.max(-2.4,Math.min(2.4,latT)); });
 addEventListener('pointerup',()=>drag = null);
 addEventListener('deviceorientation',e=>{ tiltNow = e.gamma; });
 async function go(m){
@@ -173,8 +173,8 @@ function frame(dt){
     const grade = (P[Math.max(0,Math.floor(s)-3)].y-P[Math.min(LEN,Math.floor(s)+3)].y)/6;
     const tSp = 11+grade*40, curve = Math.abs(BABYLON.Vector3.Cross(at(T,s),at(T,s+8)).y);
     speed += ((tSp-curve*9)-speed)*Math.min(1,dt*0.8);       // slower in the hairpins
-    if(mode==='tilt' && tiltNow!==null) latT = -Math.max(-1,Math.min(1,(tiltNow-(tilt0||0))/18))*2.4;
-    if(keys.ArrowLeft) latT = Math.min(2.4,latT+dt*6); if(keys.ArrowRight) latT = Math.max(-2.4,latT-dt*6);
+    if(mode==='tilt' && tiltNow!==null) latT = Math.max(-1,Math.min(1,(tiltNow-(tilt0||0))/18))*2.4;
+    if(keys.ArrowLeft) latT = Math.max(-2.4,latT-dt*6); if(keys.ArrowRight) latT = Math.min(2.4,latT+dt*6);
     s += speed*dt; lat += (latT-lat)*Math.min(1,dt*8);
     apples.forEach((a,k)=>{ if(!a.taken && Math.abs(a.i-s)<1.2 && Math.abs(a.off-lat)<1.1){ a.taken = true; got++; showApple(k,false); } });
     if(s>=LEN-6){ state = 'over'; $('title').textContent = 'Im Tal!'; $('text').textContent = `Du bist durch ${LEGS} Kehren ins Dorf gefahren und hast ${got} Äpfel gesammelt. Wie fühlt sich die echte Fahrt im Vergleich zum Spiel an?`; $('go').textContent = 'Nochmal mit Wischen'; $('goTilt').textContent = 'Nochmal mit Neigen'; $('menu').hidden = false; }
@@ -182,7 +182,7 @@ function frame(dt){
   const p = at(P,s), t = at(T,s), side = at(S,s);
   rider.position.copyFrom(p.add(side.scale(lat)).add(new BABYLON.Vector3(0,0.07,0)));
   rider.rotation.y = Math.atan2(t.x,t.z);
-  rider.rotation.z = (latT-lat)*0.25;
+  rider.rotation.z = -(latT-lat)*0.25;
   // chase camera: behind and above, looking ahead down the road
   heading.addInPlace(t.subtract(heading).scale(state==='menu' ? 1 : Math.min(1,dt*2.5))); heading.normalize();   // the camera turns with the rider, a little behind the curve
   const back = rider.position.subtract(heading.scale(6.5)).add(new BABYLON.Vector3(0,3.0,0));
