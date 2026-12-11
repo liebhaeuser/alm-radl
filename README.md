@@ -132,3 +132,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Landezonen-Markierung nach Rampen ohne Steg, Rollers mit hellem Kamm
 - 11.12. Äpfel wieder einfach (Kugel, Stiel, Blatt)
 - 11.12. Deko ausgedünnt (Blumen, Alpenrosen, Schneeflecken näher am Weg); kurzes Antippen beendet das Wheelie nicht mehr
+- 11.12. Schnee als gewölbte Polster statt flacher Platten (Felsen, Latschen, Rampe), Moos passt zur Felsform
