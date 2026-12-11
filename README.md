@@ -134,3 +134,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Deko ausgedünnt (Blumen, Alpenrosen, Schneeflecken näher am Weg); kurzes Antippen beendet das Wheelie nicht mehr
 - 11.12. Schnee als gewölbte Polster statt flacher Platten (Felsen, Latschen, Rampe), Moos passt zur Felsform
 - 11.12. Prototyp proto-welt.html: Fahrer fährt durch echte Serpentinenstrecke (Hütte, Dorf mit Kirche fest in der Welt)
+- 11.12. Murmeltiere schauen mitten auf dem Weg aus ihrem Bau (Hindernis: ausweichen oder springen)

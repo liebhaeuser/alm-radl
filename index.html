@@ -1804,6 +1804,7 @@ function spawnRow0(z,at){
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<0.12) return addRamp(z,lanes[free],at);
+  if(!trailLevel && dist>40 && rnd()<0.045 && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; return; }   // a marmot peeks out of its burrow in the middle of the path: dodge or jump
   if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
   let low = false;
   if(onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
@@ -2433,7 +2434,8 @@ function update(dt){
     } else if(t.kind==='marmot'){
       t.up ||= t.figure.children.find(c=>c.userData.marm);
       if(t.up){
-        const d = -p.z, want = d<26 && d>7 ? 1 : 0;
+        const d = -p.z, want = t.road ? (d<24 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
+        if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
         t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
         if(t.mk>0.5) t.seen = true;
         if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }
