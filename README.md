@@ -108,3 +108,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Schatten: Schattenbereich enger (18 statt 24), weiches Ausblenden am Rand (Babylon)
 - Countdown-Kamera: sanfterer Schwenk, etwas höher
 - Schatten: nur Radler wirft echte Schatten, Bäume/Hütte bekommen feste Bodenschatten (kein Wandern mehr)
+- Gameplay: Sprung-Toleranz 0,14 s (Coyote), Sprungschuhe 10 s mit Landestaub, Schild-Aufleuchten bei Treffer, Vorderrad dreht beim Wheelie langsam aus

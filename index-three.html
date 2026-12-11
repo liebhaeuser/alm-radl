@@ -1054,18 +1054,20 @@ function newCast(seed){
 let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.random;   // fog comes by distance (metres) from a seeded generator
 
 // ---------- Power-ups und Tagesaufgaben ----------
-let magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0;
+let magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
+const canJump = () => y<=floorY+0.001 || (vy<=0 && time-lastGround<0.14 && y<floorY+1.2);   // coyote time: a jump still works a moment after leaving a ramp or edge
 const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
 const shieldMesh = new THREE.Mesh(ballG,new THREE.MeshBasicMaterial({color:0x6fc3ff,transparent:true,opacity:0.26,depthWrite:false}));
 shieldMesh.scale.set(1.8,2.2,3.0); shieldMesh.position.set(0,1.0,0); shieldMesh.visible = false; bike.add(shieldMesh);
 function powerTick(dt){
   magnetT = Math.max(0,magnetT-dt); shoesT = Math.max(0,shoesT-dt); shield = Math.max(0,shield-dt);
   shieldMesh.visible = shield>0 && (shield>3 || Math.floor(shield*6)%2===0);
-  if(shieldMesh.visible){ const k = 1+Math.sin(time*5)*0.04; shieldMesh.scale.set(1.8*k,2.2*k,3.0*k); shieldMesh.material.opacity = 0.12+0.07*shieldHits; }
+  shieldFlash = Math.max(0,shieldFlash-dt);
+  if(shieldMesh.visible){ const k = 1+Math.sin(time*5)*0.04+shieldFlash*0.5; shieldMesh.scale.set(1.8*k,2.2*k,3.0*k); shieldMesh.material.opacity = 0.12+0.07*shieldHits+shieldFlash*1.2; }
 }
 const POWERS = [null,['Magnet','🧲'],['Sprungschuhe','🦘'],['Schutzschild','🛡']];
 function takePower(v){
-  if(v===1) magnetT = 12; else if(v===2) shoesT = 12; else { shield = 20; shieldHits = 3; }   // the shield takes up to 3 hits
+  if(v===1) magnetT = 12; else if(v===2) shoesT = 10; else { shield = 20; shieldHits = 3; }   // the shield takes up to 3 hits
   pop(POWERS[v][1]+' '+POWERS[v][0],1100); SFX.trick(); mp('power',1);
 }
 const MPOOL = [
@@ -1444,7 +1446,7 @@ function setMute(m){ muted = m; $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('m
 $('mute').onclick = ()=>{ setMute(!muted); if(!muted) SFX.apple(); };
 setMute(muted);
 function hurt(){
-  if(shield>0){ shieldHits--; safe = 1.2; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
+  if(shield>0){ shieldHits--; safe = 1.2; shieldFlash = 0.5; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
   SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race) lives--;   // im Rennen kostet ein Sturz nur Zeit
   stopWheelie(false); safe = 1.8;
@@ -1476,10 +1478,10 @@ function jump(){
   if(ramp){ ramp.boost = true; stopWheelie(true); if(ramp.used) leap(); return; }
   if(highUp()){ if(!didFlip && unlocked('salto')){ didFlip = true; flip = 0; flipDir = -1; } return; }   // Vorwärtssalto
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
-  if(wheelie){ stopWheelie(true); lastJump = -9; if(y<=floorY+0.001){ vy = jv(); duck = 0; lastJump = time; } return; }
+  if(wheelie){ stopWheelie(true); lastJump = -9; if(canJump()){ vy = jv(); duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
   if(time-lastJump<0.3 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
-  if(y<=floorY+0.001){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; } }   // from the deck tricks are possible
+  if(canJump()){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; } }   // from the deck tricks are possible
   else jumpBuf = performance.now();   // tapped a moment too early: jump as soon as we land
 }
 function crouch(){
@@ -1625,7 +1627,7 @@ function update(dt){
   }
   for(const t of things) if(t.kind==='seesaw' && t.rode && t.tipT!==undefined && !t.paid && t.g.position.z>SW_L/2+0.1){ t.paid = true; points += 10; pop('Wippe +10',700); mp('seesaw',1); SFX.trick(); }
   if(bump>floorY && y<bump+0.35) floorY = bump;
-  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,8,0.7); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
+  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,shoesT>0?14:8,shoesT>0?1.0:0.7); if(shoesT>0) shake = Math.max(shake,0.1); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
   if(!big && wasHigh && floorY<DECK_H-0.1 && y>floorY+0.4){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; }   // rolled off the deck: also trick time
   wasHigh = floorY>=DECK_H-0.1;
@@ -1637,6 +1639,7 @@ function update(dt){
   if(spinT>=0 && (spinT += dt*(big?1:2.5))>=0.7){ spinT = -1; points += 80; pop('Drehung +80'); SFX.trick(); trickDone(); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt);
+  if(y<=floorY+0.001) lastGround = time;
   duck = Math.max(0,duck-dt);
 
   for(const m of movers){
@@ -1731,7 +1734,8 @@ function update(dt){
   }
   fill();
 
-  for(const w of wheels) if(!(wheelie>0 && w===wheels[0])) w.rotation.x -= (3+speed*0.22)*dt;   // the lifted front wheel stands still during a wheelie
+  fwK += ((wheelie>0 ? 0 : 1)-fwK)*Math.min(1,dt*(wheelie>0 ? 0.9 : 6));   // the lifted front wheel slowly spins down during a wheelie, and picks up again on landing
+  for(const w of wheels) w.rotation.x -= (3+speed*0.22)*dt*(w===wheels[0] ? fwK : 1);
   const grounded = y<=floorY+0.001;
   dust(move,dt,grounded && floorY<1);
   if(grounded) cadence += (2.5+speed*0.3)*dt;   // in der Luft wird nicht getreten
@@ -2039,7 +2043,7 @@ $('share').onclick = async()=>{
 reset();
 const invited = new URLSearchParams(location.search).get('r');
 if(invited){ lobby(); $('code').value = invited; join(invited); history.replaceState(null,'',location.pathname); }
-let last = performance.now(), tsK = 0;   // tsK: how much the rider is balancing in place (track stand) while the 3-2-1 runs
+let last = performance.now(), tsK = 0, fwK = 1;   // tsK: how much the rider is balancing in place (track stand) while the 3-2-1 runs
 let slowAcc = 0, slowCnt = 0;
 renderer.setAnimationLoop(now=>{
   // adaptive resolution: stays slow -> render with fewer pixels (one-way, so it never flickers)
