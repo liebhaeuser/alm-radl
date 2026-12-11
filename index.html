@@ -1402,7 +1402,10 @@ const KINDS = {
   roller:{w:3.9,d:0.1,h:0,make(g,v=0){   // low rhythm hump across the whole path; the rider rolls over it (see RL/RH)
     const N = 10, sg = RL/N;
     for(let i=0;i<N;i++){ const z = -RL/2+(i+0.5)*sg, h = Math.max(0.03,RH*Math.pow(Math.cos(Math.PI*z/RL),2));
-      part(g,boxG,v ? 0x7a5a3a : 0x6f9f45,7.8,h,sg*1.02,0,h/2,z,false); }
+      part(g,boxG,v ? 0x5e432b : 0x558338,7.8,h,sg*1.02,0,h/2,z,false); part(g,boxG,v ? 0xb48a58 : 0x9bd06a,7.8,0.035,sg*1.02,0,h+0.012,z,false); }   // darker body, light crest: readable from the rider's view
+  }},
+  landmark:{w:0.3,d:0.3,h:0,make(g){   // landing zone of a jump: three pale chevron bars on the ground
+    for(let i=0;i<3;i++){ part(g,boxG,0xfff2b0,1.2-i*0.25,0.02,0.12,0,0.02,-i*0.55,false); }
   }},
   marmot:{w:0.3,d:0.3,h:0,make(g){   // pops up beside the path, whistles and dives when the rider gets close
     part(g,ballG,0x8a6d4a,1.5,0.35,1.3,0,0.1,0,false); part(g,cylG,0x2a1c12,0.7,0.04,0.6,0,0.27,0.1,false);
@@ -1586,7 +1589,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.2,1.2]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999;
-const NOT_OBST = new Set(['apple','edel','power','deck','ramp','egg','marmot','roller','root']);
+const NOT_OBST = new Set(['landmark','apple','edel','power','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
@@ -1875,7 +1878,7 @@ function addRamp(z,lx,at){
     for(let d=v*0.86+4; d<len+6; d+=3.5) add('apple',lx,z-0.84-d,DECK_H+0.9).high = true;
     if(on('flock')) for(let e=v*0.86+9; e<len-5; e+=13+rnd()*6){ if(rnd()<0.7){ const h = add(rnd()<0.25 ? 'rooster' : 'hen',lx,z-start-e,DECK_H); h.base = DECK_H; h.amb = true; } }   // hens up on the deck: jump them
     deckLane = lx; deckEnd = at+start+len+16; skip = 0;
-  }
+  } else { const lm = add('landmark',lx,z-0.84-(net.race?racePace():speed)*0.86-1.5,0.001); lm.amb = true; }   // landing zone marker on the ground
 }
 function addDeck(lx,z,len,narrow){
   const key = 'deck'+len+(narrow?'n':''), W = narrow ? 1.1 : 2.4, R = narrow ? 0.6 : 1.15;
