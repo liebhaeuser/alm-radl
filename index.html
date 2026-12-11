@@ -56,6 +56,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
   <p id="text">Weich Tieren und Hindernissen aus, sammle Äpfel und fahr so weit du kannst.</p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
+      <div class="row"><button id="testA" class="plain">Test: Gerät A</button><button id="testB" class="plain">Test: Gerät B</button></div>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
     <div id="invite"><div id="qr"></div><div id="codeshow"></div><button id="share" class="alt">Link teilen</button></div>
   </div>
@@ -2199,8 +2200,9 @@ function update(dt){
 }
 
 // ---------- Zu zweit: Rennen gegen ein anderes Handy ----------
-const FINISH = 600;                        // Meter
-const FINISH_S = FINISH/0.6;               // dasselbe als Streckenposition
+let FINISH = 600, FINISH_S = FINISH/0.6;   // Meter und dasselbe als Streckenposition (im Testmodus kürzer)
+const TEST_CODE = '00000', TEST_FINISH = 150;
+function setFinish(m){ FINISH = m; FINISH_S = m/0.6; }
 const racePace = () => Math.min(26,12+s*0.01);
 let net = {};                              // peer, conn, host, race, opp, ready …
 const linked = () => net.conn?.open;
@@ -2302,9 +2304,9 @@ function lobby(){
   screenText('Zu zweit',`Wer zuerst ${FINISH} m schafft, gewinnt. Ein Handy eröffnet das Rennen, das andere tritt bei.`);
   note(''); view('lobby');
 }
-async function host(tries=0){
-  const me = net = {host:true};
-  const code = String(10000+Math.floor(Math.random()*90000));
+async function host(tries=0,test=false){
+  const me = net = {host:true,test};
+  const code = test ? TEST_CODE : String(10000+Math.floor(Math.random()*90000));
   note('Rennen wird eröffnet …'); $('joinbox').hidden = true;
   try{
     const peer = await newPeer('almradl-'+code);
@@ -2326,14 +2328,14 @@ async function host(tries=0){
     peer.on('connection',c=>{ if(net!==me || me.conn) return c.on('open',()=>c.close()); bind(c); });
     peer.on('error',e=>{
       if(net!==me || me.conn) return;
-      if(e.type==='unavailable-id' && tries<3){ peer.destroy(); host(tries+1); } else note(NO_LINK);
+      if(e.type==='unavailable-id' && tries<(test?8:3)){ peer.destroy(); if(test) note('Test: warte auf freien Platz …'); setTimeout(()=>{ if(net===me) host(tries+1,test); },test?2500:0); } else note(NO_LINK);
     });
   }catch{ if(net===me){ note(NO_LINK); $('joinbox').hidden = false; } }
 }
-async function join(code){
+async function join(code,test=false,tries=0){
   if(!/^\d{5}$/.test(code)) return note('Der Code hat 5 Ziffern.');
   clearTimeout(net.timer); net.peer?.destroy();
-  const me = net = {host:false};
+  const me = net = {host:false,test};
   note('Verbinde …');
   try{
     const peer = await newPeer();
@@ -2344,6 +2346,7 @@ async function join(code){
     peer.on('error',e=>{
       if(net!==me || linked()) return;
       me.conn = null;
+      if(test && e.type==='peer-unavailable' && tries<30){ note('Test: suche Gerät A …'); peer.destroy(); setTimeout(()=>{ if(net===me) join(code,true,tries+1); },2000); return; }
       note(e.type==='peer-unavailable' ? 'Kein Rennen mit diesem Code gefunden.' : NO_LINK);
     });
   }catch{ if(net===me) note(NO_LINK); }
@@ -2373,7 +2376,7 @@ function lost(){
 function receive(m){
   net.heard = performance.now();
   if(m?.t==='ready'){ net.otherReady = true; if(!net.ready) note('Dein Mitspieler ist bereit.'); maybeStart(); }
-  else if(m?.t==='start' && !net.host) beginRace(m.seed|0,!!m.girl);
+  else if(m?.t==='start' && !net.host) beginRace(m.seed|0,!!m.girl,m.fin===TEST_FINISH ? TEST_FINISH : 600);
   else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,v:+m.v||0,at:performance.now(),d:!!m.d,w:!!m.w};
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
@@ -2386,9 +2389,11 @@ function maybeStart(){
   if(!net.host || !net.ready || !net.otherReady) return;
   const seed = Math.floor(Math.random()*1e9);
   const me = Math.random()<0.5;   // der Mitspieler fährt immer als das andere
-  send({t:'start',seed,girl:!me}); beginRace(seed,me);
+  const fin = net.test ? TEST_FINISH : 600;
+  send({t:'start',seed,girl:!me,fin}); beginRace(seed,me,fin);
 }
-function beginRace(seed,isGirl){
+function beginRace(seed,isGirl,fin=600){
+  setFinish(fin);
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
@@ -2474,6 +2479,8 @@ $('duo').onclick = lobby;
 $('back').onclick = leave;
 $('host').onclick = ()=>host();
 $('join').onclick = ()=>join($('code').value.trim());
+$('testA').onclick = ()=>host(0,true);
+$('testB').onclick = ()=>join(TEST_CODE,true);
 $('share').onclick = async()=>{
   try{
     if(navigator.share) await navigator.share({title:'Alm-Radl',text:'Fahr mit mir um die Wette!',url:net.url});
