@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Alm-Radl Prototyp: Fahrt durch die Welt</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#9cc6e8;font-family:system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{width:100%;height:100%;display:block;outline:none}
+#hud{position:fixed;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;pointer-events:none}
+.pill{background:#fffffff0;border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px;color:#223}
+#menu[hidden]{display:none}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0004}
+#card{background:#fffbf2;border-radius:18px;padding:20px;max-width:300px;text-align:center}
+#card h1{margin:0 0 8px;font-size:22px}#card p{margin:0 0 14px;font-size:15px;line-height:1.4}
+button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:12px 16px;margin:4px 0;width:100%;background:#2f6b45;color:#fff}
+button.plain{background:#fff;color:#2f6b45;border:2px solid #2f6b45}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span class="pill" id="alt">2200 m</span><span class="pill" id="info">🍎 0</span></div>
+<div id="menu"><div id="card">
+  <h1 id="title">Prototyp: Weltfahrt</h1>
+  <p id="text">Der Fahrer fährt wirklich durch eine Serpentinenstrecke von der Alm ins Tal. Hütte und Dorf stehen fest in der Landschaft. Wischen oder Pfeiltasten zum Lenken.</p>
+  <button id="go">Losfahren mit Wischen</button>
+  <button id="goTilt" class="plain">Losfahren mit Neigen</button>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@7.30.0/babylon.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+const engine = new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:false},true);
+engine.setHardwareScalingLevel(1/Math.min(2,devicePixelRatio||1));
+const scene = new BABYLON.Scene(engine);
+scene.clearColor = new BABYLON.Color4(0.61,0.78,0.91,1);
+scene.fogMode = BABYLON.Scene.FOGMODE_LINEAR; scene.fogStart = 180; scene.fogEnd = 900; scene.fogColor = new BABYLON.Color3(0.72,0.83,0.92);
+const hemi = new BABYLON.HemisphericLight('h',new BABYLON.Vector3(0.2,1,0.1),scene); hemi.intensity = 0.75; hemi.groundColor = new BABYLON.Color3(0.35,0.4,0.3);
+const sun = new BABYLON.DirectionalLight('s',new BABYLON.Vector3(-0.5,-1,0.4),scene); sun.intensity = 0.75;
+const mat = (hex,unlit)=>{ const m = new BABYLON.StandardMaterial('m'+hex,scene); m.diffuseColor = BABYLON.Color3.FromHexString(hex); m.specularColor = new BABYLON.Color3(0.04,0.04,0.04); if(unlit){ m.disableLighting = true; m.emissiveColor = m.diffuseColor; } return m; };
+let seed = 7; const rnd = ()=>{ seed = (seed*16807)%2147483647; return seed/2147483647; };
+
+// ---------- The track: switchbacks down the mountain (real geometry, no fake bending) ----------
+const TOP = 2200, BOT = 700, VSCALE = 0.2;          // 1500 real metres of descent shown as 300 units (the slope would be far too steep otherwise)
+const LEGS = 12, LEGZ = 48, HALF = 62;
+const ctrl = [new BABYLON.Vector3(0,0,30)];
+for(let i=0;i<=LEGS;i++){ const sx = i%2 ? 1 : -1; ctrl.push(new BABYLON.Vector3(sx*HALF*0.35,0,-i*LEGZ+10), new BABYLON.Vector3(sx*HALF,0,-i*LEGZ-6)); }
+ctrl.push(new BABYLON.Vector3(0,0,-LEGS*LEGZ-70), new BABYLON.Vector3(0,0,-LEGS*LEGZ-140));
+const spline = BABYLON.Curve3.CreateCatmullRomSpline(ctrl,40,false).getPoints();
+// resample by arc length every 1 m
+const P = [spline[0].clone()]; { let acc = 0;
+  for(let i=1;i<spline.length;i++){ const a = spline[i-1], b = spline[i], d = BABYLON.Vector3.Distance(a,b); let t = 1-acc;
+    while(t<=d){ P.push(BABYLON.Vector3.Lerp(a,b,t/d)); t += 1; } acc = d-(t-1); } }
+const LEN = P.length-1;
+for(let i=0;i<=LEN;i++) P[i].y = (TOP-BOT)*VSCALE*(1-i/LEN);   // even descent along the road
+const T = P.map((p,i)=>P[Math.min(LEN,i+2)].subtract(P[Math.max(0,i-2)]).normalize());
+const S = T.map(t=>BABYLON.Vector3.Cross(BABYLON.Axis.Y,t).normalize());   // side vector (left)
+const at = (arr,s)=>{ const i = Math.max(0,Math.min(LEN-1,Math.floor(s))), f = Math.max(0,Math.min(1,s-i)); return BABYLON.Vector3.Lerp(arr[i],arr[i+1],f); };
+
+// spatial buckets for "nearest road point"
+const CELL = 12, buckets = new Map(); const key = (x,z)=>Math.floor(x/CELL)+','+Math.floor(z/CELL);
+P.forEach((p,i)=>{ if(i%2) return; const k = key(p.x,p.z); if(!buckets.has(k)) buckets.set(k,[]); buckets.get(k).push(i); });
+function nearest(x,z,r=3){ let best = 1e9, bi = 0; const cx = Math.floor(x/CELL), cz = Math.floor(z/CELL);
+  for(let a=-r;a<=r;a++) for(let b=-r;b<=r;b++){ const l = buckets.get((cx+a)+','+(cz+b)); if(l) for(const i of l){ const dx = P[i].x-x, dz = P[i].z-z, d = dx*dx+dz*dz; if(d<best){ best = d; bi = i; } } }
+  return [Math.sqrt(best),bi]; }
+
+// ---------- Terrain: the mountain slope with the road cut into it ----------
+const ZMIN = -LEGS*LEGZ-260, ZMAX = 140, XW = 420;
+const slopeH = z => (TOP-BOT)*VSCALE*Math.max(-0.15,Math.min(1.25,(30-z)/(30-(-LEGS*LEGZ-70)) ))*-1+(TOP-BOT)*VSCALE;
+const noise = (x,z)=>Math.sin(x*0.045)*Math.cos(z*0.037)*6+Math.sin(x*0.11+z*0.07)*2.2;
+const ground = BABYLON.MeshBuilder.CreateGround('g',{width:XW,height:ZMAX-ZMIN,subdivisionsX:160,subdivisionsY:260,updatable:true},scene);
+ground.position.z = (ZMAX+ZMIN)/2;
+{ const pos = ground.getVerticesData('position'), col = [];
+  for(let i=0;i<pos.length;i+=3){ const x = pos[i], z = pos[i+2]+ground.position.z;
+    const [d,bi] = nearest(x,z,4), roadY = P[bi].y-0.3;
+    let h = slopeH(z)+noise(x,z)+Math.max(0,Math.abs(x)-150)*0.5;   // valley sides rise at the far edges
+    if(z>40) h += (z-40)*0.9;                                         // the summit behind the start
+    const k = Math.min(1,Math.max(0,(d-5)/22)); const t = k*k*(3-2*k);
+    pos[i+1] = roadY*(1-t)+h*t;
+    const alt = BOT+pos[i+1]/VSCALE, rock = Math.min(1,Math.max(0,(alt-1950)/250)), snow = Math.min(1,Math.max(0,(alt-2150)/120));
+    let c = d<5.5 ? [0.55,0.5,0.42] : [0.38+0.1*rock,0.6-0.12*rock,0.3+0.12*rock];
+    if(d>=5.5 && snow>0){ c = c.map((v,j)=>v*(1-snow)+[0.94,0.96,0.98][j]*snow); }
+    if(alt<820 && d>=5.5) c = [0.45,0.66,0.32];
+    col.push(...c,1); }
+  ground.updateVerticesData('position',pos); ground.setVerticesData('color',col);
+  const nrm = []; BABYLON.VertexData.ComputeNormals(pos,ground.getIndices(),nrm); ground.setVerticesData('normal',nrm); }
+const gm = new BABYLON.StandardMaterial('gm',scene); gm.specularColor = new BABYLON.Color3(0,0,0); ground.material = gm; ground.freezeWorldMatrix();
+
+// road ribbon on top (gravel up high, asphalt in the valley)
+{ const L = [], R = [], cols = [];
+  for(let i=0;i<=LEN;i+=2){ const p = P[i].add(new BABYLON.Vector3(0,0.12,0)); L.push(p.add(S[i].scale(3.2))); R.push(p.subtract(S[i].scale(3.2))); }
+  const road = BABYLON.MeshBuilder.CreateRibbon('road',{pathArray:[R,L]},scene);
+  const n = L.length; for(let k=0;k<2;k++) for(let j=0;j<n;j++){ const f = j/n; const c = f<0.25 ? [0.72,0.69,0.63] : f<0.55 ? [0.58,0.47,0.33] : f<0.8 ? [0.5,0.4,0.28] : [0.33,0.34,0.36]; cols.push(...c,1); }
+  road.setVerticesData('color',cols); const rm = new BABYLON.StandardMaterial('rm',scene); rm.specularColor = new BABYLON.Color3(0,0,0); rm.backFaceCulling = false; road.material = rm; road.freezeWorldMatrix(); }
+
+// ---------- Scenery as thin instances: firs below the treeline, boulders, fence posts ----------
+const fir = BABYLON.MeshBuilder.CreateCylinder('fir',{diameterTop:0,diameterBottom:3,height:6,tessellation:6},scene); fir.material = mat('#2f6b3d');
+const trunk = BABYLON.MeshBuilder.CreateCylinder('tr',{diameter:0.5,height:2,tessellation:5},scene); trunk.material = mat('#5a3f26');
+const rock = BABYLON.MeshBuilder.CreateIcoSphere('rk',{radius:1,subdivisions:1,flat:true},scene); rock.material = mat('#8b8d86');
+const post = BABYLON.MeshBuilder.CreateBox('po',{width:0.18,height:1.1,depth:0.18},scene); post.material = mat('#6b4a2b');
+const firM = [], trM = [], rkM = [], poM = [];
+const groundY = (x,z)=>{ const r = ground.getHeightAtCoordinates(x,z); return r; };
+for(let n=0;n<5200;n++){
+  const x = (rnd()-0.5)*XW*0.9, z = ZMIN+20+rnd()*(ZMAX-ZMIN-40), [d] = nearest(x,z,2);
+  if(d<9) continue; const y = groundY(x,z); if(y===undefined) continue; const alt = BOT+y/VSCALE;
+  if(alt<1900 && rnd()<0.85){ const k = 0.7+rnd()*0.8; firM.push(BABYLON.Matrix.Compose(new BABYLON.Vector3(k,k,k),BABYLON.Quaternion.Identity(),new BABYLON.Vector3(x,y+2*k+3*k,z))); trM.push(BABYLON.Matrix.Compose(new BABYLON.Vector3(k,k,k),BABYLON.Quaternion.Identity(),new BABYLON.Vector3(x,y+1*k,z))); }
+  else if(rnd()<0.3){ const k = 0.5+rnd()*1.4; rkM.push(BABYLON.Matrix.Compose(new BABYLON.Vector3(k*1.2,k*0.8,k),BABYLON.Quaternion.RotationYawPitchRoll(rnd()*6,0,0),new BABYLON.Vector3(x,y+k*0.3,z))); }
+}
+for(let i=20;i<LEN-20;i+=6) for(const sd of [-1,1]){ const p = P[i].add(S[i].scale(sd*3.9)); poM.push(BABYLON.Matrix.Translation(p.x,p.y+0.5,p.z)); }   // fence posts along the road
+const put = (m,arr)=>{ const buf = new Float32Array(arr.length*16); arr.forEach((a,i)=>a.copyToArray(buf,i*16)); m.thinInstanceSetBuffer('matrix',buf,16,true); m.freezeWorldMatrix(); };
+put(fir,firM); put(trunk,trM); put(rock,rkM); put(post,poM);
+
+// ---------- Fixed places: alpine hut half way, village with church at the bottom ----------
+function house(x,z,ry,wall,roof,s=1){
+  const y = groundY(x,z)||0, g = new BABYLON.TransformNode('h',scene); g.position.set(x,y,z); g.rotation.y = ry; g.scaling.setAll(s);
+  const b = BABYLON.MeshBuilder.CreateBox('w',{width:6,height:3.4,depth:5},scene); b.material = mat(wall); b.position.y = 1.7; b.parent = g;
+  const r = BABYLON.MeshBuilder.CreateCylinder('r',{diameter:5.6,height:6.4,tessellation:3},scene); r.material = mat(roof); r.rotation.z = Math.PI/2; r.position.y = 4.1; r.scaling.y = 1; r.parent = g;
+  return g; }
+const hutI = Math.floor(LEN*0.42), hp = P[hutI].add(S[hutI].scale(11));
+house(hp.x,hp.z,Math.atan2(T[hutI].x,T[hutI].z),'#8a5a34','#7a3b25');
+const vz = -LEGS*LEGZ-150;
+for(let i=0;i<9;i++){ const a = i/9*Math.PI*2, r = 22+rnd()*14; house(Math.cos(a)*r*1.4,vz+Math.sin(a)*r,a,['#f1e9d6','#efe2c6','#e9dcc0'][i%3],'#8e3a28',0.9+rnd()*0.3); }
+{ const y = groundY(14,vz-8)||0; const tower = BABYLON.MeshBuilder.CreateBox('ct',{width:4,height:16,depth:4},scene); tower.material = mat('#f4efe4'); tower.position.set(14,y+8,vz-8);
+  const spire = BABYLON.MeshBuilder.CreateCylinder('sp',{diameterTop:0,diameterBottom:5,height:7,tessellation:4},scene); spire.material = mat('#3f6b4a'); spire.position.set(14,y+19.5,vz-8); spire.rotation.y = Math.PI/4;
+  const nave = BABYLON.MeshBuilder.CreateBox('nv',{width:6,height:6,depth:12},scene); nave.material = mat('#f4efe4'); nave.position.set(14,y+3,vz+1); }
+// distant peaks around the valley
+for(let i=0;i<14;i++){ const a = -Math.PI*0.15+i/13*Math.PI*1.3, r = 900+rnd()*200, h = 220+rnd()*260;
+  const m = BABYLON.MeshBuilder.CreateCylinder('pk',{diameterTop:0,diameterBottom:h*2.6,height:h,tessellation:5},scene);
+  m.material = mat(i%2 ? '#8fa3b8' : '#9fb3c8'); m.position.set(Math.sin(a)*r,h/2-40,-Math.cos(a)*r*0.8-200); m.applyFog = false;
+  const cap = BABYLON.MeshBuilder.CreateCylinder('pc',{diameterTop:0,diameterBottom:h*0.8,height:h*0.31,tessellation:5},scene); cap.material = mat('#f4f7fa'); cap.position.set(m.position.x,h-40-h*0.155+0.5,m.position.z); cap.applyFog = false; }
+
+// apples along the road
+const appleM = []; const apples = [];
+for(let i=60;i<LEN-30;i+=23){ const off = [-1.8,0,1.8][Math.floor(rnd()*3)], p = P[i].add(S[i].scale(off)); apples.push({i,off,taken:false}); appleM.push(BABYLON.Matrix.Translation(p.x,p.y+1,p.z)); }
+const apple = BABYLON.MeshBuilder.CreateSphere('ap',{diameter:0.6,segments:6},scene); apple.material = mat('#d62f2f');
+put(apple,appleM);
+
+// ---------- Rider: bike and person, moving along the real road ----------
+const rider = new BABYLON.TransformNode('rider',scene);
+const part = (shape,o,hex,pos)=>{ const m = BABYLON.MeshBuilder['Create'+shape]('p',o,scene); m.material = mat(hex); m.position.set(...pos); m.parent = rider; return m; };
+for(const z of [-0.55,0.55]){ const w = part('Torus',{diameter:0.75,thickness:0.08,tessellation:16},'#222',[0,0.4,z]); w.rotation.z = Math.PI/2; }
+part('Box',{width:0.07,height:0.07,depth:1.1},'#c8442f',[0,0.62,0]);
+part('Box',{width:0.34,height:0.55,depth:0.22},'#2f6b9a',[0,1.15,-0.05]);
+part('Sphere',{diameter:0.3,segments:8},'#f0c8a0',[0,1.55,0.02]);
+part('Sphere',{diameter:0.34,segments:8},'#e2b23a',[0,1.62,0]).scaling.y = 0.6;
+const cargo = part('Box',{width:0.34,height:0.3,depth:0.3},'#b98a52',[0,0.95,-0.62]);
+
+const cam = new BABYLON.FreeCamera('cam',new BABYLON.Vector3(0,10,40),scene); cam.minZ = 0.1; cam.maxZ = 2500; cam.fov = 1.0;
+
+// ---------- Driving ----------
+let s = 12, lat = 0, latT = 0, speed = 0, state = 'menu', got = 0, mode = 'touch', tilt0 = null, tiltNow = null, time = 0;
+const keys = {}; addEventListener('keydown',e=>keys[e.key] = true); addEventListener('keyup',e=>keys[e.key] = false);
+let drag = null;
+canvas.addEventListener('pointerdown',e=>{ drag = e.clientX; });
+canvas.addEventListener('pointermove',e=>{ if(drag===null || mode!=='touch') return; latT -= (e.clientX-drag)*12/innerWidth; drag = e.clientX; latT = Math.max(-2.4,Math.min(2.4,latT)); });
+addEventListener('pointerup',()=>drag = null);
+addEventListener('deviceorientation',e=>{ tiltNow = e.gamma; });
+async function go(m){
+  mode = m;
+  if(m==='tilt' && typeof DeviceOrientationEvent!=='undefined' && DeviceOrientationEvent.requestPermission){ try{ await DeviceOrientationEvent.requestPermission(); }catch{} }
+  tilt0 = tiltNow; $('menu').hidden = true;
+  if(state==='over'){ s = 12; lat = latT = 0; got = 0; apples.forEach((a,k)=>{ a.taken = false; showApple(k,true); }); cargo.isVisible = true; }
+  state = 'run'; }
+$('go').onclick = ()=>go('touch'); $('goTilt').onclick = ()=>go('tilt');
+const tmp = new Float32Array(16);
+function showApple(k,on){ const a = apples[k], p = P[a.i].add(S[a.i].scale(a.off)); BABYLON.Matrix.Compose(on ? BABYLON.Vector3.One() : BABYLON.Vector3.Zero(),BABYLON.Quaternion.Identity(),new BABYLON.Vector3(p.x,p.y+1,p.z)).copyToArray(tmp); apple.thinInstanceSetMatrixAt(k,BABYLON.Matrix.FromArray(tmp)); }
+
+const camPos = new BABYLON.Vector3(), camLook = new BABYLON.Vector3();
+let camInit = false; const heading = new BABYLON.Vector3(0,0,-1);
+function frame(dt){
+  time += dt; if(state==='x') return;
+  if(state==='run'){
+    const grade = (P[Math.max(0,Math.floor(s)-3)].y-P[Math.min(LEN,Math.floor(s)+3)].y)/6;
+    const tSp = 11+grade*40, curve = Math.abs(BABYLON.Vector3.Cross(at(T,s),at(T,s+8)).y);
+    speed += ((tSp-curve*9)-speed)*Math.min(1,dt*0.8);       // slower in the hairpins
+    if(mode==='tilt' && tiltNow!==null) latT = -Math.max(-1,Math.min(1,(tiltNow-(tilt0||0))/18))*2.4;
+    if(keys.ArrowLeft) latT = Math.min(2.4,latT+dt*6); if(keys.ArrowRight) latT = Math.max(-2.4,latT-dt*6);
+    s += speed*dt; lat += (latT-lat)*Math.min(1,dt*8);
+    apples.forEach((a,k)=>{ if(!a.taken && Math.abs(a.i-s)<1.2 && Math.abs(a.off-lat)<1.1){ a.taken = true; got++; showApple(k,false); } });
+    if(s>=LEN-6){ state = 'over'; $('title').textContent = 'Im Tal!'; $('text').textContent = `Du bist durch ${LEGS} Kehren ins Dorf gefahren und hast ${got} Äpfel gesammelt. Wie fühlt sich die echte Fahrt im Vergleich zum Spiel an?`; $('go').textContent = 'Nochmal mit Wischen'; $('goTilt').textContent = 'Nochmal mit Neigen'; $('menu').hidden = false; }
+  }
+  const p = at(P,s), t = at(T,s), side = at(S,s);
+  rider.position.copyFrom(p.add(side.scale(lat)).add(new BABYLON.Vector3(0,0.07,0)));
+  rider.rotation.y = Math.atan2(t.x,t.z);
+  rider.rotation.z = (latT-lat)*0.25;
+  // chase camera: behind and above, looking ahead down the road
+  heading.addInPlace(t.subtract(heading).scale(state==='menu' ? 1 : Math.min(1,dt*2.5))); heading.normalize();   // the camera turns with the rider, a little behind the curve
+  const back = rider.position.subtract(heading.scale(6.5)).add(new BABYLON.Vector3(0,3.0,0));
+  const look = rider.position.add(heading.scale(10)).add(new BABYLON.Vector3(0,0.4-heading.y*4,0));
+  if(!camInit){ camPos.copyFrom(back); camLook.copyFrom(look); camInit = true; }
+  const k = state==='menu' ? 1 : Math.min(1,dt*4);
+  camPos.addInPlace(back.subtract(camPos).scale(k)); camLook.addInPlace(look.subtract(camLook).scale(Math.min(1,dt*6)));
+  cam.position.copyFrom(camPos); cam.setTarget(camLook);
+  $('alt').textContent = `${Math.round(BOT+p.y/VSCALE)} m`;
+  $('info').textContent = `🍎 ${got} · ${Math.round(s)} / ${LEN} m`;
+}
+window.proto = { dbg(){ const o=[]; for(const i of [20,200,400,800,1200,1600,1850]){ const p=P[i]; o.push([i,+p.x.toFixed(0),+p.z.toFixed(0),+p.y.toFixed(1),+(ground.getHeightAtCoordinates(p.x,p.z)||-999).toFixed(1),+(ground.getHeightAtCoordinates(p.x+S[i].x*9,p.z+S[i].z*9)||-999).toFixed(1)]); } return o; }, top(){ state='x'; cam.position.set(0,700,-300); cam.setTarget(new BABYLON.Vector3(0,0,-330)); scene.render(); }, jump(n){ s = n; camInit = false; heading.copyFrom(at(T,n)); frame(0.016); scene.render(); }, len:LEN };
+engine.runRenderLoop(()=>{ frame(Math.min(0.05,engine.getDeltaTime()/1000)); scene.render(); });
+addEventListener('resize',()=>engine.resize());
+</script>
+</body>
+</html>
