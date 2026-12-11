@@ -131,3 +131,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Almhütten als Etappenziele (500/1000/1500 m): Bogen, Hütte am Rand, +40 Punkte und ein Herz zurück, Zählung im Zielbildschirm
 - 11.12. Landezonen-Markierung nach Rampen ohne Steg, Rollers mit hellem Kamm
 - 11.12. Äpfel wieder einfach (Kugel, Stiel, Blatt)
+- 11.12. Deko ausgedünnt (Blumen, Alpenrosen, Schneeflecken näher am Weg); kurzes Antippen beendet das Wheelie nicht mehr
