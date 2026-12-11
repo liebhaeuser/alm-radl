@@ -46,14 +46,14 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 #log{margin:0;max-height:32vh;overflow:auto;text-align:left;font:11px/1.35 ui-monospace,monospace;background:#1d2b1f;color:#d8f0d0;border-radius:8px;padding:8px;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;touch-action:pan-y}
 #qr svg{width:180px;height:180px;background:#fff}
 #codeshow{font:800 34px system-ui;letter-spacing:6px}
-#trick{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 54px);width:max-content;max-width:92%;margin:0 auto;text-align:center;font:800 15px system-ui,sans-serif;color:#fff;background:#1d2b1fcc;border-radius:999px;padding:2px 14px;pointer-events:none}#trick:empty{display:none}
+#trick{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 54px);width:max-content;max-width:92%;margin:0 auto;text-align:center;font:800 15px system-ui,sans-serif;color:#fff;background:#1d2b1fcc;border-radius:999px;padding:2px 14px;pointer-events:none}#trick:empty{display:none}#pw{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;pointer-events:none;z-index:5}#pw span{align-self:flex-start;background:#1d2b1fcc;color:#fff;font:800 15px system-ui,sans-serif;border-radius:999px;padding:3px 12px}#pw:empty{display:none}
 #flash{position:fixed;inset:0;background:#d1202f;opacity:0;pointer-events:none}
 #big{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 96px);text-align:center;font-size:min(24px,5.6vw);font-weight:800;color:#fff;opacity:.75;text-shadow:0 2px 6px #0008;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="rain"></canvas><div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div>
-<div id="flash"></div><div id="big" role="status" aria-live="polite"></div><div id="trick"></div>
+<div id="pw"></div><div id="flash"></div><div id="big" role="status" aria-live="polite"></div><div id="trick"></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-Radl</h1>
   <p id="rank"></p>
@@ -1055,7 +1055,9 @@ const KINDS = {
     part(up,ballG,0x9a7b55,0.55,0.8,0.5,0,0.5,-0.05,false); part(up,ballG,0xd6b98a,0.35,0.5,0.2,0,0.45,0.12,false);
     part(up,ballG,0xa88660,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xd8c3a0,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
     for(const sx of [-1,1]){ part(up,ballG,0x8a6d4a,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0x8a6d4a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
-    up.scale.set(1.3,1.3,1.3); g.userData.extra = [up];
+    up.scale.set(1.3,1.3,1.3);
+    const bang = new THREE.Group(); bang.userData.bang = true; part(bang,boxG,0xffd23f,0.14,0.34,0.08,0,2.15,0,false); part(bang,boxG,0xffd23f,0.14,0.14,0.08,0,1.9,0,false);
+    g.userData.extra = [up,bang];
   }},
   edel:{w:0.3,d:0.3,h:0,make(g){   // edelweiss like the real one: two rings of long woolly bracts, a tight cluster of small yellow-green heads, grey-green stem and narrow leaves
     const ph = 1.1, cp = Math.cos(ph), sp = Math.sin(ph);   // the whole flower is tilted towards the rider
@@ -1136,6 +1138,7 @@ const KINDS = {
     g.scale.set(0.86,1,1);
     tube(g,0x5e4026,[-4.4,2.45,0],[0,2.2,0],0.7);                   // Stamm, nach rechts dünner
     tube(g,0x6b4a2b,[-0.1,2.2,0],[4.4,1.95,0],0.52);
+    for(const bx of [-2.6,-0.9,0.8,2.5]) tube(g,0xff8a1a,[bx,2.3-bx*0.057,0],[bx+0.45,2.3-(bx+0.45)*0.057,0],bx<0 ? 0.74 : 0.56);   // bright warning bands: 'duck here'
     part(g,ballG,0x4a3220,0.7,2.1,1.7,-4.6,1.9,0);                  // Wurzelteller mit Erde
     for(const [y,z] of [[3.3,0.4],[2.6,1.2],[1.2,0.9],[0.4,0.2],[1,-0.9],[2.7,-1.1]])
       tube(g,0x6b4a2b,[-4.6,1.9,0],[-4.9,y,z],0.16);
@@ -1668,7 +1671,8 @@ function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop
 function hud(){
   checkUnlock();
   const running = wheelie ? Math.round(held*20) : 0;
-  hudSet('trick','textContent',((points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '')+(boostT>0 ? `  💨 ${Math.ceil(boostT)} s · Äpfel ×2` : '')+(magnetT>0 ? `  🧲 ${Math.ceil(magnetT)} s` : '')+(shoesT>0 ? `  🦘 ${Math.ceil(shoesT)} s` : '')+(shield>0 ? `  🛡 ${Math.ceil(shield)} s · ${shieldHits}×` : ''));
+  hudSet('trick','textContent',(points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '');
+  hudSet('pw','innerHTML',(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     hudSet('score','innerHTML',`${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`);
@@ -2070,7 +2074,8 @@ function update(dt){
       if(t.tx!==undefined){ p.x += (t.tx-p.x)*Math.min(1,dt*5); if(Math.abs(p.x-t.tx)<0.03){ p.x = t.tx; t.tx = undefined; } }
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.15 && Math.abs(p.y-(y+0.9))<1.1){ takePower(t.v); gone = true; }
     } else if(t.kind==='marmot'){
-      t.up ||= t.figure.children.find(c=>c.userData.marm);
+      t.up ||= t.figure.children.find(c=>c.userData.marm); t.bang ||= t.figure.children.find(c=>c.userData.bang);
+      if(t.bang) t.bang.visible = !!t.road && t.mk>0.5 && -p.z>3;   // warning only for marmots that sit in the path
       if(t.up){
         const d = -p.z, want = t.road ? (d<36 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
         if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }

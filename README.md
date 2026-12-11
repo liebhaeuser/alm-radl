@@ -141,3 +141,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. 16:20 simple collectible look instead of GlowLayer (gloss spot, bob, ground shadow, apples max 1.9 m), step 2: orange stripes on all ramps, brighter landing marker, marmot earlier/larger with light ring, no cairn rock as obstacle, thinner rain, lower camera looking further
 - 11.12. 16:50 step 2 finished: thin separate roots, apple rows of 4-6
 - 11.12. 17:15 marmot no longer jitters (phase no longer tied to position), collectibles no longer bob, apple gloss spot removed
+- 11.12. 17:30 step 2 finished: power-up/combo chips bottom-left, orange warning bands on the fallen tree, marmot '!' warning
