@@ -103,3 +103,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Trackstand überarbeitet: Beine strecken sich, Pedale waagrecht, Fahrer steht wirklich auf
 - Trackstand: Kamera schwenkt beim Countdown zur Seite (Profilansicht)
 - Trackstand: Fahrer lehnt sich nach vorn statt nach hinten
+- Trackstand nach Foto-Vorlage (Vorderrad stark eingeschlagen, Knie gebeugt); Feinschliff: wärmeres Licht, wärmerer Zaun (Gemini-Vorschläge)

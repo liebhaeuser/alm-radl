@@ -89,7 +89,7 @@ function resize(){
   camera.updateProjectionMatrix();
 }
 addEventListener('resize',resize); resize();
-scene.add(new THREE.HemisphereLight(0xffffff,0x5c6b3a,2.2));
+scene.add(new THREE.HemisphereLight(0xfffaed,0x5c6b3a,2.2));
 const sun = new THREE.DirectionalLight(0xfff1d6,1.4); sun.position.set(5,10,4); scene.add(sun);
 
 renderer.shadowMap.enabled = true;
@@ -429,24 +429,24 @@ for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   const r = Math.random();   // now and then a different kind of fence
   if(r<0.55){
     part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
-    for(const y of [0.4,0.75]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
+    for(const y of [0.4,0.75]) part(g,boxG,0x9c6638,0.08,0.09,3.6,0,y,-1.8,false);
   } else if(r<0.7){   // three rails, taller post
     part(g,boxG,0x7a5a36,0.18,1.15,0.18,0,0.57,0);
     for(const y of [0.3,0.62,0.94]) part(g,boxG,0xa5804f,0.08,0.09,3.6,0,y,-1.8,false);
   } else if(r<0.82){   // crossed boards
     part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
-    for(const y of [0.2,0.85]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
+    for(const y of [0.2,0.85]) part(g,boxG,0x9c6638,0.08,0.09,3.6,0,y,-1.8,false);
     for(const k of [-1,1]) part(g,boxG,0xb08a58,0.07,0.08,3.75,0,0.52,-1.8,false).rotation.x = k*0.17;
   } else if(r<0.92){   // low dry-stone wall
     for(let j=0;j<7;j++) part(g,rockG,j%2?0x8b8d86:0x7a7c76,0.65,0.45+(j%3)*0.08,0.75,0,0.2,-0.25-j*0.52,false);
     part(g,ballG,0x5f8f35,0.5,0.1,3.4,0,0.45,-1.8,false);
   } else if(r<0.96){   // plain again
     part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
-    for(const y of [0.4,0.75]) part(g,boxG,0x9a7648,0.08,0.09,3.6,0,y,-1.8,false);
+    for(const y of [0.4,0.75]) part(g,boxG,0x9c6638,0.08,0.09,3.6,0,y,-1.8,false);
   } else {   // weathered fence with a fallen rail
     part(g,boxG,0x6c5030,0.18,0.9,0.18,0,0.45,0).rotation.z = 0.08;
-    part(g,boxG,0x9a7648,0.08,0.09,3.6,0,0.75,-1.8,false);
-    part(g,boxG,0x9a7648,0.08,0.09,2.0,0,0.2,-1.3,false).rotation.x = 0.35;
+    part(g,boxG,0x9c6638,0.08,0.09,3.6,0,0.75,-1.8,false);
+    part(g,boxG,0x9c6638,0.08,0.09,2.0,0,0.2,-1.3,false).rotation.x = 0.35;
   }
   g.position.set(x,0,10-i*3.6); stat(g);
 }
@@ -559,7 +559,7 @@ function pedal(angle){
   for(const l of legsOfRider){
     const a = angle + (l.s>0 ? Math.PI : 0), x = l.s*0.17;
     const py = 0.5+0.15*Math.cos(a), pz = 0.05-0.15*Math.sin(a);   // Pedal: oben nach vorne (-z), unten nach hinten
-    const hy = 1.12+0.22*standK, hz = 0.2-0.1*standK, fy = py+0.09, fz = pz+0.03;
+    const hy = 1.12+0.1*standK, hz = 0.2-0.02*standK, fy = py+0.09, fz = pz+0.03;
     const d = Math.hypot(fy-hy,fz-hz), uy = (fy-hy)/d, uz = (fz-hz)/d;
     const along = (L1*L1-L2*L2+d*d)/(2*d), out = Math.sqrt(Math.max(0,L1*L1-along*along));
     const knee = [x*1.15,hy+uy*along-uz*out,hz+uz*along+uy*out];
@@ -2056,8 +2056,8 @@ renderer.setAnimationLoop(now=>{
   tsK += ((state==='count' ? 1 : 0)-tsK)*Math.min(1,dt*6);
   const tt = now/1000;
   standK = tsK;
-  if(tsK>0.01 && state==='count'){ bike.rotation.z = Math.sin(tt*3.1)*0.07*tsK; pedal(1.57+Math.sin(tt*4.2)*0.12*tsK); }   // track stand: tiny rocking and pedal corrections
-  steerG.rotation.y = steerYaw*1.4 + tsK*(0.38+Math.sin(tt*2.3)*0.1);   // the front wheel turns into the curve; turned in for the track stand
+  if(tsK>0.01 && state==='count'){ bike.rotation.z = 0.1*tsK + Math.sin(tt*3.1)*0.05*tsK; pedal(1.57+Math.sin(tt*4.2)*0.12*tsK); }   // track stand: tiny rocking and pedal corrections
+  steerG.rotation.y = steerYaw*1.4 + tsK*(0.75+Math.sin(tt*2.3)*0.08);   // the front wheel turns into the curve; turned in for the track stand
   tip(bike,nose,x,y+shake);
   // Salto dreht um die Mitte von Rad und Fahrerin (Höhe 1)
   bike.position.x -= Math.sin(spin)*Math.sin(bike.rotation.y);
@@ -2065,7 +2065,7 @@ renderer.setAnimationLoop(now=>{
   bike.position.z -= Math.sin(spin)*Math.cos(bike.rotation.y);
   spread += ((free>=0 && free<0.5 ? 1 : 0)-spread)*Math.min(1,dt*14);
   rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
-  rider.rotation.x -= 0.4*tsK; rider.position.y = 1.15+0.22*tsK; rider.position.z = 0.18-0.1*tsK;   // track stand: rider stands up on the pedals
+  rider.rotation.x -= 0.12*tsK; rider.position.y = 1.15+0.1*tsK; rider.position.z = 0.18-0.02*tsK;   // track stand: rider stands up on the pedals
   arms();
   bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose+spin;
   bend.value.set(curve*0.0022,hill*0.0011);
