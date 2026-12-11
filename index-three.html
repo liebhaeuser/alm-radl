@@ -1256,7 +1256,7 @@ function spawnTrail(z,at,lanes,free,dist){
   else if(r<0.62 && dist>25){ if(enabled.logbridge && rnd()<0.55){ addLogBridge(z); return; } add('ditch',0,z); near = 1; }
   else if(r<0.82) lanes.forEach((lx,i)=>{ if(i!==free && rnd()<0.85) add('rock',lx,z); });
   else if(r<0.9) add('puddle',rnd()<0.5 ? -0.9 : 0.9,z);
-  else if(dist>60) add('stone',lanes[Math.floor(rnd()*3)],z,0.58);
+  else if(dist>60) addStone(lanes[Math.floor(rnd()*3)],z);
   if(rnd()<0.6){
     const high = rnd()<0.35;
     for(let i=0;i<3;i++) add('apple',near ? 0 : lanes[free],z+4.5-i*1.3,high||near ? 2.4 : 0.9);
@@ -1315,7 +1315,7 @@ function spawnRow0(z,at){
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<0.12) return addRamp(z,lanes[free],at);
-  if(onx('stone','stone') && rnd()<0.08) return add('stone',lanes[Math.floor(rnd()*3)],z,0.58);   // allein in seiner Reihe
+  if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
   let low = false;
   if(onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
   else if(onx('tree','tree') && rnd()<0.14){ add('tree',0,z); low = true; }
@@ -1354,6 +1354,10 @@ function addBrook(z,lanes,trail,at=0){
   }
   th.bx = 0; th.hw = 99;   // the bridge spans the whole road
   if(!trail) for(let k=0;k<3;k++) add('apple',lanes[i],z+4.5-k*1.3,0.9);
+}
+function addStone(lx,z){   // lies at the edge of the path and rolls across it when the rider gets close; side comes from the lane (same on both phones)
+  const side = lx>0 ? -1 : lx<0 ? 1 : (Math.floor(Math.abs(z))%2 ? 1 : -1);
+  const th = add('stone',side*5.3,z,0.58); th.rd = -side; th.tx = lx; th.x0 = side*5.3; return th;
 }
 function addRollers(z,lx,v){   // four humps in a row with apples on the crests
   for(let k=0;k<4;k++){ add('roller',0,z-k*4.2,0,v); add('apple',lx,z-k*4.2,RH+0.9); }
@@ -1806,11 +1810,12 @@ function update(dt){
   for(let i=things.length-1;i>=0;i--){
     const t = things[i], p = t.g.position;
     let step = move;
-    if(t.kind==='stone' && p.z>-40){   // setzt sich in Bewegung und kommt etwas schneller näher
-      step = move*1.2;
-      t.figure.rotation.x += step/0.6;
-      p.y = 0.58+Math.abs(Math.sin(p.z*0.9))*0.12;
+    if(t.kind==='stone' && p.z>-(net.race ? racePace() : speed)*(Math.abs(t.tx-t.x0)/5.5)){   // starts rolling so that it crosses its lane just when the rider gets there
+      const rv = 5.5;
+      if(Math.abs(p.x)<7.5){ p.x += t.rd*rv*dt; t.figure.rotation.z -= t.rd*rv*dt/0.6; }
+      p.y = 0.58+Math.abs(Math.sin(p.x*0.9))*0.1;
       t.g.userData.blob.position.y = 0.03-p.y; t.g.userData.blob.scale.setScalar(1.35-(p.y-0.58)*2);
+      t.g.visible = Math.abs(p.x)<7.4;
     }
     p.z += step;
     if(t.ramp && !t.ramp.used && t.ramp.g.position.z<1.2) p.z = t.ramp.g.position.z-1-(net.race?racePace():speed)*t.at;   // Flugbahn passt zum Tempo
