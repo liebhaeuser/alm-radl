@@ -138,3 +138,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. Kein Lenken im Wheelie; Prototyp: Lenkrichtung korrigiert
 - 11.12. Experten-Fixes Stufe 1: Bögen höher (Kamera fährt nicht mehr durchs Banner), Einblendungen unter dem HUD, Felsen dunkler bzw. warm auf Asphalt/Erde mit kräftigerem Schatten, Wiesenweg heller, Steg unten weniger durchsichtig, Moos sitzt auf
 - 11.12. 16:10 GlowLayer for apples/edelweiss/power-ups (Babylon), power-up 'Rückenwind' (+40 % speed, apples x2, 5 s, wider FOV), HUD reworked (status strip above popups, altitude label, bold empty hearts)
+- 11.12. 16:20 simple collectible look instead of GlowLayer (gloss spot, bob, ground shadow, apples max 1.9 m), step 2: orange stripes on all ramps, brighter landing marker, marmot earlier/larger with light ring, no cairn rock as obstacle, thinner rain, lower camera looking further

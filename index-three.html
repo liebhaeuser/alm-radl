@@ -1046,15 +1046,16 @@ const KINDS = {
       part(g,boxG,v ? 0x5e432b : 0x558338,7.8,h,sg*1.02,0,h/2,z,false); part(g,boxG,v ? 0xb48a58 : 0x9bd06a,7.8,0.035,sg*1.02,0,h+0.012,z,false); }   // darker body, light crest: readable from the rider's view
   }},
   landmark:{w:0.3,d:0.3,h:0,make(g){   // landing zone of a jump: three pale chevron bars on the ground
-    for(let i=0;i<3;i++){ part(g,boxG,0xfff2b0,1.2-i*0.25,0.02,0.12,0,0.02,-i*0.55,false); }
+    for(let i=0;i<3;i++){ part(g,boxG,i%2 ? 0xffffff : 0xff9f1a,1.5-i*0.3,0.025,0.2,0,0.025,-i*0.6,false); }
   }},
   marmot:{w:0.3,d:0.3,h:0,make(g){   // pops up beside the path, whistles and dives when the rider gets close
+    part(g,cylG,0xf0e2b8,1.55,0.03,1.4,0,0.04,0.1,false);   // light ring around the hole
     part(g,ballG,0x8a6d4a,1.5,0.35,1.3,0,0.1,0,false); part(g,cylG,0x2a1c12,0.7,0.04,0.6,0,0.27,0.1,false);
     const up = new THREE.Group(); up.userData.marm = true;
     part(up,ballG,0x9a7b55,0.55,0.8,0.5,0,0.5,-0.05,false); part(up,ballG,0xd6b98a,0.35,0.5,0.2,0,0.45,0.12,false);
     part(up,ballG,0xa88660,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xd8c3a0,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
     for(const sx of [-1,1]){ part(up,ballG,0x8a6d4a,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0x8a6d4a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
-    g.userData.extra = [up];
+    up.scale.set(1.3,1.3,1.3); g.userData.extra = [up];
   }},
   edel:{w:0.3,d:0.3,h:0,make(g){   // edelweiss like the real one: two rings of long woolly bracts, a tight cluster of small yellow-green heads, grey-green stem and narrow leaves
     const ph = 1.1, cp = Math.cos(ph), sp = Math.sin(ph);   // the whole flower is tilted towards the rider
@@ -1162,6 +1163,7 @@ const KINDS = {
     const a = Math.atan2(0.8,2.4);
     const cols = [[0xb9854c,0xa4733f],[0x8d949a,0x7a8187],[0x6a9a3a,0x5c8a32],[0x6e472b,0x5a3a22]][v];
     for(let i=0;i<6;i++){ const f = (i+0.5)/6; part(g,boxG,cols[i%2],1.9,0.1,0.43,0,0.8*f,1.2-2.4*f).rotation.x = a; }
+    for(const f of [0.3,0.52,0.74]) part(g,boxG,0xff9f1a,1.5-f*0.6,0.03,0.1,0,0.8*f+0.07,1.2-2.4*f).rotation.x = a;   // bright stripes: 'jump here' on every skin
     if(v===0){
       for(const x of [-0.85,0.85]) for(const [z,h] of [[-1.1,0.72],[-0.1,0.38]]) part(g,boxG,0x6b4a2b,0.14,h,0.14,x,h/2,z);
       for(const x of [-0.97,0.97]) part(g,boxG,0xc8442f,0.07,0.1,2.55,x,0.43,0).rotation.x = a;
@@ -1212,10 +1214,8 @@ const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
 const models = {};
 function model(kind,v=0){
   const g = new THREE.Group();
-  if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); part(g,ballG,0x4fa03c,0.22,0.05,0.11,0.13,0.37,0).rotation.z = 0.45; }  else KINDS[kind].make(g,v);
-  const bk = bake(g), GLOW = {apple:'#ff7a55',edel:'#fff3c4',power:'#ffd84a'};   // collectibles glow (Babylon GlowLayer)
-  if(GLOW[kind]) bk.geometry.glow = GLOW[kind];
-  const whole = new THREE.Group(); whole.add(bk,...(g.userData.limbs||[]),...(g.userData.extra||[]));
+  if(kind==='apple'){ part(g,ballG,0xd62f2f,0.55,0.55,0.55,0,0,0); part(g,boxG,0x2f6b45,0.08,0.2,0.08,0,0.33,0); part(g,ballG,0x4fa03c,0.22,0.05,0.11,0.13,0.37,0).rotation.z = 0.45; part(g,ballG,0xffd7c8,0.15,0.1,0.07,-0.12,0.14,0.2); }  else KINDS[kind].make(g,v);
+  const whole = new THREE.Group(); whole.add(bake(g),...(g.userData.limbs||[]),...(g.userData.extra||[]));
   whole.scale.copy(g.scale);
   return whole;
 }
@@ -1225,7 +1225,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
     r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
-const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5]};
+const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999;
 const NOT_OBST = new Set(['landmark','apple','edel','power','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
@@ -1315,7 +1315,7 @@ function mp(id,v){
 }
 renderMissions();
 let rainLevel = 0, rainTarget = 0, nextRain = 100, rainUntil = 0, rainRnd = Math.random, rainSnd = 0, rainDrawn = false;
-const rainCv = document.getElementById('rain'), rainCx = rainCv.getContext('2d'), DROPS = Array.from({length:150},()=>({x:Math.random(),y:Math.random(),v:0.9+Math.random()*0.6,l:0.5+Math.random()*0.6}));
+const rainCv = document.getElementById('rain'), rainCx = rainCv.getContext('2d'), DROPS = Array.from({length:80},()=>({x:Math.random(),y:Math.random(),v:0.9+Math.random()*0.6,l:0.5+Math.random()*0.6}));
 function rain(dt){   // rain like the fog comes by distance from a seeded generator (look only, no effect on the track)
   if(rainTarget===0 && dist>nextRain){ rainTarget = 1; rainUntil = dist+80+rainRnd()*80; if(!(descending() && dist>DESC-110)) pop('🌧 Es beginnt zu regnen',1600); }
   else if(rainTarget===1 && dist>rainUntil){ rainTarget = 0; nextRain = dist+180+rainRnd()*220; }
@@ -1323,7 +1323,7 @@ function rain(dt){   // rain like the fog comes by distance from a seeded genera
   if(rainLevel<0.01){ if(rainDrawn){ rainCx.clearRect(0,0,rainCv.width,rainCv.height); rainDrawn = false; } return; }
   if(rainCv.width!==innerWidth) rainCv.width = innerWidth; if(rainCv.height!==innerHeight) rainCv.height = innerHeight; rainCx.clearRect(0,0,rainCv.width,rainCv.height); const w = rainCv.width, h = rainCv.height; rainDrawn = true;
   rainCx.fillStyle = 'rgba(38,52,68,'+(0.2*rainLevel).toFixed(3)+')'; rainCx.fillRect(0,0,w,h);
-  rainCx.strokeStyle = 'rgba(225,235,245,'+(0.5*rainLevel).toFixed(3)+')'; rainCx.lineWidth = Math.max(1,w/600); rainCx.beginPath();
+  rainCx.strokeStyle = 'rgba(225,235,245,'+(0.3*rainLevel).toFixed(3)+')'; rainCx.lineWidth = Math.max(1,w/600); rainCx.beginPath();
   const n = Math.round(DROPS.length*rainLevel), len = h*0.06;
   for(let i=0;i<n;i++){ const d = DROPS[i]; d.y += dt*d.v*1.6; d.x -= dt*d.v*0.12; if(d.y>1){ d.y -= 1.1; d.x = Math.random(); } if(d.x<0) d.x += 1;
     const x = d.x*w, y = d.y*h; rainCx.moveTo(x,y); rainCx.lineTo(x-len*0.12*d.l,y+len*d.l); }
@@ -1359,7 +1359,7 @@ function coat(n){   // deterministic: both phones get the same herd; cows 40% sp
 }
 function add(kind,px,pz,py,variant){
   const g = new THREE.Group();
-  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? ((KINDS.rock.n = (KINDS.rock.n||0)+1)%6)+(descending() && [0,2].includes(secAt((s+60)*0.6)) ? 6 : 0) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : (variant||0), key = v ? kind+'#'+v : kind;
+  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? [0,1,2,3,5,2][(KINDS.rock.n = (KINDS.rock.n||0)+1)%6]+(descending() && [0,2].includes(secAt((s+60)*0.6)) ? 6 : 0) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : (variant||0), key = v ? kind+'#'+v : kind;
   const figure = (models[key] ||= model(kind,v)).clone(); g.add(figure);
   if(BLOB[kind]){
     const b = new THREE.Mesh(blobG,blobMat); b.scale.set(BLOB[kind][0],1,BLOB[kind][1]); b.position.y = 0.03-(py||0); b.renderOrder = 1; g.add(b); g.userData.blob = b;
@@ -1383,7 +1383,7 @@ function spawnTrail(z,at,lanes,free,dist){
   else if(dist>60) addStone(lanes[Math.floor(rnd()*3)],z);
   if(rnd()<0.6){
     const high = rnd()<0.35;
-    for(let i=0;i<3;i++) add('apple',near ? 0 : lanes[free],z+4.5-i*1.3,high||near ? 2.4 : 0.9);
+    for(let i=0;i<3;i++) add('apple',near ? 0 : lanes[free],z+4.5-i*1.3,high||near ? 1.9 : 0.9);
   }
 }
 const COMPOUND = new Set(['ramp','deck','logbridge']);
@@ -1471,7 +1471,7 @@ function spawnRow0(z,at){
   });
   if(rnd()<0.6){
     const high = rnd()<0.3 && !low;
-    for(let i=0;i<3;i++) add('apple',lanes[free],z+4.5-i*1.3,high?2.4:0.9);
+    for(let i=0;i<3;i++) add('apple',lanes[free],z+4.5-i*1.3,high?1.9:0.9);
   }
 }
 function addBrook(z,lanes,trail,at=0){
@@ -2054,6 +2054,7 @@ function update(dt){
     let gone = p.z>10;
     if(t.kind==='apple'){
       t.g.rotation.y += dt*3;
+      if(t.y0===undefined) t.y0 = p.y; if(!t.ramp) p.y = t.y0+Math.sin(time*4+p.z*0.7)*0.07;   // gentle bob
       if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<-8;   // von unten stünden sie riesig vor der Kamera
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
       if(magnetT>0 && !t.high && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);   // magnet pulls apples in
@@ -2072,7 +2073,7 @@ function update(dt){
     } else if(t.kind==='marmot'){
       t.up ||= t.figure.children.find(c=>c.userData.marm);
       if(t.up){
-        const d = -p.z, want = t.road ? (d<24 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
+        const d = -p.z, want = t.road ? (d<36 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
         if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
         t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
         if(t.mk>0.5) t.seen = true;
@@ -2520,8 +2521,8 @@ renderer.setAnimationLoop(now=>{
   const cs = trailLevel ? curve : 0;   // in the trail the camera leans into the curves
   const k1 = 1-tsK;   // during the track stand the camera swings to the side to show the rider in profile
   camera.fov = baseFov+9*boostK; camera.updateProjectionMatrix?.();
-  camera.position.set(x*0.55-cs*0.35 + 2.4*tsK, 4.2+camLift - 0.6*tsK, 6.5 - 1.2*tsK);
-  camera.lookAt((x*0.55+cs*1.6)*k1 + x*tsK, (1+camLift*0.9)*k1 + 1.1*tsK, -6*k1);
+  camera.position.set(x*0.55-cs*0.35 + 2.4*tsK, 3.9+camLift - 0.6*tsK, 6.5 - 1.2*tsK);
+  camera.lookAt((x*0.55+cs*1.6)*k1 + x*tsK, (1+camLift*0.9)*k1 + 1.1*tsK, -8*k1);
   renderer.render(scene,camera);
 });
 window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed}; }};
