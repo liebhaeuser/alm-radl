@@ -84,7 +84,8 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
   <p id="note"></p>
   <pre id="log" hidden></pre>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/babylonjs@7.30.0/babylon.js"></script>
+<script src="babylon.js"></script>
+<script>window.BABYLON||document.write('<script src="https://cdn.jsdelivr.net/npm/babylonjs@7.30.0/babylon.js"><\/script>')</script>
 <script type="module">
 const B = BABYLON;
 const $ = id => document.getElementById(id);
@@ -2892,10 +2893,11 @@ function labels(prefix){ $('tilt').textContent = prefix+' mit Neigen'; $('touch'
 function screenText(title,text){ $('title').textContent = title; $('text').textContent = text; $('rank').textContent = title==='Alm-X-Press' ? rankLine() : ''; }
 
 const loaded = {};
-const load = url => loaded[url] ||= new Promise((ok,fail)=>{
-  const el = document.createElement('script'); el.src = url; el.onload = ok;
-  el.onerror = ()=>{ delete loaded[url]; fail(); }; document.head.append(el);
+const loadOne = url => new Promise((ok,fail)=>{
+  const el = document.createElement('script'); el.src = url; el.onload = ok; el.onerror = fail; document.head.append(el);
 });
+// zuerst die mitgelieferte Datei, nur im Notfall das CDN
+const load = url => loaded[url] ||= loadOne(url.split('/').pop()).catch(()=>loadOne(url)).catch(e=>{ delete loaded[url]; throw e; });
 // Die voreingestellten TURN-Adressen von PeerJS sind nicht erreichbar, darum nur STUN
 const ICE = {config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
 async function newPeer(id){

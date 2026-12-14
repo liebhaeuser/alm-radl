@@ -162,3 +162,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. abends: Meldungen kleiner und seltener, pro Runde nur eine Tier-Sichtung und max. ein neuer Trick, Murmeltier trabt natürlicher
 - 14.12. spät: Welt wächst mit gewonnenen Fahrten (Tiere, Fahrzeuge, Menschen, Blumenarten), 3 Hüttenarten, 4 Schafvarianten, Murmeltier/Adler nach Fotos, Adler fliegt nie rückwärts
 - Alm-X-Press: Bergkulisse als Nordkette (Frau Hitt, Seegrube, Hafelekar) statt generischer Gipfel
+- Alm-X-Press: Babylon.js, PeerJS und QR-Generator werden als eigene Dateien mitgeliefert (CDN nur noch Fallback)
