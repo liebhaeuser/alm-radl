@@ -800,13 +800,36 @@ function flushStatics(wrap,len,tag,alt){
   }
   statics.length = 0;
 }
+// Hütten in drei Bauarten: 0 Almhütte (Steinsockel, Holzwände), 1 Heustadel (Blockbau, Schindeldach, Bank), 2 Sennerhaus (weißer Sockel, Balkon mit Blumen)
+function buildHut(h,type){
+  const roof = (col,len,dz)=>{ for(const sx of [-1,1]) part(h,boxG,col,1.9,0.14,len,sx*0.82,dz,0).rotation.z = -sx*0.5; };
+  if(type===1){
+    for(let j=0;j<7;j++) part(h,boxG,j%2?0x6b4c31:0x7e5d3d,3.3+(j%2)*0.12,0.3,2.5+(j%2)*0.12,0,0.17+j*0.3,0,false);   // stacked logs
+    for(const sx of [-1,1]) part(h,boxG,0x5b4d44,2.0,0.12,3.5,sx*0.84,2.62,0).rotation.z = -sx*0.5;   // weathered shingle roof with a big overhang
+    part(h,boxG,0x4a3d36,0.12,0.14,3.55,0,3.12,0,false);
+    part(h,boxG,0x4d3220,1.1,1.5,0.06,0,0.85,1.28,false); part(h,boxG,0x7e5d3d,0.06,1.5,0.07,0,0.85,1.3,false); part(h,boxG,0x7e5d3d,1.1,0.06,0.07,0,0.5,1.3,false);   // double door
+    part(h,boxG,0x9a7a52,1.6,0.07,0.34,-0.9,0.46,1.85,false); for(const bx of [-1.6,-0.2]) part(h,boxG,0x5a5a58,0.07,0.46,0.3,bx,0.22,1.85,false); part(h,boxG,0x9a7a52,1.6,0.06,0.07,-0.9,0.75,1.68,false);   // bench in front
+  } else if(type===2){
+    part(h,boxG,0xf0e8d8,3.4,1.1,2.8,0,0.55,0); part(h,boxG,0x7a4f2e,3.4,1.2,2.8,0,1.7,0);
+    roof(0x6a3322,3.6,2.95);
+    part(h,boxG,0xf4f7fa,0.5,0.1,3.65,0,3.4,0,false);
+    part(h,boxG,0x5b3a22,3.6,0.08,0.7,0,1.15,1.75,false); for(const bx of [-1.7,-0.6,0.6,1.7]) part(h,boxG,0x5b3a22,0.06,0.45,0.06,bx,1.4,2.07,false); part(h,boxG,0x5b3a22,3.6,0.06,0.06,0,1.62,2.07,false);   // balcony
+    for(const bx of [-1.1,0,1.1]){ part(h,boxG,0x6a3322,0.55,0.18,0.2,bx,1.28,2.12,false); part(h,ballG,[0xd8404a,0xf2a0b8,0xd8404a][Math.round(bx+1.1)%3],0.45,0.2,0.18,bx,1.43,2.12,false); }
+    part(h,boxG,0x4a2f1c,0.7,1.0,0.08,0.7,0.5,1.43,false); part(h,boxG,0xf3d77a,0.55,0.5,0.08,-0.9,0.7,1.43,false); part(h,boxG,0x8b8d86,0.45,1.1,0.45,1.1,3.3,-0.6);
+  } else {
+    part(h,boxG,0x6e4528,3.4,0.9,2.8,0,0.45,0); part(h,boxG,0x8a5a34,3.4,1.5,2.8,0,1.65,0);
+    roof(0x7a3b25,3.3,2.85);
+    part(h,boxG,0xf4f7fa,0.5,0.1,3.35,0,3.28,0,false);
+    part(h,boxG,0x4a2f1c,0.7,1.2,0.08,0.6,0.75,1.43,false); part(h,boxG,0xf3d77a,0.6,0.5,0.08,-0.8,1.6,1.43,false); part(h,boxG,0x8b8d86,0.4,1.0,0.4,-1.0,3.3,-0.6);
+    part(h,boxG,0x8a5a34,1.6,0.08,0.45,0.2,0.45,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,-0.5,0.22,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,0.9,0.22,2.3,false);
+  }
+}
 for(let i=0;i<44;i++){
   const g = new THREE.Group(), side = i%2?1:-1;
-  if(i%15===7){ // Almhütte
-    part(g,boxG,0x8a5a34,3,1.8,2.6,0,0.9,0);
-    for(const s of [-1,1]) part(g,boxG,0x5b3524,2.1,0.18,3.2,s*0.8,2.3,0).rotation.z = -s*0.62;
-    part(g,boxG,0x3a2415,0.6,1.1,0.1,0,0.55,1.32); for(const x of [-0.9,0.9]) part(g,boxG,0xf6e3a0,0.5,0.5,0.1,x,1.1,1.32);
-    part(g,cylG,0x4a7834,4.6,0.02,4,0,0.01,0,false);   // ground shadow
+  if(i%15===7){ // Hütte (Bauart wechselt)
+    const h = new THREE.Group(), ry = -side*0.7, sc = 0.85, cy = Math.cos(ry), sy = Math.sin(ry); buildHut(h,Math.floor(i/15)%3);
+    for(const m of [...h.children]){ const px = m.position.x*sc, pz = m.position.z*sc; m.position.set(px*cy+pz*sy,m.position.y*sc,-px*sy+pz*cy); m.scale.set(m.scale.x*sc,m.scale.y*sc,m.scale.z*sc); m.rotation.y = ry; g.add(m); }   // flattened so the whole hut can be baked
+    part(g,cylG,0x4a7834,5,0.02,4.4,0,0.01,0,false);   // ground shadow
     g.position.x = side*10;
   } else { // Tanne
     const k = 0.8+Math.random()*0.6;
@@ -892,6 +915,10 @@ for(let i=0;i<22;i++) for(const side of [-1,1]){ if(Math.random()<0.6) continue;
 flushStatics(108,7.2,undefined,'alp');
 for(let i=0;i<10;i++) for(const side of [-1,1]){ if(Math.random()<0.7) continue; roseBush(side*(5.2+Math.random()*3),10-i*11-Math.random()*4); }
 flushStatics(108,7.2,undefined,'trees');
+// Progression: the world fills up with every successful descent (arrival in the valley). In a race everything is on so both phones build the same track.
+let wins = 0; try{ wins = +localStorage.getItem('almradl-wins')||0; }catch{}
+const WINREQ = {hiker:1,milk:1,logbridge:1,marmot:1,goat:1,game:2,hikerdog:2,tractor:2,narrow:2,roe:2,stag:3,bull:3,chamois:3,eagle:3,hunter:4,trailer:4,ibex:4};
+const gate = f => (typeof net!=='undefined' && net.race) || wins >= (WINREQ[f]||0);
 // Alpine flowers per altitude zone (0 rock, 1 meadow, 2 mountain forest, 3 valley): compact clusters of 3-7 blooms. Neighbouring zones overlap by ~40 m.
 const FLORA = [
   [['edel',3],['frue',3],['aster',3]],
@@ -923,7 +950,7 @@ function flowerCluster(kind,px,pz){
   g.position.set(px,0,pz); stat(g);
 }
 for(let zn=0; zn<4; zn++){
-  const tab = FLORA[zn], tot = tab.reduce((a,b)=>a+b[1],0);
+  const tab = FLORA[zn].slice(0,2+wins), tot = tab.reduce((a,b)=>a+b[1],0);   // few species at the start, one more per successful descent
   for(let i=0;i<40;i++) for(const side of [-1,1]){ if(Math.random()<0.5) continue;
     let r = Math.random()*tot, kind = tab[0][0]; for(const [k,w] of tab){ if((r-=w)<0){ kind = k; break; } }
     const bright = kind==='arnica'||kind==='troll'||kind==='butter'||kind==='edel'||kind==='gera';   // bright ones near the edge of the road as signposts
@@ -1202,8 +1229,10 @@ function makeGoat(g,v=0){   // domestic goat: slim, long legs, horns swept back,
   detach(g,head,[0.5,1.1,0],'head');
   fourLegs(g,dark,0,0.32,0.15,0.6,0.075,0.4,0x1d1a18,0.22,body);
 }
-function makeSheep(g){
-  const wool = 0xf3efe4, shade = 0xe2dccc, face = 0x3a332f;
+function makeSheep(g,v=0){   // v 0: cream mountain sheep with a pale face and long pink drooping ears, v 1: shaggy brown sheep with dark face and legs
+  // v 2: white sheep with a white face and slim pale legs, v 3: Valais blacknose (curly wool, black nose and ears, small horns, black knees and feet)
+  const C = [[0xf1e8cf,0xe0d3b0,0xe6cbb6,0xe6a8a0,0xcdb691],[0x6b4a35,0x7f5c42,0x2c2420,0x2c2420,0x241c18],[0xf7f3ea,0xe8e2d4,0xf3e9e1,0xefbfb4,0xf0eadc],[0xf3ecda,0xe4dcc4,0x1d1a19,0x1d1a19,0xe9e1cc]][v%4];
+  const wool = C[0], shade = C[1], face = C[2], ear = C[3];
   part(g,ballG,wool,0.98,0.66,0.68,-0.04,0.74,0);
   for(let i=0;i<26;i++){   // Locken gleichmäßig über den Körper verteilt
     const h = 1-(i+0.5)/26*1.7, ring = Math.sqrt(1-h*h), a = i*2.4, r = 0.25+(i%3)*0.035;
@@ -1215,11 +1244,12 @@ function makeSheep(g){
   part(g,ballG,face,0.26,0.22,0.22,0.71,0.85,0.08);                      // Schnauze
   part(g,ballG,0xd99a9a,0.05,0.05,0.1,0.84,0.87,0.08);                   // Nase
   for(const [x,y,z,r] of [[0.52,1.12,0.08,0.2],[0.6,1.1,0.17,0.13],[0.6,1.1,-0.01,0.13]]) part(g,ballG,wool,r,r,r,x,y,z);
-  for(const k of [-1,1]) part(g,ballG,face,0.1,0.09,0.26,0.52,0.98,0.08+k*0.24).rotation.x = k*0.45;   // hängende Ohren
+  for(const k of [-1,1]) part(g,ballG,ear,0.09,0.07,0.32,0.52,0.96,0.08+k*0.25).rotation.x = k*0.55;   // long drooping ears
   eyes(g,0.71,0.98,0.08,0.09,0.085);
   turn(g,head,0.5,0.08,-0.6);
   detach(g,head,[0.42,0.92,0.05],'head');
-  fourLegs(g,face,0,0.26,0.15,0.52,0.11,0.4,0x1d1a18,0.2);
+  if(v%4===3){ for(const k of [-1,1]) part(g,coneG,0xd9c9a0,0.07,0.2,0.07,0.55,1.16,0.08+k*0.12).rotation.z = -0.5; part(g,ballG,0xf3ecda,0.3,0.3,0.28,0.5,1.0,0.08); }   // horns and a woolly cap on the blacknose
+  fourLegs(g,C[4],0,0.26,0.15,0.52,0.11,0.4,0x1d1a18,v%4===3 ? 0.2 : 0.2);
 }
 
 // Huhn und Hahn (schauen nach +x): Kopf nickt beim Picken, Schwanz wippt
@@ -1493,14 +1523,15 @@ const KINDS = {
     for(let i=0;i<3;i++){ part(g,boxG,i%2 ? 0xffffff : 0xff9f1a,1.5-i*0.3,0.025,0.2,0,0.025,-i*0.6,false); }
   }},
   marmot:{w:0.3,d:0.3,h:0,make(g){   // pops up beside the path, whistles and dives when the rider gets close
-    part(g,cylG,0xf0e2b8,1.55,0.03,1.4,0,0.04,0.1,false);   // light ring around the hole
-    part(g,ballG,0x8a6d4a,1.5,0.35,1.3,0,0.1,0,false); part(g,cylG,0x2a1c12,0.7,0.04,0.6,0,0.27,0.1,false);
+    part(g,cylG,0xd9bf8c,1.55,0.03,1.4,0,0.04,0.1,false);   // sandy ring around the hole
+    part(g,ballG,0x9c7d57,1.5,0.35,1.3,0,0.1,0,false); part(g,cylG,0x2a1c12,0.7,0.04,0.6,0,0.27,0.1,false);
     const up = new THREE.Group(); up.userData.marm = true;
-    part(up,ballG,0x9a7b55,0.55,0.8,0.5,0,0.5,-0.05,false); part(up,ballG,0xd6b98a,0.35,0.5,0.2,0,0.45,0.12,false);
-    part(up,ballG,0xa88660,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xd8c3a0,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
-    for(const sx of [-1,1]){ part(up,ballG,0x8a6d4a,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0x8a6d4a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
+    part(up,ballG,0xc4a066,0.55,0.8,0.5,0,0.5,-0.05,false); part(up,ballG,0xdcc08a,0.35,0.5,0.2,0,0.45,0.12,false); part(up,ballG,0x2b241f,0.16,0.18,0.4,0,0.28,-0.42,false);   // sandy-golden coat, pale belly, dark bushy tail like the real Alpine marmot
+    
+    part(up,ballG,0x8c7f6d,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xcfc6b4,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
+    for(const sx of [-1,1]){ part(up,ballG,0x7a6e5e,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0xd2b07a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
     up.rotation.order = 'YXZ'; const legs = [];
-    for(const [lx,ly] of [[-0.17,0.28],[0.17,0.28],[-0.17,0.78],[0.17,0.78]]){ const lg = new THREE.Group(); lg.position.set(lx,ly,0.12); part(lg,cylG,0x8a6d4a,0.1,0.42,0.1,0,0,0.2,false).rotation.x = Math.PI/2; part(lg,ballG,0x6e5538,0.13,0.1,0.15,0,0,0.43,false); lg.visible = false; lg.userData.leg = true; up.add(lg); }
+    for(const [lx,ly] of [[-0.17,0.28],[0.17,0.28],[-0.17,0.78],[0.17,0.78]]){ const lg = new THREE.Group(); lg.position.set(lx,ly,0.12); part(lg,cylG,0xc4a066,0.1,0.42,0.1,0,0,0.2,false).rotation.x = Math.PI/2; part(lg,ballG,0x5c4a38,0.13,0.1,0.15,0,0,0.43,false); lg.visible = false; lg.userData.leg = true; up.add(lg); }
     up.scale.set(1.3,1.3,1.3);
     g.userData.extra = [up];
   }},
@@ -1546,7 +1577,7 @@ const KINDS = {
   milk:{w:0.95,d:4.5,h:1.3,long:true,make:makeMilk},
   cow:{w:0.8,d:0.55,h:2.2,make:(g,v)=>makeCow(g,false,v)},
   bull:{w:0.85,d:0.6,h:2.2,make(g,v){ makeCow(g,true,v); g.scale.set(1.12,1.12,1.15); }},   // nur mit der Rampe zu überspringen
-  sheep:{w:0.55,d:0.4,h:0.9,make:makeSheep},
+  sheep:{w:0.55,d:0.4,h:0.9,make:(g,v)=>makeSheep(g,v)},
   goat:{w:0.5,d:0.4,h:0.95,make:makeGoat},
   hen:{w:0.3,d:0.3,h:0.5,make:(g,v)=>makeChicken(g,false,v)},
   egg:{w:0.14,d:0.14,h:0,make(g){ part(g,ballG,0xf4ecd8,0.26,0.34,0.26,0,0.17,0); part(g,ballG,0xe3d6b8,0.14,0.1,0.14,0.04,0.28,0.04); }},
@@ -1727,7 +1758,7 @@ function powBlocked(lx,z,self){   // true if something solid is, or could be, in
 const FEATS = {seesaw:70,flock:80,sheep:90,tree:90,gate:110,stone:110,hiker:130,game:120,hunter:130,brook:140,ditch:150,bull:300,stag:300,logbridge:200,hikerdog:240,tractor:400,narrow:400,trailer:600,can:100,crate:130,milk:260};
 const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer','milk'];
 let enabled = {}, unlockAt = {}, curDist = 0, lastKinds = new Set();
-const on = f => enabled[f] && curDist>unlockAt[f];
+const on = f => enabled[f] && curDist>unlockAt[f] && gate(f);
 function newCast(seed){
   const r = seeded(seed+4); enabled = {}; unlockAt = {};
   for(const f in FEATS){ enabled[f] = r()<0.8; unlockAt[f] = FEATS[f]*(0.8+r()*0.4); }
@@ -1829,7 +1860,7 @@ function coat(n){   // deterministic: both phones get the same herd; cows 40% sp
 }
 function add(kind,px,pz,py,variant){
   const g = new THREE.Group();
-  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? [0,1,2,3,5,2][(KINDS.rock.n = (KINDS.rock.n||0)+1)%6]+(descending() && [0,2].includes(secAt((s+60)*0.6)) ? 6 : 0) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : kind==='tree' ? [0,5,2,7,1,4,3,6][(KINDS.tree.n = (KINDS.tree.n||0)+1)%8] : kind==='goat' ? Math.floor(Math.random()*4) : (variant||0), key = v ? kind+'#'+v : kind;
+  const v = kind==='cow' ? coat(4) : kind==='bull' ? coat(2) : kind==='hiker' ? 1+((Math.imul(++hikers,2654435761)>>>8)%8) : kind==='hen' ? 1+((++hens)%3) : kind==='hay' ? ((++hays)%3===0 ? 1 : 0) : kind==='rock' ? [0,1,2,3,5,2][(KINDS.rock.n = (KINDS.rock.n||0)+1)%6]+(descending() && [0,2].includes(secAt((s+60)*0.6)) ? 6 : 0) : kind==='stone' ? ((KINDS.stone.n = (KINDS.stone.n||0)+1)%3) : kind==='tree' ? [0,5,2,7,1,4,3,6][(KINDS.tree.n = (KINDS.tree.n||0)+1)%8] : kind==='goat' ? Math.floor(Math.random()*4) : kind==='sheep' ? (()=>{ const r = Math.random(); return r<0.4 ? 0 : r<0.55 ? 1 : r<0.78 ? 2 : 3; })() : (variant||0), key = v ? kind+'#'+v : kind;
   const figure = (models[key] ||= model(kind,v)).clone(); g.add(figure);
   if(kind==='tree' && v>=4) figure.rotation.y = Math.PI;   // fell in from the other side
   if(kind==='apple'){ const h = new THREE.Mesh(ballG,haloMat); h.scale.set(0.9,0.9,0.9); h.renderOrder = 2; g.add(h); }   // soft glow, a child of the apple so it can never drift
@@ -1891,7 +1922,7 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
   }
 }
 function addAmbient(z){   // very rarely an animal stands in the meadow beside the path
-  const side = rnd()<0.5 ? -1 : 1, k = rnd(), kind = k<0.35 ? 'cow' : k<0.55 ? 'sheep' : k<0.7 ? 'goat' : k<0.84 ? 'roe' : k<0.89 ? 'chamois' : k<0.94 ? 'ibex' : 'stag';
+  const side = rnd()<0.5 ? -1 : 1, k = rnd(), kind = (()=>{ const P = [['cow',0.35],['sheep',0.2],['goat',0.15],['roe',0.14],['chamois',0.05],['ibex',0.05],['stag',0.06]].filter(a=>gate(a[0])), T = P.reduce((q,a)=>q+a[1],0); let c = 0; for(const a of P){ c += a[1]/T; if(k<c) return a[0]; } return P[P.length-1][0]; })();
   const th = add(kind,side*(6.5+rnd()*3.5),z+(rnd()-0.5)*3); th.amb = true; th.g.rotation.y = rnd()*6.28;
 }
 function spawnRow0(z,at){
@@ -1903,12 +1934,12 @@ function spawnRow0(z,at){
     if(slow(free)) for(const k of [1,2]){ const f2 = (free+k)%3; if(!slow(f2)){ free = f2; break; } } }
   const act = activeKinds(), roomFor = k => act.size<5 || act.has(k), onx = (f,k) => on(f) && roomFor(k);
   if(at<deckEnd){   // neben dem Steg liegt unten nur Unbewegliches, darunter bleibt frei
-    for(const lx of lanes) if(lx!==deckLane && lx!==lanes[free] && rnd()<0.5) add((trailLevel ? ['rock','log','puddle','root'] : ['cow','sheep','goat','hay','log','puddle'])[Math.floor(rnd()*(trailLevel?4:6))],lx,z);
+    for(const lx of lanes) if(lx!==deckLane && lx!==lanes[free] && rnd()<0.5) add((trailLevel ? ['rock','log','puddle','root'] : ['cow','sheep',gate('goat') ? 'goat' : 'cow','hay','log','puddle'])[Math.floor(rnd()*(trailLevel?4:6))],lx,z);
     return;
   }
   if(skip>0){ skip--; return; }   // freier Platz zum Landen
   if(!trailLevel && dist>8 && rnd()<0.03) addAmbient(z);
-  if(!trailLevel && dist>5 && rnd()<0.035){ const sd = rnd()<0.5 ? -1 : 1, th = add('marmot',sd*(5.3+rnd()*1.4),z); th.amb = true; th.g.rotation.y = -sd*0.5; }
+  if(!trailLevel && dist>5 && rnd()<0.035 && gate('marmot')){ const sd = rnd()<0.5 ? -1 : 1, th = add('marmot',sd*(5.3+rnd()*1.4),z); th.amb = true; th.g.rotation.y = -sd*0.5; }
   if(at>400 && at%650>=540){   // rest phase: roughly 10 s of calm after every 45 s or so, only some apples
     if(rnd()<0.3) for(let k=0,n=4+Math.floor(rnd()*3);k<n;k++) add('apple',lanes[free],z+4.5-k*1.2,0.9);
     return;
@@ -1922,7 +1953,7 @@ function spawnRow0(z,at){
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<(unlocked('frei') ? 0.12 : 0.18)) return addRamp(z,lanes[free],at);
-  if(!trailLevel && dist>40 && rnd()<0.045 && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) th.visit = rnd()<0.5 ? -1 : 1; return; }   // a marmot peeks out of its burrow in the middle of the path: dodge or jump
+  if(!trailLevel && dist>40 && rnd()<0.045 && gate('marmot') && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) th.visit = rnd()<0.5 ? -1 : 1; return; }   // a marmot peeks out of its burrow in the middle of the path: dodge or jump
   if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
   let low = false;
   if(onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
@@ -1940,11 +1971,11 @@ function spawnRow0(z,at){
   else lanes.forEach((lx,i)=>{
     if(i===free || rnd()>0.35+0.5*hard) return;   // eine Spur bleibt immer frei
     const k = rnd(), pool = ['cow','hay','log','puddle'];   // Neues kommt erst nach und nach dazu
-    if(on('can')) pool.push('can'); if(on('crate')) pool.push('crate'); if(on('sheep')) pool.push('sheep','goat'); if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
+    if(on('can')) pool.push('can'); if(on('crate')) pool.push('crate'); if(on('sheep')){ pool.push('sheep'); if(gate('goat')) pool.push('goat'); } if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
     let pp = act.size<5 ? pool : (pool.filter(n=>act.has(n)).length ? pool.filter(n=>act.has(n)) : pool);
     if(descending()){   // the obstacles follow the altitude
       const sec = secAt(at*0.6);
-      pp = sec===1 ? ['rock','rock','log','puddle','sheep','goat'] : sec===0 ? ['log','log','puddle','hay','cow'] : sec===2 ? ['can','crate','hay','log','cow'] : pp;
+      pp = sec===1 ? ['rock','rock','log','puddle','sheep',gate('goat') ? 'goat' : 'sheep'] : sec===0 ? ['log','log','puddle','hay','cow'] : sec===2 ? ['can','crate','hay','log','cow'] : pp;
     }
     const name = k<0.05 && on('bull') && roomFor('bull') ? 'bull' : pp[Math.floor(k*pp.length)%pp.length];   // ab und zu ein Bulle
     const th = add(name,lx,z);
@@ -2053,7 +2084,9 @@ const BOOK = [
   {id:'gera',n:'Wiesen-Storchschnabel',c:'#7a6ad0',f:'Violettblaue Blüten; die Frucht gleicht einem Storchenschnabel.',w:'Im Tal'},
 ];
 const BOOKK = {marmot:'f_murmel',chamois:'f_gams',ibex:'f_steinbock',roe:'f_reh',stag:'f_hirsch',cow:'f_kuh',sheep:'f_schaf',goat:'f_ziege'};
-const ZONEFLORA = [['frue','aster'],['gent','arnica','kuh','silber','verg','rose'],['troll','martag','nigri'],['butter','marg','gera']];
+const ZONEFLORA_ALL = [['frue','aster'],['gent','arnica','kuh','silber','verg','rose'],['troll','martag','nigri'],['butter','marg','gera']];
+const floraVisible = () => new Set(FLORA.flatMap(z=>z.slice(0,2+wins).map(a=>a[0])));
+const zoneFlora = n => { const v = floraVisible(); return ZONEFLORA_ALL[n].filter(i=>i==='rose' || v.has(i)); };
 let bookSeen = new Set(), eagleT = 0; try{ bookSeen = new Set(JSON.parse(localStorage.getItem('almradl-book')||'[]')); }catch{}
 function bookDone(){ return BOOK.filter(b=>bookSeen.has(b.id) && (!b.id.startsWith('f_') || (bookStars()[b.id]||0)>=3)).length; }
 function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.textContent = '📖 Sammelbuch ('+bookDone()+'/'+BOOK.length+')'; }
@@ -2108,18 +2141,23 @@ function bookRender(){
 
 // Steinadler: circles high above the mountains now and then (decoration, no collision); first sighting enters the book
 const eagle = (() => {
-  const g = new THREE.Group(), dk = 0x4b3a2b, lt = 0xe2cfa0, root = new THREE.Group();
-  part(g,ballG,dk,0.5,0.34,1.3,0,0,0); part(g,ballG,lt,0.3,0.26,0.34,0,0.04,-0.72); part(g,boxG,0x2f2418,0.5,0.04,0.7,0,0,0.85);
-  const wings = [-1,1].map(k=>{ const w = new THREE.Group(); part(w,boxG,dk,1.9,0.06,0.8,k*0.95,0,0.05); part(w,boxG,0x2f2418,0.7,0.05,0.6,k*2.2,0,0.12); return bake(w); });
+  const g = new THREE.Group(), dk = 0x4b3a2b, lt = 0xe2cfa0, gold = 0xb08a4e, root = new THREE.Group();   // golden eagle: dark brown, golden nape, fingered wings, fanned tail, yellow feet
+  part(g,ballG,dk,0.5,0.34,1.3,0,0,0); part(g,ballG,0x3d2f23,0.3,0.26,0.34,0,0.04,-0.72); part(g,ballG,gold,0.26,0.16,0.26,0,0.14,-0.6);
+  part(g,coneG,0xd9a53a,0.1,0.22,0.1,0,-0.02,-0.95).rotation.x = -Math.PI/2; part(g,ballG,0xd9a53a,0.07,0.08,0.1,0,-0.09,-0.9);
+  for(const a of [-0.28,0,0.28]) part(g,boxG,a ? 0x3a2c20 : 0x2f2418,0.3,0.04,0.85,a*1.1,0,0.95).rotation.y = a;   // fanned tail
+  for(const sx of [-1,1]) part(g,boxG,0xd9a53a,0.07,0.07,0.2,sx*0.14,-0.22,-0.1);   // yellow feet
+  const wings = [-1,1].map(k=>{ const w = new THREE.Group(); part(w,boxG,dk,1.9,0.06,0.8,k*0.95,0,0.05); part(w,boxG,0x2f2418,0.7,0.05,0.6,k*2.2,0,0.12); part(w,boxG,0x8a6a45,0.9,0.065,0.35,k*1.0,0.005,0.02);
+    for(let i=0;i<5;i++) part(w,boxG,i%2?0x2f2418:0x3a2c20,0.16,0.04,0.5+i*0.04,k*(2.62+i*0.17),0,0.22+i*0.04).rotation.y = -k*(0.08+i*0.05);   // spread finger feathers
+    return bake(w); });
   root.add(bake(g),...wings); root.visible = false; root.scale.set(1.8,1.8,1.8); root.userData.wings = wings; scene.add(root); return root;
 })();
-let eagleAtk = null, eagleNext = 14;
+let eagleAtk = null, eagleNext = 14, eagleLast = null, eagleYaw = 0;   // the eagle always faces the way it is actually flying (never backwards)
 function eagleTick(dt){
-  const vis = state==='run' && rainLevel<0.3 && (time%100)<45 && (!descending() || dist/DESC<0.85);
-  eagle.visible = vis; if(!vis){ eagleAtk = null; return; }
+  const vis = gate('eagle') && state==='run' && rainLevel<0.3 && (time%100)<45 && (!descending() || dist/DESC<0.85);
+  eagle.visible = vis; if(!vis){ eagleAtk = null; eagleLast = null; return; }
   const a = time*0.22, f = 0.2+0.3*Math.sin(time*2.4);
   if(!eagleAtk) eagle.position.set(x*0.5+Math.sin(a)*26,24+3*Math.sin(a*1.7),-62+Math.cos(a)*18);
-  if(!eagleAtk){ eagle.rotation.x = 0; eagle.rotation.y = Math.atan2(-26*Math.cos(a),18*Math.sin(a)); eagle.rotation.z = 0.18*Math.cos(a); }
+  if(!eagleAtk){ eagle.rotation.x = 0; eagle.rotation.z = 0.18*Math.cos(a); }
   eagle.userData.wings[0].rotation.z = -f; eagle.userData.wings[1].rotation.z = f;
   if(!eagleAtk){ eagleNext -= dt; if(eagleNext<=0){ eagleNext = 0.4;
       const tg = things.find(t=>t.kind==='marmot' && t.up && (t.mk||0)>0.4 && !t.vo && t.g.position.z<-18 && t.g.position.z>-55 && Math.abs(t.g.position.x)<7);
@@ -2129,11 +2167,15 @@ function eagleTick(dt){
     if(u>=1 || !things.includes(A.tg)){ eagleAtk = null; }
     else{
       const ex = tp.x, ey = tp.y+1.6, ez = tp.z;
-      if(A.t<1.5){ const k = s*s*(3-2*s); eagle.position.set(A.sx+(ex-A.sx)*k,A.sy+(ey-A.sy)*k,A.sz+(ez-A.sz)*k); eagle.rotation.y = Math.atan2(ex-A.sx,ez-A.sz)+Math.PI; eagle.rotation.x = 0.7*k; }
+      if(A.t<1.5){ const k = s*s*(3-2*s); eagle.position.set(A.sx+(ex-A.sx)*k,A.sy+(ey-A.sy)*k,A.sz+(ez-A.sz)*k); eagle.rotation.x = 0.7*k; }
       else{ const k = u*u*(3-2*u), cx = x*0.5+Math.sin(time*0.22)*26, cy = 24, cz = -62+Math.cos(time*0.22)*18; eagle.position.set(ex+(cx-ex)*k,ey+(cy-ey)*k,ez+(cz-ez)*k); eagle.rotation.x = 0.7*(1-k); }
       if(A.t>0.9 && !A.whistled){ A.whistled = true; A.tg.flee = 3.2; tone(2100,0.18,{to:1400,type:'square',vol:0.045}); }
     }
   }
+  if(eagleLast){ const vx = eagle.position.x-eagleLast.x, vz = eagle.position.z-eagleLast.z;
+    if(vx*vx+vz*vz>1e-6){ const ty = Math.atan2(-vx,-vz); let d = ty-eagleYaw; d = Math.atan2(Math.sin(d),Math.cos(d)); eagleYaw += d*Math.min(1,dt*(eagleAtk ? 8 : 4)); } }
+  else{ eagleYaw = Math.atan2(-26*Math.cos(time*0.22),18*Math.sin(time*0.22)); }
+  eagleLast = {x:eagle.position.x,z:eagle.position.z}; eagle.rotation.y = eagleYaw;
   eagleT += dt; if(eagleT>3) bookAdd(['f_adler']);
 }
 function addSeesaw(z,lx){ const th = add('seesaw',lx,z); th.plank.rotation.x = SW_PHI; }   // the end facing the rider starts low
@@ -2160,7 +2202,7 @@ function addGame(z,dist){   // deer dash across the path, a hunter strolls over
   }
 }
 function addWalker(z,dist){
-  const pool = ['cow']; if(on('sheep')) pool.push('sheep','goat'); if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
+  const pool = ['cow']; if(on('sheep')){ pool.push('sheep'); if(gate('goat')) pool.push('goat'); } if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
   const dir = rnd()<0.5 ? -1 : 1, pick = rnd(), kind = pick<0.1 && on('bull') ? 'bull' : pool[Math.floor(pick*pool.length)%pool.length];
   const walker = add(kind,-dir*3.2,z);          // wartet am Wegrand, innerhalb vom Zaun
   walker.vx = dir*PACE[kind]*(0.85+rnd()*0.3);
@@ -2648,7 +2690,7 @@ function update(dt){
   eagleTick(dt);
   if(state==='run'){   // collection book: animals that come into view, plant zones that are ridden through
     for(const t of things){ const id = BOOKK[t.kind]; if(id && !bookSeen.has(id) && t.g && t.g.position.z>-18 && t.g.position.z<4) bookAdd([id]); }
-    if(descending()) for(let n=0;n<4;n++) if(ZONEFLORA[n].some(i=>!bookSeen.has(i)) && floraOn(n)) bookAdd(ZONEFLORA[n]);
+    if(descending()) for(let n=0;n<4;n++) if(zoneFlora(n).some(i=>!bookSeen.has(i)) && floraOn(n)) bookAdd(zoneFlora(n));
   }
   for(const c of clouds){ c.position.x += dt*0.8; if(c.position.x>90) c.position.x = -90; }
   for(let i=things.length-1;i>=0;i--){
@@ -2795,6 +2837,7 @@ function update(dt){
     if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
     try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
     tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
+    wins++; try{ localStorage.setItem('almradl-wins',wins); }catch{}
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
     showMenu(record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!',`Geschafft! Fahrt ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\n≙ Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks, Kisten, Hütten ${points}${played<5 ? `\nDie nächste Fahrt ist schwerer.` : ''}${nextTrick()}`);
     $('tilt').textContent = (played<5 ? 'Nächste Fahrt' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächste Fahrt' : 'Nochmal')+' mit Wischen';
@@ -3053,7 +3096,7 @@ const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THRE
 banner.position.set(0,6.1,0); finishArch.add(banner);
 
 // Almhütten als Etappenziele im Abstieg: Bogen über der Strecke plus Hütte am Rand; wer durchfährt, bekommt Punkte und ein Herz zurück
-const huts = HUT_D.map(()=>{
+const huts = HUT_D.map((_,hi)=>{
   const g = new THREE.Group(); g.visible = false; scene.add(g);
   for(const px of [-4.2,4.2]) part(g,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
   const b = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,c=>{
@@ -3063,13 +3106,7 @@ const huts = HUT_D.map(()=>{
   })})));
   b.position.set(0,6.1,0); g.add(b);
   const h = new THREE.Group(); h.position.set(8.2,0,-3); h.rotation.y = -0.35; g.add(h);   // the hut beside the road
-  part(h,boxG,0x6e4528,3.4,0.9,2.8,0,0.45,0); part(h,boxG,0x8a5a34,3.4,1.5,2.8,0,1.65,0);   // stone-wood base and plank walls
-  for(const sx of [-1,1]) part(h,boxG,0x7a3b25,1.9,0.14,3.3,sx*0.82,2.85-0,0).rotation.z = -sx*0.5;   // gable roof
-  part(h,boxG,0xf4f7fa,0.5,0.1,3.35,0,3.28,0,false);   // snow on the ridge
-  part(h,boxG,0x4a2f1c,0.7,1.2,0.08,0.6,0.75,1.43,false);   // door
-  part(h,boxG,0xf3d77a,0.6,0.5,0.08,-0.8,1.6,1.43,false);   // lit window
-  part(h,boxG,0x8b8d86,0.4,1.0,0.4,-1.0,3.3,-0.6);   // chimney
-  part(h,boxG,0x8a5a34,1.6,0.08,0.45,0.2,0.45,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,-0.5,0.22,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,0.9,0.22,2.3,false);   // bench
+  buildHut(h,[1,0,2][hi]);
   part(h,cylG,0x6b4a2b,0.05,2.6,0.05,1.9,3.0,0,false); part(h,boxG,0xc8442f,0.7,0.4,0.03,2.25,4.0,0,false);   // flag
   return g;
 });
