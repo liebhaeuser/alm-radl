@@ -146,3 +146,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 11.12. 18:15 spin from elevated surfaces only after a real jump (no trick time when rolling off decks)
 - 13.12. apple glow now bent with the world (did not follow the apples in the distance)
 - 14.12. marmot '!' removed; new wildlife chamois, ibex, golden eagle; Sammelbuch page (23 entries: animals by sighting, plants by altitude zone, edelweiss by pickup)
+- 14.12. 'Lieferung' renamed to 'Botenfahrt' in goal and menu texts
