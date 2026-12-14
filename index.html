@@ -1605,13 +1605,15 @@ loadBest();
 let saved = 0, shown = 0;
 try{ saved = Number(localStorage.getItem('almradl-pts')) || 0; }catch{}
 const TRICKS = [['wheelie','Wheelie',60],['frei','Freihändig',200],['spin','Drehung',350],['salto','Salto',500],['back','Rückwärtssalto',1000]];
+const TRICKHOW = {wheelie:'Zweimal schnell hoch wischen',frei:'Im Rampensprung runter wischen',spin:'In der Luft seitlich wischen',salto:'Im Rampensprung hoch wischen',back:'Nach Freihändig zweimal runter wischen'};
 const runPoints = () => Math.floor(dist/5)+apples*3+points;
 const unlocked = k => saved+runPoints() >= TRICKS.find(t=>t[0]===k)[2];
 function checkUnlock(){
   const n = TRICKS.filter(t=>saved+runPoints()>=t[2]).length;
-  if(n>shown){ if(state==='run'){ pop('Neuer Trick: '+TRICKS[n-1][1]+'!',2200); SFX.trick(); } shown = n; }
+  if(n>shown){ if(state==='run'){ pop('Neuer Trick: '+TRICKS[n-1][1]+'! '+TRICKHOW[TRICKS[n-1][0]],3800); SFX.trick(); } shown = n; }
 }
 function trickDone(){   // several tricks in one jump earn a combo bonus
+  mp('trick',1);
   if(comboN>0){ const b = 50*comboN; points += b; setTimeout(()=>pop('Kombi +'+b,900),350); }
   comboN++;
 }
@@ -1667,13 +1669,13 @@ function powBlocked(lx,z,self){   // true if something solid is, or could be, in
   }
   return false;
 }
-const FEATS = {seesaw:35,flock:45,sheep:60,tree:60,gate:80,stone:80,hiker:100,game:90,hunter:100,brook:110,ditch:120,bull:150,stag:150,logbridge:150,hikerdog:180,tractor:200,narrow:250,trailer:300,can:70,crate:95,milk:160};
+const FEATS = {seesaw:70,flock:80,sheep:90,tree:90,gate:110,stone:110,hiker:130,game:120,hunter:130,brook:140,ditch:150,bull:300,stag:300,logbridge:200,hikerdog:240,tractor:400,narrow:400,trailer:600,can:100,crate:130,milk:260};
 const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer','milk'];
 let enabled = {}, unlockAt = {}, curDist = 0, lastKinds = new Set();
 const on = f => enabled[f] && curDist>unlockAt[f];
 function newCast(seed){
   const r = seeded(seed+4); enabled = {}; unlockAt = {};
-  for(const f in FEATS){ enabled[f] = r()<0.8; unlockAt[f] = FEATS[f]*(0.6+r()*0.9); }
+  for(const f in FEATS){ enabled[f] = r()<0.8; unlockAt[f] = FEATS[f]*(0.8+r()*0.4); }
   const order = MOVERS.slice();   // only some of the moving things show up in a run
   for(let i=order.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [order[i],order[j]] = [order[j],order[i]]; }
   const keep = new Set(order.slice(0,3+Math.floor(r()*3)));
@@ -1697,7 +1699,7 @@ function powerTick(dt){
 }
 const POWERS = [null,['Magnet','🧲'],['Sprungschuhe','🦘'],['Schutzschild','🛡'],['Rückenwind','💨']];
 function takePower(v){
-  if(v===1) magnetT = 12; else if(v===2) shoesT = 10; else if(v===4){ boostT = 5; SFX.boost(); } else { shield = 20; shieldHits = 3; }   // the shield takes up to 3 hits
+  if(v===1) magnetT = 12; else if(v===2) shoesT = 10; else if(v===4){ boostT = 5; SFX.boost(); } else { shield = 15; shieldHits = 2; }   // the shield takes up to 2 hits
   pop(POWERS[v][1]+' '+POWERS[v][0],1100); if(v!==4) SFX.trick(); mp('power',1);
 }
 const MPOOL = [
@@ -1706,6 +1708,7 @@ const MPOOL = [
   {id:'log',t:'Balanciere {n}-mal über Baumstämme',g:[1,1,2],k:'sum'},
   {id:'power',t:'Sammle {n} Power-ups',g:[2,3,3],k:'sum'},
   {id:'seesaw',t:'Fahre {n}-mal über die Wippe',g:[2,3,3],k:'sum'},
+  {id:'trick',t:'Tricks in der Luft: {n}',g:[1,2,3],k:'sum'},
 ];
 const dayKey = (()=>{ const d = new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); })();
 const MTODAY = (()=>{ const r = seeded(dayKey), pool = MPOOL.slice(), out = [];
@@ -1714,15 +1717,15 @@ let mstate = {d:dayKey,p:{},done:{}};
 try{ const m = JSON.parse(localStorage.getItem('almradl-m')||'null'); if(m && m.d===dayKey) mstate = m; }catch{}
 function saveM(){ try{ localStorage.setItem('almradl-m',JSON.stringify(mstate)); }catch{} }
 function renderMissions(){
-  $('missions').innerHTML = '<div class="mh"><b>Aufgaben heute</b> <span class="mn">(je +50 Punkte)</span></div>'+MTODAY.map(m=>`<div class="mr"><span class="mc">${mstate.done[m.id]?'✅':'▫️'}</span><span class="mt">${m.t.replace('{n}',m.goal)}${mstate.done[m.id]?'':` <span class="mn">(${Math.min(m.goal,Math.floor(mstate.p[m.id]||0))}/${m.goal})</span>`}</span></div>`).join('');
+  $('missions').innerHTML = '<div class="mh"><b>Aufgaben heute</b> <span class="mn">(je +100 Punkte)</span></div>'+MTODAY.map(m=>`<div class="mr"><span class="mc">${mstate.done[m.id]?'✅':'▫️'}</span><span class="mt">${m.t.replace('{n}',m.goal)}${mstate.done[m.id]?'':` <span class="mn">(${Math.min(m.goal,Math.floor(mstate.p[m.id]||0))}/${m.goal})</span>`}</span></div>`).join('');
 }
 function mp(id,v){
   if(net.race || mstate.done[id]) return;
   const m = MTODAY.find(q=>q.id===id); if(!m) return;
   const old = mstate.p[id]||0; mstate.p[id] = m.k==='sum' ? old+v : Math.max(old,v);
   if(mstate.p[id]>=m.goal){
-    mstate.done[id] = 1; saved += 50; try{ localStorage.setItem('almradl-pts',saved); }catch{}
-    setTimeout(()=>{ pop('✅ Aufgabe geschafft +50',1600); SFX.trick(); },700); saveM(); renderMissions();
+    mstate.done[id] = 1; saved += 100; try{ localStorage.setItem('almradl-pts',saved); }catch{}
+    setTimeout(()=>{ pop('✅ Aufgabe geschafft +100',1600); SFX.trick(); },700); saveM(); renderMissions();
   } else if(m.k==='sum') saveM();
 }
 renderMissions();
@@ -1816,7 +1819,7 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     things.length = n; skip = sk; lastKinds = new Set(); return;
   }
   lastKinds = kinds;
-  if(at*0.6/PROG>35 && at-lastPowerAt>220 && rnd()<0.05){   // power-up in a free lane, at least about 20 s after the previous one
+  if(at*0.6/PROG>35 && at-lastPowerAt>Math.max(220,20*(net.race ? racePace() : pace())) && rnd()<0.05){   // power-up in a free lane, at least about 20 s after the previous one (distance scales with speed)
     const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
     const v = 1+Math.floor(rnd()*4), pr = rnd(); if(free.length){ const th = add('power',free[Math.floor(pr*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
   }
@@ -1832,7 +1835,7 @@ function addAmbient(z){   // very rarely an animal stands in the meadow beside t
 function spawnRow0(z,at){
   const dist = at*0.6/PROG+tierK()*100; curDist = dist;
   if(descending() && HUT_D.some(d=>Math.abs(at*0.6-d)<9)) return;   // keep the road in front of a hut free   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
-  const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, hard = Math.min(dist/800,1);
+  const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, hard = Math.min(dist/1200,1);
   let free = Math.floor(rnd()*3);
   { const slow = i => things.some(t=>t.vz<0 && (t.kind==='tractor'||t.kind==='trailer'||t.kind==='milk') && t.g.position.z>z && t.g.position.z<z+60 && Math.abs(t.g.position.x-lanes[i])<1.3);   // a slow vehicle ahead of this row would trap the bike in its lane
     if(slow(free)) for(const k of [1,2]){ const f2 = (free+k)%3; if(!slow(f2)){ free = f2; break; } } }
@@ -1856,7 +1859,7 @@ function spawnRow0(z,at){
     if(sec===1 && q<0.07) return addRockGarden(z,free);
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
-  if(dist>30 && rnd()<0.12) return addRamp(z,lanes[free],at);
+  if(dist>30 && rnd()<(unlocked('frei') ? 0.12 : 0.18)) return addRamp(z,lanes[free],at);
   if(!trailLevel && dist>40 && rnd()<0.045 && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; return; }   // a marmot peeks out of its burrow in the middle of the path: dodge or jump
   if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
   let low = false;
@@ -2146,7 +2149,7 @@ const hudC = {};
 function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop] = v; } }   // only touch the DOM when something changed
 function hud(){
   checkUnlock();
-  const running = wheelie ? Math.round(held*20) : 0;
+  const running = wheelie ? Math.min(60,Math.round(held*6)) : 0;
   hudSet('trick','textContent',(points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '');
   hudSet('pw','innerHTML',(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
   if(net.race){
@@ -2295,7 +2298,7 @@ function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; big = true; d
 // Tricks: Wheelie zählt 20 Punkte pro Sekunde und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
   if(!wheelie) return;
-  const n = Math.round(held*20); wheelie = 0; held = 0;
+  const n = Math.min(60,Math.round(held*6)); wheelie = 0; held = 0;
   if(!n) return;
   if(clean){ points += n; pop(`Wheelie +${n}`); SFX.trick(); } else { pop('Punkte weg'); SFX.lost(); }
 }
@@ -2318,14 +2321,14 @@ function jump(){
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
   if(wheelie){ stopWheelie(true); lastJump = -9; if(canJump()){ vy = jv(); duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
-  if(time-lastJump<0.3 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
+  if(time-lastJump<0.45 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
   if(canJump()){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; } }   // from the deck tricks are possible
   else jumpBuf = performance.now();   // tapped a moment too early: jump as soon as we land
 }
 function crouch(){
   if(state!=='run') return;
   if(highUp()){
-    if(didFree && !didFlip && unlocked('back') && time-lastDown<0.6){ free = -1; didFlip = true; flip = 0; flipDir = 1; }   // zweimal: Rückwärtssalto
+    if(didFree && !didFlip && unlocked('back') && time-lastDown<0.9){ free = -1; didFlip = true; flip = 0; flipDir = 1; }   // zweimal: Rückwärtssalto
     else if(!didFree && unlocked('frei')){ didFree = true; free = 0; lastDown = time; }   // einmal: freihändig
     return;
   }
@@ -2376,7 +2379,7 @@ async function start(wanted){
   state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
   if(!resuming){ startArch.position.z = startArch.userData.z; startArch.visible = true; }
 }
-const RANKS = [[0,'Lehrling'],[500,'Bote'],[2000,'Lieferant'],[5000,'Senner'],[12000,'Alm-Meister']];
+const RANKS = [[0,'Lehrling'],[600,'Bote'],[2500,'Lieferant'],[7000,'Senner'],[15000,'Bergbauer'],[30000,'Alm-Meister']];
 function rankLine(){   // rank from total points + stamp card of finished deliveries
   let i = 0; while(i<RANKS.length-1 && saved>=RANKS[i+1][0]) i++;
   let st = 0; try{ st = Math.min(5,+localStorage.getItem('almradl-stamps')||0); }catch{}
@@ -2429,7 +2432,7 @@ addEventListener('keyup',e=>keys[e.key]=false);
 function update(dt){
   // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
   time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(1+0.4*boostK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(1+0.3*boostK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
@@ -2563,7 +2566,7 @@ function update(dt){
       if(magnetT>0 && !t.high && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);   // magnet pulls apples in
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
         const a0 = apples; apples += boostT>0 ? 2 : 1; mp('apples',boostT>0 ? 2 : 1); gone = true; SFX.apple();
-        if(Math.floor(apples/60)>Math.floor(a0/60) && lives<3){ lives++; pop('+ ❤'); }
+        if(Math.floor(apples/40)>Math.floor(a0/40) && lives<3){ lives++; pop('+ ❤'); }
       }
     } else if(t.kind==='power'){
       t.g.rotation.y += dt*2.5; p.y = 1.0;
@@ -2597,7 +2600,7 @@ function update(dt){
         if(Math.abs(p.x-x)<1.1){ t.flew = true; if(t.boost) leap(); else { vy = 1.5; duck = 0; } }
       }
       // bei den ersten zwei Rampen zeigt ein Pfeil, wann man wischen muss
-      if(!t.used && !t.hinted && hints<2 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; pop('⬆',450); }
+      if(!t.used && !t.hinted && hints<3 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; pop('⬆',900); }
     } else if(t.kind==='logbridge'){
       gone = p.z-(t.len||LOGLEN)>10;
     } else if(t.kind==='deck'){
@@ -2649,7 +2652,7 @@ function update(dt){
     try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
     tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-    showMenu(record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!',`Geschafft! Botenfahrt ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})${played<5 ? `\nDie nächste Botenfahrt ist schwerer.` : ''}${nextTrick()}`);
+    showMenu(record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!',`Geschafft! Botenfahrt ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\n≙ Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks, Kisten, Hütten ${points}${played<5 ? `\nDie nächste Botenfahrt ist schwerer.` : ''}${nextTrick()}`);
     $('tilt').textContent = (played<5 ? 'Nächste Botenfahrt' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächste Botenfahrt' : 'Nochmal')+' mit Wischen';
   }
   else if(lives===0){
@@ -2658,7 +2661,7 @@ function update(dt){
     if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
     bike.visible = true;
     const rp = runPoints(); bank();
-    showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : m>=500 ? 'Gut gefahren!' : 'Gestürzt!') : record?'Neuer Rekord!':'Geschafft',`${m} m${descending() ? `, noch ${DESC-m} m bis ins Tal` : ''}, ${apples} Äpfel, ${rp} Punkte (gesamt ${saved}). Beste Strecke: ${best} m.${nextTrick()}`);
+    showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : m>=500 ? 'Gut gefahren!' : 'Gestürzt!') : record?'Neuer Rekord!':'Geschafft',`${m} m${descending() ? `, noch ${DESC-m} m bis ins Tal` : ''}, ${apples} Äpfel, ${rp} Punkte (Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks ${points}; gesamt ${saved}). Beste Strecke: ${best} m.${nextTrick()}`);
     $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
   }
 }
@@ -2876,7 +2879,7 @@ function finish(){
 function result(){
   const a = net.myTime, b = net.otherTime, tie = Math.abs(a-b)<0.05;
   if(a<b){ SFX.win(); SFX.cheer(); }
-  screenText(tie?'Unentschieden!':a<b?'Gewonnen! 🏆':'Knapp daneben',`Du: ${seconds(a)} · Mitspieler: ${seconds(b)} · 🍎 ${apples} · ⭐ ${points}`);
+  screenText(tie?'Unentschieden!':a<b?'Gewonnen! 🏆':'Knapp daneben',`Du: ${seconds(a)} · Mitspieler: ${seconds(b)} · 🍎 ${apples}`);
   note(net.otherReady?'Dein Mitspieler will eine Revanche.':''); labels('Revanche'); view('ready');
 }
 
