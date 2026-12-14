@@ -153,3 +153,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. Goats (4 coats, in book, 24 entries), puddles redrawn with working ripples and water spray left/right, apples on the bridge cast their shadow on the deck
 - 14.12. 'Botenfahrt' shortened to 'Fahrt'
 - 14.12. Puddle only slows (no damage), goats nibble, Sammelbuch shows free Wikimedia Commons photos with credits, hens on the bridge marked orange and larger
+- 14.12. nachts: seltene Tiermarken (Sterne im Sammelbuch), Tiere grasen, Murmeltier kommt von der Wiese ins Loch, Adler stößt auf Murmeltier, Wikipedia-Link im Sammelbuch
