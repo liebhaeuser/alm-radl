@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Alm-Radl</title>
-<meta name="claude:search" content="Alm-Radl ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
+<title>Alm-X-Press</title>
+<meta name="claude:search" content="Alm-X-Press ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -27,6 +27,7 @@ button{font:700 17px system-ui,sans-serif;border:0;border-radius:12px;padding:13
 button.alt{background:#2f6b45}
 #pause,#mute{padding:0;background:#fffaf0e6;color:#1d2b1f;border-radius:999px;box-shadow:0 1px 4px #0003;min-width:44px;min-height:44px;margin-left:10px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
 #mute{pointer-events:auto}
+#splash{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));text-align:center;cursor:pointer;background:linear-gradient(#14301e99 0,#14301e00 38%,#14301e00 62%,#14301eaa 100%);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#splash[hidden]{display:none}#splash h1{margin:0;font-size:clamp(40px,11vw,76px);line-height:1;color:#fffaf0;letter-spacing:1px;text-shadow:0 3px 0 #2d5a27,0 6px 16px #0008}#splash p{margin:6px 0 0;font-size:clamp(14px,3.6vw,20px);color:#fffaf0;text-shadow:0 2px 8px #000a}#splash button{font-size:clamp(18px,4.5vw,24px);padding:14px 38px;border-radius:30px;pointer-events:none;animation:spl 1.6s ease-in-out infinite}#splash small{display:block;margin-top:8px;color:#fffaf0cc;font-size:13px;text-shadow:0 1px 4px #000a}@keyframes spl{50%{transform:scale(1.06)}}@media (max-height:420px){#splash h1{font-size:40px}#splash p{margin-top:2px;font-size:14px}#splash button{padding:9px 30px;font-size:18px}#splash small{display:none}}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2b1f66;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
 #card{background:#fffaf0;border-radius:22px;padding:20px;max-width:340px;width:100%;max-height:calc(100% - 8px);overflow:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #card h1{margin:0;font-size:30px}
@@ -56,8 +57,9 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 <canvas id="rain"></canvas><div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div>
 <div id="pw"></div><div id="flash"></div><div id="big" role="status" aria-live="polite"></div><div id="trick"></div>
 <div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><div id="booklist"></div></div></div>
+<div id="splash" hidden><div><h1>Alm-X-Press</h1><p>Mit dem Rad von der Alm ins Tal</p></div><div><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small></div></div>
 <div id="menu"><div id="card">
-  <h1 id="title">Alm-Radl</h1>
+  <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
   <p id="text">Liefere die 3 Kisten vom Rad ins Tal: Weich Hindernissen aus, sammle Äpfel. Wischen: springen, ducken, lenken.</p>
   <div id="lobby" hidden>
@@ -1124,6 +1126,8 @@ const KINDS = {
     part(up,ballG,0x9a7b55,0.55,0.8,0.5,0,0.5,-0.05,false); part(up,ballG,0xd6b98a,0.35,0.5,0.2,0,0.45,0.12,false);
     part(up,ballG,0xa88660,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xd8c3a0,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
     for(const sx of [-1,1]){ part(up,ballG,0x8a6d4a,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0x8a6d4a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
+    up.rotation.order = 'YXZ'; const legs = [];
+    for(const [lx,ly] of [[-0.17,0.28],[0.17,0.28],[-0.17,0.78],[0.17,0.78]]){ const lg = new THREE.Group(); lg.position.set(lx,ly,0.12); part(lg,cylG,0x8a6d4a,0.1,0.42,0.1,0,0,0.2,false).rotation.x = Math.PI/2; part(lg,ballG,0x6e5538,0.13,0.1,0.15,0,0,0.43,false); lg.visible = false; lg.userData.leg = true; up.add(lg); }
     up.scale.set(1.3,1.3,1.3);
     g.userData.extra = [up];
   }},
@@ -2323,7 +2327,9 @@ function update(dt){
         t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.1+t.phase)*0.25*t.mk; t.up.position.x = 0;
         if(t.vo){   // runs over the grass to the hole in the track
           t.up.visible = Math.abs(p.x+t.vo)<7.2; t.up.position.x = t.vo; t.up.position.y = Math.abs(Math.sin(time*14+t.phase))*0.12; t.up.rotation.y = t.vo>0 ? -Math.PI/2 : Math.PI/2;
-        }
+          t.up.rotation.x = 1.15; t.up.position.y = 0.65+Math.abs(Math.sin(time*14+t.phase))*0.08;
+          (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach((lg,i)=>{ lg.visible = true; lg.rotation.x = Math.sin(time*14+t.phase+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*0.6; });
+        } else if(t.up.rotation.x){ t.up.rotation.x = 0; (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach(lg=>lg.visible = false); }
       }
     } else if(t.kind==='token'){
       t.g.rotation.y += dt*2.2; p.y = 1.0;
@@ -2438,7 +2444,7 @@ function view(name){
   $('menu').hidden = false;
 }
 function labels(prefix){ $('tilt').textContent = prefix+' mit Neigen'; $('touch').textContent = prefix+' mit Wischen'; }
-function screenText(title,text){ $('title').textContent = title; $('text').textContent = text; $('rank').textContent = title==='Alm-Radl' ? rankLine() : ''; }
+function screenText(title,text){ $('title').textContent = title; $('text').textContent = text; $('rank').textContent = title==='Alm-X-Press' ? rankLine() : ''; }
 
 const loaded = {};
 const load = url => loaded[url] ||= new Promise((ok,fail)=>{
@@ -2466,7 +2472,7 @@ const DEBUG = new URLSearchParams(location.search).has('debug');
 function log(text){
   if(!DEBUG) return;
   const line = `${(performance.now()/1000).toFixed(1).padStart(6)}  ${text}`;
-  console.log('[Alm-Radl]',line);
+  console.log('[Alm-X-Press]',line);
   $('log').hidden = false; $('log').textContent += line+'\n'; $('log').scrollTop = 1e6;
 }
 // Art eines Wegs ohne Adresse: z. B. "host udp (.local)"
@@ -2515,7 +2521,7 @@ function leave(){
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
   state = 'menu'; reset(); $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
-  screenText('Alm-Radl',''); $('text').innerHTML = INTRO; labels('Start'); note(''); view('main');
+  screenText('Alm-X-Press',''); $('text').innerHTML = INTRO; labels('Start'); note(''); view('main');
 }
 function lobby(){
   screenText('Zu zweit',`Wer zuerst ${FINISH} m schafft, gewinnt. Ein Handy eröffnet das Rennen, das andere tritt bei.`);
@@ -2728,13 +2734,18 @@ $('testA').onclick = ()=>host(0,true);
 $('testB').onclick = ()=>{ join(TEST_CODE,true); autoDrive = true; };
 $('share').onclick = async()=>{
   try{
-    if(navigator.share) await navigator.share({title:'Alm-Radl',text:'Fahr mit mir um die Wette!',url:net.url});
+    if(navigator.share) await navigator.share({title:'Alm-X-Press',text:'Fahr mit mir um die Wette!',url:net.url});
     else { await navigator.clipboard.writeText(net.url); note('Link kopiert.'); }
   }catch{}
 };
 reset();
 const invited = new URLSearchParams(location.search).get('r');
 if(invited){ lobby(); $('code').value = invited; join(invited); history.replaceState(null,'',location.pathname); }
+// Startbildschirm: Fahrerin im Wheelie vor den Bergen, Tippen führt ins Menü
+function splashOn(){ state = 'splash'; $('menu').hidden = true; $('splash').hidden = false; $('hud').style.visibility = 'hidden'; $('pause').style.visibility = 'hidden'; }
+function splashOff(){ if(state!=='splash') return; state = 'menu'; $('splash').hidden = true; $('menu').hidden = false; $('hud').style.visibility = ''; $('pause').style.visibility = ''; try{ SFX.beep(false); }catch{} }
+$('splash').onclick = splashOff;
+if(!invited) splashOn();
 let last = performance.now(), tsK = 0, fwK = 1;   // tsK: how much the rider is balancing in place (track stand) while the 3-2-1 runs
 let slowAcc = 0, slowCnt = 0;
 renderer.setAnimationLoop(now=>{
@@ -2751,10 +2762,12 @@ renderer.setAnimationLoop(now=>{
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);
-  nose += ((wheelie ? 0.8 : 0)-nose)*Math.min(1,dt*12);
+  const sp = state==='splash';
+  if(sp){ const tt0 = now/1000; pedal(tt0*4.2); for(let i=1;i<wheels.length;i++) wheels[i].rotation.x -= 7*dt; wheels[0].rotation.x -= 0.4*dt; }
+  nose += ((sp ? 0.62+0.04*Math.sin(now/1000*1.7) : wheelie ? 0.8 : 0)-nose)*Math.min(1,dt*12);
   const turn = flip>=0 ? Math.PI*2*Math.min(1,flip/0.65) : 0, spin = turn*flipDir, side = Math.sin(turn/2);
   // leicht schräg, sonst sieht man Wheelie und Salto von hinten kaum
-  bike.rotation.y = steerYaw + nose*0.85 + side*0.9 + (spinT>=0 ? spinDir*Math.PI*2*Math.min(1,spinT/0.7) : 0);
+  bike.rotation.y = steerYaw + nose*0.85 + (sp ? -0.5+0.1*Math.sin(now/1000*0.9) : 0) + side*0.9 + (spinT>=0 ? spinDir*Math.PI*2*Math.min(1,spinT/0.7) : 0);
   tsK += ((state==='count' && !resuming ? 1 : 0)-tsK)*Math.min(1,dt*6);
   const tt = now/1000;
   standK = tsK;
@@ -2766,7 +2779,7 @@ renderer.setAnimationLoop(now=>{
   bike.position.y += 1-Math.cos(spin);
   bike.position.z -= Math.sin(spin)*Math.cos(bike.rotation.y);
   spread += ((free>=0 && free<0.5 ? 1 : 0)-spread)*Math.min(1,dt*14);
-  rider.rotation.x += ((duck>0?-1.1:wheelie>0?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
+  rider.rotation.x += ((duck>0?-1.1:wheelie>0||sp?-0.4:spread>0.05?0.2:0)-rider.rotation.x)*Math.min(1,dt*20);
   rider.rotation.x -= 0.12*tsK; rider.position.y = 1.15+0.1*tsK; rider.position.z = 0.18-0.02*tsK;   // track stand: rider stands up on the pedals
   arms();
   bike.rotation.x = Math.max(-0.25,Math.min(0.3,vy*0.025))+hill*0.1+nose+spin;
@@ -2779,6 +2792,7 @@ renderer.setAnimationLoop(now=>{
   camera.fov = baseFov+9*boostK; camera.updateProjectionMatrix?.();
   camera.position.set(x*0.55-cs*0.35 + 2.4*tsK, 3.9+camLift - 0.6*tsK, 6.5 - 1.2*tsK);
   camera.lookAt((x*0.55+cs*1.6)*k1 + x*tsK, (1+camLift*0.9)*k1 + 1.1*tsK, -8*k1);
+  if(sp){ camera.fov = innerWidth<innerHeight ? 66 : 42; camera.updateProjectionMatrix?.(); camera.position.set(0.7,1.5,6.6); camera.lookAt(0,1.45,0); }
   renderer.render(scene,camera);
 });
 window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed}; }};
