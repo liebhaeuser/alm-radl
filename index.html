@@ -35,7 +35,7 @@ button.alt{background:#2f6b45}
 @media (max-height:420px){#card{padding:10px 16px;gap:6px;max-width:460px;font-size:14px}#card h1{font-size:22px}#card button{padding:9px}}
 #card p{margin:0}
 #levels{display:flex;gap:8px}#levels button{flex:1;background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:9px}#levels button.on{background:#2f6b45;color:#fff}
-#book{position:fixed;inset:0;z-index:20;background:#fffaf0;overflow:auto;-webkit-overflow-scrolling:touch}#book[hidden]{display:none}#bookin{max-width:560px;margin:0 auto;padding:calc(max(12px,env(safe-area-inset-top)) + 4px) 14px 40px;box-sizing:border-box}#bookhead{display:flex;align-items:center;justify-content:space-between;gap:10px}#bookhead h2{margin:0;font:800 22px system-ui,sans-serif}#bookhead button{width:auto;padding:8px 18px}#bookcnt{color:#456;font:600 14px system-ui,sans-serif;margin:6px 0 4px}.bkh{margin:14px 0 6px;font:800 15px system-ui,sans-serif;color:#2f6b45}.bk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e6dcc4;border-radius:14px;padding:9px 11px;margin:6px 0;font:14px/1.35 system-ui,sans-serif;text-align:left}.bk .ic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#e9dcc0}.bk b{display:block;font-size:15px}.bk small{display:block;color:#6a6a5a;margin-top:2px}.bk.lock{opacity:.6;background:#f1ece0}
+#book{position:fixed;inset:0;z-index:20;background:#fffaf0;overflow:auto;-webkit-overflow-scrolling:touch}#book[hidden]{display:none}#bookin{max-width:560px;margin:0 auto;padding:calc(max(12px,env(safe-area-inset-top)) + 4px) 14px 40px;box-sizing:border-box}#bookhead{display:flex;align-items:center;justify-content:space-between;gap:10px}#bookhead h2{margin:0;font:800 22px system-ui,sans-serif}#bookhead button{width:auto;padding:8px 18px}#bookcnt{color:#456;font:600 14px system-ui,sans-serif;margin:6px 0 4px}.bkh{margin:14px 0 6px;font:800 15px system-ui,sans-serif;color:#2f6b45}.bk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e6dcc4;border-radius:14px;padding:9px 11px;margin:6px 0;font:14px/1.35 system-ui,sans-serif;text-align:left}.bk .ic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#e9dcc0}.bk b{display:block;font-size:15px}.bk small{display:block;color:#6a6a5a;margin-top:2px}.bk.lock{opacity:.6;background:#f1ece0}.bk .ic.ph{position:relative;overflow:hidden;width:88px;height:66px;border-radius:10px}.bk .ic.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bk small.cr{font-size:11px;color:#8a8a7a}.bk small.cr a{color:#5a7d63}
 #tricks{color:#2f6b45;font:600 15px system-ui,sans-serif;text-align:center;padding:12px 4px}
 [hidden]{display:none!important}
 button.duo{background:#e9dcc0;color:#2f6b45}
@@ -1668,6 +1668,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
     r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transparent:true,opacity:0.7,depthWrite:false}));   // marks hens on the bridge: they have to be jumped
 const haloMat = bendable(new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false}));   // bent with the world like the apples, otherwise it drifts away from them
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999;
@@ -1715,13 +1716,13 @@ function newCast(seed){
 let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.random;   // fog comes by distance (metres) from a seeded generator
 
 // ---------- Power-ups und Tagesaufgaben ----------
-let boostT = 0, boostK = 0, magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
+let slowT = 0, boostT = 0, boostK = 0, magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
 const canJump = () => y<=floorY+0.001 || (vy<=0 && time-lastGround<0.14 && y<floorY+1.2);   // coyote time: a jump still works a moment after leaving a ramp or edge
 const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
 const shieldMesh = new THREE.Mesh(ballG,new THREE.MeshBasicMaterial({color:0x6fc3ff,transparent:true,opacity:0.26,depthWrite:false}));
 shieldMesh.scale.set(1.8,2.2,3.0); shieldMesh.position.set(0,1.0,0); shieldMesh.visible = false; bike.add(shieldMesh);
 function powerTick(dt){
-  boostT = Math.max(0,boostT-dt); boostK += ((boostT>0 ? 1 : 0)-boostK)*Math.min(1,dt*(boostT>0 ? 3 : 2));
+  slowT = Math.max(0,slowT-dt); boostT = Math.max(0,boostT-dt); boostK += ((boostT>0 ? 1 : 0)-boostK)*Math.min(1,dt*(boostT>0 ? 3 : 2));
   magnetT = Math.max(0,magnetT-dt); { const sh0 = shoesT; shoesT = Math.max(0,shoesT-dt); if(sh0>0 && shoesT===0 && y>0.05) shoesT = 0.05; } shield = Math.max(0,shield-dt);
   shieldMesh.visible = shield>0 && (shield>3 || Math.floor(shield*6)%2===0);
   shieldFlash = Math.max(0,shieldFlash-dt);
@@ -1967,7 +1968,7 @@ function addRamp(z,lx,at){
     const len = Math.ceil((v*0.86+25)/4)*4, start = 9.84;   // Absprung bei 0.84, Steg beginnt 9 danach
     addDeck(lx,z-start,len,on('narrow') && rnd()<0.4);   // später auch schmale Stege: nur 1 m breit
     for(let d=v*0.86+4; d<len+6; d+=3.5) { const ap = add('apple',lx,z-0.84-d,DECK_H+0.9); ap.high = true; ap.g.userData.blob.position.y = 0.03-0.9; }
-    if(on('flock')) for(let e=v*0.86+9; e<len-5; e+=13+rnd()*6){ if(rnd()<0.7){ const h = add(rnd()<0.25 ? 'rooster' : 'hen',lx,z-start-e,DECK_H); h.base = DECK_H; h.amb = true; } }   // hens up on the deck: jump them
+    if(on('flock')) for(let e=v*0.86+9; e<len-5; e+=13+rnd()*6){ if(rnd()<0.7){ const h = add(rnd()<0.25 ? 'rooster' : 'hen',lx,z-start-e,DECK_H); h.base = DECK_H; h.amb = true; h.g.scale.setScalar(1.3); { const pm = new THREE.Mesh(ballG,henRingMat); pm.scale.set(1.5,0.03,1.5); pm.position.y = 0.05; pm.renderOrder = 0; h.g.add(pm); } } }   // hens up on the deck: jump them
     deckLane = lx; deckEnd = at+start+len+16; skip = 0;
   } else { const lm = add('landmark',lx,z-0.84-(net.race?racePace():speed)*0.86-1.5,0.001); lm.amb = true; }   // landing zone marker on the ground
 }
@@ -2029,9 +2030,40 @@ function bookAdd(ids){
   nw.forEach(i=>bookSeen.add(i)); try{ localStorage.setItem('almradl-book',JSON.stringify([...bookSeen])); }catch{}
   pop('📖 Neu im Sammelbuch: '+(nw.length>1 ? nw.length+' Pflanzen' : BOOK.find(b=>b.id===nw[0]).n),1300); bookBtn();
 }
+// Real photos from Wikimedia Commons (free licences), loaded only for discovered entries; if loading fails the emoji / colour dot stays
+const BOOKIMG = {
+  f_murmel:['071_Wild_marmot_at_Grand_Muveran_Nature_Reserve_Photo_by_Giles_Laurent.jpg','Giles Laurent','CC BY-SA 4.0'],
+  f_gams:['064_Wild_Chamois_Parc_régional_Chasseral_Photo_by_Giles_Laurent.jpg','Giles Laurent','CC BY-SA 4.0'],
+  f_steinbock:['003_Wild_Alpine_Ibex_Sunset_Creux_du_Van_Mont_Racine_Photo_by_Giles_Laurent.jpg','Giles Laurent','CC BY-SA 4.0'],
+  f_adler:['015_Wild_Golden_Eagle_in_flight_at_Pfyn-Finges_(Switzerland)_Photo_by_Giles_Laurent.jpg','Giles Laurent','CC BY-SA 4.0'],
+  f_reh:['Chevreuil(brocard)-HAYE_sylvain.jpg','Sylvouille','CC BY-SA 1.0'],
+  f_hirsch:['Cervus_elaphus_Luc_Viatour_6.jpg','Lviatour','CC BY-SA 3.0'],
+  f_kuh:['Melchsee-Frutt_Kuh.jpg','Ikiwaner','CC BY-SA 3.0'],
+  f_ziege:['Hausziege_04.jpg','Armin Kübelbeck','CC BY-SA 3.0'],
+  f_schaf:['Schafe_Bergweide.jpg','Georg Mittenecker','CC BY-SA 2.5'],
+  edel:['Alpen_Edelweiß,_Leontopodium_alpinum_2.JPG','Friedrich Böhringer','CC BY-SA 2.5'],
+  frue:['Gentiana_verna_(1).JPG','Philipp Weigell','CC BY 3.0'],
+  aster:['Aster-alpinus.JPG','','CC BY-SA 3.0'],
+  gent:['KochscherEnzian.jpg','','CC BY-SA 3.0'],
+  arnica:['Arnica_montana_180605.jpg','Bernd Haynold','CC BY-SA 2.5'],
+  kuh:['Pulsatilla_alpina_(1).JPG','Philipp Weigell','CC BY 3.0'],
+  silber:['Carlina_acaulis_160907.jpg','Bernd Haynold','CC BY-SA 3.0'],
+  verg:['Myosotis_alpestris.jpg','','CC BY-SA 3.0'],
+  rose:['Rhododendron_ferrugineum_Valais4.JPG','MurielBendel','CC BY-SA 4.0'],
+  troll:['Trollius_europaeus_flower_-_Keila.jpg','Ivar Leidus','CC BY-SA 4.0'],
+  martag:['Lilium_martagon_3_RF.jpg','Robert Flogaus-Faust','CC BY 4.0'],
+  nigri:['Nigritella_nigra_brunkulla.JPG','Photo2222','CC BY-SA 3.0'],
+  butter:['Ranunculus_acris1.jpg','','CC BY-SA 3.0'],
+  marg:['Leucanthemum-vulgare01.jpg','','CC BY-SA 3.0'],
+  gera:['Kakost_1.jpg','Karelj','Public domain']
+};
+const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bookRender(){
   const row = b => { const got = bookSeen.has(b.id), ic = b.e ? b.e : '✿';
-    return '<div class="bk'+(got?'':' lock')+'"><span class="ic"'+(b.c&&got ? ' style="background:'+b.c+'"' : '')+'>'+(got ? ic : '?')+'</span><span><b>'+(got ? b.n : '???')+'</b>'+(got ? b.f+'<small>'+b.w+'</small>' : '<small>Fundort: '+b.w+'</small>')+'</span></div>'; };
+    const im = got && BOOKIMG[b.id], file = im && im[0];
+    const photo = im ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width=240" alt="'+esc(b.n)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+    const credit = im ? '<small class="cr">Foto: '+(im[1] ? esc(im[1]) : 'siehe Dateiseite')+' · '+im[2]+' · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener">Wikimedia Commons</a></small>' : '';
+    return '<div class="bk'+(got?'':' lock')+'"><span class="ic'+(im?' ph':'')+'"'+(b.c&&got ? ' style="background:'+b.c+'"' : '')+'>'+(got ? ic : '?')+photo+'</span><span><b>'+(got ? b.n : '???')+'</b>'+(got ? b.f+'<small>'+b.w+'</small>'+credit : '<small>Fundort: '+b.w+'</small>')+'</span></div>'; };
   const fa = BOOK.filter(b=>b.id.startsWith('f_')), fl = BOOK.filter(b=>!b.id.startsWith('f_'));
   document.getElementById('bookcnt').textContent = bookSeen.size+' von '+BOOK.length+' entdeckt';
   document.getElementById('booklist').innerHTML = '<h3 class="bkh">Tiere</h3>'+fa.map(row).join('')+'<h3 class="bkh">Pflanzen</h3>'+fl.map(row).join('');
@@ -2092,7 +2124,8 @@ function alive(t,moving){
   if(t.head){
     const rate = t.limbs[0]?.userData.rate || 3;
     const bird = t.kind==='hen'||t.kind==='rooster';
-    const goal = moving ? Math.sin(t.walked*rate*2)*(bird?0.25:0.09) : bird ? -0.6*Math.max(0,Math.sin(k*4)) : -0.12+Math.sin(k*0.8)*0.1;   // Hühner picken
+    const nib = t.kind==='goat' && Math.sin(k*0.45)>-0.25;   // goats keep nibbling at whatever is within reach: head down, quick chewing
+    const goal = moving ? Math.sin(t.walked*rate*2)*(bird?0.25:0.09) : bird ? -0.6*Math.max(0,Math.sin(k*4)) : nib ? -0.55+Math.sin(k*11)*0.07 : -0.12+Math.sin(k*0.8)*0.1;   // Hühner picken
     t.head.rotation.z += (goal-t.head.rotation.z)*0.15;
   }
 }
@@ -2167,7 +2200,7 @@ function reset(seed=Date.now()|0){
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
   KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = 110+rainRnd()*130; rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
-  dist = apples = x = y = vy = safe = duck = skip = steer = 0; lives = 3; speed = 11;
+  dist = apples = x = y = vy = safe = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
   shown = TRICKS.filter(t=>saved>=t[2]).length;
@@ -2463,7 +2496,7 @@ addEventListener('keyup',e=>keys[e.key]=false);
 function update(dt){
   // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
   time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(1+0.3*boostK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
@@ -2651,6 +2684,9 @@ function update(dt){
       }
       if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall);
         if(t.kind==='crate'){ const sc = 1+e*0.6; t.g.scale.set(sc,Math.max(0.06,1-e),sc); } else { t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*(t.kind==='can' ? 0.2 : 0.35); } }
+      else if(t.kind==='puddle' || t.kind==='bigpuddle'){   // a puddle never hurts, it only slows the ride down
+        if(!t.slowed && Math.abs(p.z)<0.6 && Math.abs(p.x-x)<sw && y<0.25){ t.slowed = true; slowT = 0.9; }
+      }
       else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : y<(t.base||0)+eh)){
         if(t.kind==='hay' || t.kind==='can' || t.kind==='crate'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,t.kind==='crate' ? 10 : 5,0.5); }   // the stack topples when hit
         hurt();

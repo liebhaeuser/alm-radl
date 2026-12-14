@@ -152,3 +152,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. Balance: wheelie 6/s max 60, features later, wider gesture windows, heart per 40 apples, shield 15 s/2 hits, tailwind +30 %, power-up spacing by speed, 6 ranks, tasks +100 with trick task, trick gestures explained, points breakdown, difficulty ramps over 1200 m
 - 14.12. Goats (4 coats, in book, 24 entries), puddles redrawn with working ripples and water spray left/right, apples on the bridge cast their shadow on the deck
 - 14.12. 'Botenfahrt' shortened to 'Fahrt'
+- 14.12. Puddle only slows (no damage), goats nibble, Sammelbuch shows free Wikimedia Commons photos with credits, hens on the bridge marked orange and larger
