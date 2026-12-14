@@ -759,7 +759,21 @@ function mountains(pts,z,lit,dark,snowline){
   const m = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide}));
   m.frustumCulled = false; range.add(m);
 }
-mountains(ridge(15,42,7),-165,0x9fb3c8,0x8fa3b8,21);   // hohe Felsgipfel mit Schnee
+// Nordkette (Innsbruck) von Süden: steile helle Kalkwand, links Solstein/Frau Hitt, Mitte Seegrube/Hafelekar, rechts Praxmarerkar
+function nordkette(){
+  // [x, Höhe, Breite, Spitzigkeit]: Gipfel von West nach Ost
+  const P = [[-190,36,34,0.55],[-150,41,26,0.6],[-112,44,24,0.55],[-78,49,4.5,1.5],[-52,40,22,0.6],[-14,43,26,0.5],[22,46,22,0.6],[58,41,24,0.55],[96,47,22,0.6],[134,42,26,0.55],[176,44,28,0.5]];
+  const hs = [];
+  for(let x=-190;x<=190;x+=2){
+    let h = 26+2*Math.sin(x*0.11);
+    for(const [c,ph,w,k] of P){ const d = Math.abs(x-c)/w; if(d>=1) continue; h = Math.max(h,26+(ph-26)*Math.pow(1-d,k*0.9+0.3)); }
+    // Karwände: kleine Zacken und Scharten, deterministisch
+    h += 1.6*Math.sin(x*0.9)*Math.sin(x*0.37+1)+0.9*Math.sin(x*2.3+2);
+    hs.push([x,h]);
+  }
+  return hs.map((p,i)=>[p[0],p[1],!!hs[i+1] && hs[i+1][1]>p[1]]);
+}
+mountains(nordkette(),-165,0xc9c6c0,0x959aa3,38);   // Nordkette: heller Kalk, nur leichter Schnee
 mountains(ridge(3,13,4),-148,0x6f9484,0x628576,99);    // bewaldete Vorberge
 const clouds = [];
 const white = new THREE.MeshBasicMaterial({color:0xffffff,fog:false});
