@@ -168,3 +168,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Alm-X-Press: Nordkette jetzt als freigestelltes Panorama-Bild (nordkette.webp, 75 KB) hinter der Szene; gebaute Nordkette bleibt als Fallback
 - Alm-X-Press: Nordkette-Kulisse dunstiger und flacher (weniger ablenkend), alte Dreiecksberge dahinter ausgeblendet
 - Alm-X-Press: Hintergrund vereinfacht: schlichte dunstige Nordkette-Silhouette (Frau Hitt, Hafelekar-Gipfel), Foto-Kulisse entfernt (nordkette.webp nicht mehr benutzt)
+- Alm-X-Press: Hintergrund Variante 17: ruhige Facetten-Berge nur an den Rändern, Mitte frei, entsättigt, leichter Dunst (nach Grafik- und UX-Experten)
