@@ -1869,9 +1869,9 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
     const v = 1+Math.floor(rnd()*4), pr = rnd(); if(free.length){ const th = add('power',free[Math.floor(pr*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
   }
-  if(!net.race){   // animal token: rare (about one or two per run), only for animals already seen in the book
-    const tr = rnd(), tp = rnd(), seen = BOOK.filter(b=>b.id.startsWith('f_') && bookSeen.has(b.id));
-    if(seen.length && at-lastTokenAt>650 && at*0.6/PROG>25 && tr<(tokenN ? 0.012 : 0.03)){
+  if(!net.race){   // animal token: a few per run, only for animals that were seen but are not unlocked yet (3 tokens unlock an animal)
+    const tr = rnd(), tp = rnd(), seen = BOOK.filter(b=>b.id.startsWith('f_') && bookSeen.has(b.id) && (bookStars()[b.id]||0)<3);
+    if(seen.length && at-lastTokenAt>420 && at*0.6/PROG>25 && tr<(tokenN ? 0.02 : 0.05)){
       const fl = (trailLevel ? [-0.9,0,0.9] : lanes3).filter(lx=>!powBlocked(lx,z-3,null));
       if(fl.length){ const an = seen[Math.floor(tp*seen.length)], st = bookStars()[an.id]||0, th = add('token',fl[Math.floor(tp*7.13*fl.length)%fl.length],z-3,1.0,Math.min(3,st+1)); th.animal = an.id; lastTokenAt = at; tokenN++; }
     }
@@ -2046,12 +2046,13 @@ const BOOK = [
 const BOOKK = {marmot:'f_murmel',chamois:'f_gams',ibex:'f_steinbock',roe:'f_reh',stag:'f_hirsch',cow:'f_kuh',sheep:'f_schaf',goat:'f_ziege'};
 const ZONEFLORA = [['frue','aster'],['gent','arnica','kuh','silber','verg','rose'],['troll','martag','nigri'],['butter','marg','gera']];
 let bookSeen = new Set(), eagleT = 0; try{ bookSeen = new Set(JSON.parse(localStorage.getItem('almradl-book')||'[]')); }catch{}
-function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.textContent = '📖 Sammelbuch ('+bookSeen.size+'/'+BOOK.length+')'; }
+function bookDone(){ return BOOK.filter(b=>bookSeen.has(b.id) && (!b.id.startsWith('f_') || (bookStars()[b.id]||0)>=3)).length; }
+function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.textContent = '📖 Sammelbuch ('+bookDone()+'/'+BOOK.length+')'; }
 function bookStars(){ try{ return JSON.parse(localStorage.getItem('almradl-stars')||'{}')||{}; }catch{ return {}; } }
 function bookAdd(ids){
   const nw = ids.filter(i=>!bookSeen.has(i)); if(!nw.length) return;
   nw.forEach(i=>bookSeen.add(i)); try{ localStorage.setItem('almradl-book',JSON.stringify([...bookSeen])); }catch{}
-  pop('📖 Neu im Sammelbuch: '+(nw.length>1 ? nw.length+' Pflanzen' : BOOK.find(b=>b.id===nw[0]).n),1300); bookBtn();
+  pop(nw.length===1 && nw[0].startsWith('f_') ? '👀 '+BOOK.find(b=>b.id===nw[0]).n+' gesichtet – sammle 3 Tiermünzen!' : '📖 Neu im Sammelbuch: '+(nw.length>1 ? nw.length+' Pflanzen' : BOOK.find(b=>b.id===nw[0]).n),nw[0].startsWith('f_') ? 2200 : 1300); bookBtn();
 }
 // Real photos from Wikimedia Commons (free licences), loaded only for discovered entries; if loading fails the emoji / colour dot stays
 const BOOKIMG = {
@@ -2083,13 +2084,14 @@ const BOOKIMG = {
 const BOOKWIKI = {"f_murmel": "Alpenmurmeltier", "f_gams": "Gämse", "f_steinbock": "Alpensteinbock", "f_adler": "Steinadler", "f_reh": "Reh", "f_hirsch": "Rothirsch", "f_kuh": "Hausrind", "f_ziege": "Hausziege", "f_schaf": "Hausschaf", "edel": "Edelweiß", "frue": "Frühlings-Enzian", "aster": "Alpen-Aster", "gent": "Kochscher Enzian", "arnica": "Arnika", "kuh": "Alpen-Küchenschelle", "silber": "Silberdistel", "verg": "Alpen-Vergissmeinnicht", "rose": "Rostblättrige Alpenrose", "troll": "Europäische Trollblume", "martag": "Türkenbund", "nigri": "Schwarzes Männertreu", "butter": "Scharfer Hahnenfuß", "marg": "Magerwiesen-Margerite", "gera": "Wiesen-Storchschnabel"};
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bookRender(){
-  const row = b => { const got = bookSeen.has(b.id), ic = b.e ? b.e : '✿';
+  const row = b => { const an = b.id.startsWith('f_'), stn = an ? (bookStars()[b.id]||0) : 3, seenB = bookSeen.has(b.id), got = seenB && stn>=3, ic = b.e ? b.e : '✿';
+    if(an && seenB && !got) return '<div class="bk lock"><span class="ic">'+ic+'</span><span><b>'+b.n+' <span class="st">'+'★'.repeat(stn)+'<i>'+'★'.repeat(3-stn)+'</i></span></b><small>Gesichtet! Sammle 3 Tiermünzen mit diesem Tier, dann wird der Eintrag freigeschaltet. Sie liegen manchmal auf der Strecke.</small></span></div>';
     const im = got && BOOKIMG[b.id], file = im && im[0];
     const photo = im ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width=240" alt="'+esc(b.n)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
     const credit = im ? '<small class="cr">Foto: '+(im[1] ? esc(im[1]) : 'siehe Dateiseite')+' · '+im[2]+' · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener">Wikimedia Commons</a></small><small class="cr">Mehr dazu: <a href="https://de.wikipedia.org/wiki/'+encodeURIComponent(BOOKWIKI[b.id].replace(/ /g,'_'))+'" target="_blank" rel="noopener">'+esc(BOOKWIKI[b.id])+' bei Wikipedia</a></small>' : '';
-    return '<div class="bk'+(got?'':' lock')+'"><span class="ic'+(im?' ph':'')+'"'+(b.c&&got ? ' style="background:'+b.c+'"' : '')+'>'+(got ? ic : '?')+photo+'</span><span><b>'+(got ? b.n : '???')+(got && b.id.startsWith('f_') ? ' <span class="st">'+'★'.repeat(bookStars()[b.id]||0)+'<i>'+'★'.repeat(3-(bookStars()[b.id]||0))+'</i></span>' : '')+'</b>'+(got ? b.f+'<small>'+b.w+'</small>'+credit : '<small>Fundort: '+b.w+'</small>')+'</span></div>'; };
+    return '<div class="bk'+(got?'':' lock')+'"><span class="ic'+(im?' ph':'')+'"'+(b.c&&got ? ' style="background:'+b.c+'"' : '')+'>'+(got ? ic : '?')+photo+'</span><span><b>'+(got ? b.n : '???')+(got && an ? ' <span class="st">'+'★'.repeat(bookStars()[b.id]||0)+'<i>'+'★'.repeat(3-(bookStars()[b.id]||0))+'</i></span>' : '')+'</b>'+(got ? b.f+'<small>'+b.w+'</small>'+credit : (an ? '<small>Zeige dich in der Natur: noch nicht gesichtet.</small>' : '<small>Fundort: '+b.w+'</small>'))+'</span></div>'; };
   const fa = BOOK.filter(b=>b.id.startsWith('f_')), fl = BOOK.filter(b=>!b.id.startsWith('f_'));
-  document.getElementById('bookcnt').textContent = bookSeen.size+' von '+BOOK.length+' entdeckt · Tiermarken ★ '+Object.values(bookStars()).reduce((a,b)=>a+b,0)+' von '+3*BOOK.filter(b=>b.id.startsWith('f_')).length;
+  document.getElementById('bookcnt').textContent = BOOK.filter(b=>bookSeen.has(b.id) && (!b.id.startsWith('f_') || (bookStars()[b.id]||0)>=3)).length+' von '+BOOK.length+' freigeschaltet · Tiermünzen ★ '+Object.values(bookStars()).reduce((a,b)=>a+b,0)+' von '+3*BOOK.filter(b=>b.id.startsWith('f_')).length;
   document.getElementById('booklist').innerHTML = '<h3 class="bkh">Tiere</h3>'+fa.map(row).join('')+'<h3 class="bkh">Pflanzen</h3>'+fl.map(row).join('');
 }
 
@@ -2706,7 +2708,7 @@ function update(dt){
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){
         gone = true; points += 25; SFX.trick();
         const bk = BOOK.find(b=>b.id===t.animal), sts = bookStars(), n = Math.min(3,(sts[t.animal]||0)+1); sts[t.animal] = n; try{ localStorage.setItem('almradl-stars',JSON.stringify(sts)); }catch{}
-        pop(bk.e+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',1700); bookBtn();
+        pop(n>=3 ? '🎉 '+bk.n+' freigeschaltet! +25' : bk.e+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3) SFX.win(); bookBtn();
       }
     } else if(t.kind==='edel'){
       t.g.rotation.y += dt*2.2; p.y = 1.0;

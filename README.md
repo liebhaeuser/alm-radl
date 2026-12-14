@@ -156,3 +156,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. nachts: seltene Tiermarken (Sterne im Sammelbuch), Tiere grasen, Murmeltier kommt von der Wiese ins Loch, Adler stößt auf Murmeltier, Wikipedia-Link im Sammelbuch
 - 14.12. Zurücksetzen-Knopf: Zwei-Tipp-Bestätigung statt confirm() (im Artefakt blockiert)
 - 14.12. Startbildschirm (Fahrerin im Wheelie von hinten), Name Alm-X-Press, Murmeltier läuft auf vier Beinen. three.js-Fassung wird ab jetzt nicht mehr synchron gehalten (Stand dieser Lieferung)
+- 14.12. Sammelbuch: Tiere erst nach 3 Tiermünzen freigeschaltet (gesichtet = Name + Sterne), Münzen häufiger; nur index.html
