@@ -2314,8 +2314,8 @@ function update(dt){
     try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
     tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-    showMenu(record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!',`Geschafft! Botenfahrt ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\n≙ Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks, Kisten, Hütten ${points}${played<5 ? `\nDie nächste Botenfahrt ist schwerer.` : ''}${nextTrick()}`);
-    $('tilt').textContent = (played<5 ? 'Nächste Botenfahrt' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächste Botenfahrt' : 'Nochmal')+' mit Wischen';
+    showMenu(record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!',`Geschafft! Fahrt ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\n≙ Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks, Kisten, Hütten ${points}${played<5 ? `\nDie nächste Fahrt ist schwerer.` : ''}${nextTrick()}`);
+    $('tilt').textContent = (played<5 ? 'Nächste Fahrt' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächste Fahrt' : 'Nochmal')+' mit Wischen';
   }
   else if(lives===0){
     state = 'over'; boostT = 0; boostK = 0;
