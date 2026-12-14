@@ -164,3 +164,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Alm-X-Press: Bergkulisse als Nordkette (Frau Hitt, Seegrube, Hafelekar) statt generischer Gipfel
 - Alm-X-Press: Babylon.js, PeerJS und QR-Generator werden als eigene Dateien mitgeliefert (CDN nur noch Fallback)
 - Alm-X-Press: Nordkette verfeinert (Bergwald mit Baumgrenze, Schuttfächer, Rinnen mit Schnee, Felsrippen)
+- Alm-X-Press: Nordkette nach Panoramakarte und Foto angepasst (dunkler Block, hoher Bergwald, Karwendel dahinter, Nordkettenbahn)

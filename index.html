@@ -763,46 +763,58 @@ function mountains(pts,z,lit,dark,snowline){
 // Nordkette (Innsbruck) von Süden: steile helle Kalkwand, links Solstein/Frau Hitt, Mitte Seegrube/Hafelekar, rechts Praxmarerkar
 function nordkette(){
   // [x, Höhe, Breite, Spitzigkeit]: Gipfel von West nach Ost
-  const P = [[-190,36,34,0.55],[-150,41,26,0.6],[-112,44,24,0.55],[-78,49,4.5,1.5],[-52,40,22,0.6],[-14,43,26,0.5],[22,46,22,0.6],[58,41,24,0.55],[96,47,22,0.6],[134,42,26,0.55],[176,44,28,0.5]];
+  const P = [[-190,40,24,0.7],[-158,54,24,0.85],[-126,45,14,0.8],[-100,42,12,0.6],[-86,47,4.5,1.5],[-62,41,16,0.55],[-34,43,16,0.5],[-6,42,16,0.5],[22,46,14,0.6],[50,42,16,0.5],[80,43,16,0.55],[108,45,14,0.6],[146,50,22,0.8],[176,40,16,0.6],[192,30,14,0.5]];
   const hs = [];
   for(let x=-190;x<=190;x+=2){
-    let h = 26+2*Math.sin(x*0.11);
-    for(const [c,ph,w,k] of P){ const d = Math.abs(x-c)/w; if(d>=1) continue; h = Math.max(h,26+(ph-26)*Math.pow(1-d,k*0.9+0.3)); }
+    const base = 26-9*Math.max(0,Math.min(1,(x-110)/80)); let h = base+2*Math.sin(x*0.11);
+    for(const [c,ph,w,k] of P){ const d = Math.abs(x-c)/w; if(d>=1) continue; h = Math.max(h,base+(ph-base)*Math.pow(1-d,k*0.9+0.3)); }
     // Karwände: kleine Zacken und Scharten, deterministisch
-    h += 1.6*Math.sin(x*0.9)*Math.sin(x*0.37+1)+0.9*Math.sin(x*2.3+2);
+    h += 0.9*Math.sin(x*0.9)*Math.sin(x*0.37+1)+0.45*Math.sin(x*2.3+2);
     hs.push([x,h]);
   }
   return hs.map((p,i)=>[p[0],p[1],!!hs[i+1] && hs[i+1][1]>p[1]]);
 }
+// dahinter das Karwendel: heller, höher, im Dunst
+mountains(ridge(22,52,6),-205,0xc3d0de,0xa9bacb,30);
 const NK = nordkette();
-mountains(NK,-165,0xc9c6c0,0x959aa3,38);   // Nordkette: heller Kalk, nur leichter Schnee
+mountains(NK,-165,0xaeb2b8,0x737d8a,31);   // Nordkette: heller Kalk, nur leichter Schnee
 // Details: Schuttkegel, Rinnen mit Schnee, Latschen- und Bergwaldgürtel mit ausgefranster Baumgrenze
 {
   const pos = [], col = [], zz = -164.4;
   const tri = (a,b,c,color,dz)=>{ const k = new THREE.Color(color); for(const [x,y] of [a,b,c]){ pos.push(x,y,zz+dz); col.push(k.r,k.g,k.b); } };
   const hOf = x => { const i = Math.max(0,Math.min(NK.length-2,Math.round((x+190)/2))); return NK[i][1]; };
-  const tree = x => 16.5+2.2*Math.sin(x*0.21)+1.6*Math.sin(x*0.57+1)+1.1*Math.sin(x*1.3);   // Baumgrenze
+  const tree = x => 25+2.6*Math.sin(x*0.21)+1.8*Math.sin(x*0.57+1)+1.0*Math.sin(x*1.3);   // Baumgrenze
   // Schuttfächer unter den Felswänden (heller, bräunlich-grau)
   for(let x=-188;x<190;x+=6){
-    const f = 0.5+0.5*Math.sin(x*0.43+2), top = tree(x)+5+7*f;
-    tri([x-5,tree(x-5)-1,0],[x+5,tree(x+5)-1,0],[x+0.4*Math.sin(x),top,0],0xb2a899,0.1);
+    const f = 0.5+0.5*Math.sin(x*0.43+2), top = tree(x)+4+8*f;
+    tri([x-5,tree(x-5)-1,0],[x+5,tree(x+5)-1,0],[x+0.4*Math.sin(x),top,0],0xa9a79f,0.1);
   }
   // Rinnen und Kamine von den Graten herab: dunkel, bei hohen Gipfeln mit Schneestreifen
   for(let x=-186;x<188;x+=3.4+2.2*Math.abs(Math.sin(x*1.7))){
     const y = hOf(x), len = 7+10*Math.abs(Math.sin(x*2.9)), w = 0.9+0.8*Math.abs(Math.sin(x*3.7));
-    tri([x-w,y-0.3,0],[x+w,y-0.3,0],[x+0.6*Math.sin(x*5),y-len,0],0x7c828c,0.2);
-    if(y>40) tri([x-w*0.6,y-0.4,0],[x+w*0.6,y-0.4,0],[x+0.3*Math.sin(x*5),y-len*0.62,0],0xeef1f4,0.3);
+    tri([x-w,y-0.3,0],[x+w,y-0.3,0],[x+0.6*Math.sin(x*5),y-len,0],0x5f6873,0.2);
+    if(y>36) tri([x-w*0.6,y-0.4,0],[x+w*0.6,y-0.4,0],[x+0.3*Math.sin(x*5),y-len*0.95,0],0xeef1f4,0.3);
   }
   // helle Sonnenseiten: Felsrippen
   for(let x=-184;x<188;x+=5+3*Math.abs(Math.sin(x*0.9))){
     const y = hOf(x), w = 1.4+1.2*Math.abs(Math.sin(x*2.3));
-    tri([x-w,y-0.5,0],[x+w*1.4,y-0.5,0],[x+0.5,y-9-6*Math.abs(Math.sin(x)),0],0xdcd8d0,0.15);
+    tri([x-w,y-0.5,0],[x+w*1.4,y-0.5,0],[x+0.5,y-9-6*Math.abs(Math.sin(x)),0],0xc6c8cb,0.15);
+  }
+  // Nordkettenbahn: dünne Trasse von der Stadt zur Seegrube mit kleiner Kabine
+  { const x0 = -24, y0 = 15, x1 = 14, y1 = 36, w = 0.22;
+    tri([x0,y0,0],[x1,y1,0],[x0+w,y0-0.2,0],0x3b3f46,0.7); tri([x1,y1,0],[x1+w,y1,0],[x0+w,y0-0.2,0],0x3b3f46,0.7);
+    const t = 0.58, cx = x0+(x1-x0)*t, cy = y0+(y1-y0)*t-1.2;
+    tri([cx-0.9,cy,0],[cx+0.9,cy,0],[cx+0.9,cy-1.4,0],0xd23a2e,0.8); tri([cx-0.9,cy,0],[cx+0.9,cy-1.4,0],[cx-0.9,cy-1.4,0],0xd23a2e,0.8); }
+  // Lawinenschneisen und lichte Hänge im Wald: hellere grüne Streifen
+  for(let x=-186;x<190;x+=11+9*Math.abs(Math.sin(x*1.3))){
+    const t = tree(x), w = 0.8+1.0*Math.abs(Math.sin(x*2.1));
+    tri([x-w,t+0.5,0],[x+w,t+0.5,0],[x+1.5*Math.sin(x*3),t-6-7*Math.abs(Math.sin(x*0.8)),0],0x527a4d,0.58);
   }
   // Bergwald / Latschen: Band mit ausgefranstem oberem Rand
   for(let x=-190;x<190;x+=2){
-    const t1 = tree(x), t2 = tree(x+2), c = (Math.sin(x*0.9)>0.2) ? 0x587a58 : 0x4e6e50;
+    const t1 = tree(x), t2 = tree(x+2), c = (Math.sin(x*0.9)>0.2) ? 0x466650 : 0x3d5b49;
     tri([x,-5,0],[x+2,-5,0],[x+2,t2,0],c,0.5); tri([x,-5,0],[x+2,t2,0],[x,t1,0],c,0.5);
-    if(Math.sin(x*1.9+1)>0.55) tri([x-0.8,t1-1,0],[x+1.4,t1-1,0],[x+0.3,t1+2.4,0],0x4a6a4e,0.55);   // einzelne Baumspitzen über der Grenze
+    if(Math.sin(x*1.9+1)>0.55) tri([x-0.8,t1-1,0],[x+1.4,t1-1,0],[x+0.3,t1+2.4,0],0x3d5b49,0.55);   // einzelne Baumspitzen über der Grenze
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
