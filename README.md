@@ -148,3 +148,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. marmot '!' removed; new wildlife chamois, ibex, golden eagle; Sammelbuch page (23 entries: animals by sighting, plants by altitude zone, edelweiss by pickup)
 - 14.12. 'Lieferung' renamed to 'Botenfahrt' in goal and menu texts
 - 14.12. Mute now really silences everything (context suspended), crowd cheer at the finish, tidier daily-task layout
+- 14.12. Fixes: heart at 60 apples with tailwind, arrival counts on simultaneous hit, wheelie banked at goal, honest titles, FOV reset, shoes end on ground, race rnd aligned, free lane never behind slow vehicle, milk tanker easier, landscape card compact
