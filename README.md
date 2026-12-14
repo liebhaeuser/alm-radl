@@ -154,3 +154,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. 'Botenfahrt' shortened to 'Fahrt'
 - 14.12. Puddle only slows (no damage), goats nibble, Sammelbuch shows free Wikimedia Commons photos with credits, hens on the bridge marked orange and larger
 - 14.12. nachts: seltene Tiermarken (Sterne im Sammelbuch), Tiere grasen, Murmeltier kommt von der Wiese ins Loch, Adler stößt auf Murmeltier, Wikipedia-Link im Sammelbuch
+- 14.12. Zurücksetzen-Knopf: Zwei-Tipp-Bestätigung statt confirm() (im Artefakt blockiert)

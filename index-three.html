@@ -2128,7 +2128,7 @@ function setLevel(n){
 $('lvl0').onclick = ()=>setLevel(0); $('lvl1').onclick = ()=>setLevel(1); setLevel(level);
 // TEMPORARY test button: wipes points, unlocked tricks, missions and settings
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
-$('resetall').onclick = ()=>{ if(!confirm('Alle gespeicherten Punkte, Tricks, Aufgaben und Einstellungen löschen?')) return; try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
+let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = '⟲ Zurücksetzen (nur zum Testen)'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('tilt').onclick = ()=>start('tilt');
 $('touch').onclick = ()=>start('touch');
 function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren eine Steuerung wählen.'); labels('Weiter'); } }
