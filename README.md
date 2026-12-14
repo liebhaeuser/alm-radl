@@ -147,3 +147,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 13.12. apple glow now bent with the world (did not follow the apples in the distance)
 - 14.12. marmot '!' removed; new wildlife chamois, ibex, golden eagle; Sammelbuch page (23 entries: animals by sighting, plants by altitude zone, edelweiss by pickup)
 - 14.12. 'Lieferung' renamed to 'Botenfahrt' in goal and menu texts
+- 14.12. Mute now really silences everything (context suspended), crowd cheer at the finish, tidier daily-task layout
