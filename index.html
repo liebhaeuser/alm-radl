@@ -830,11 +830,11 @@ mountains(NK,-165,0xbdbcb4,0x80868e,34);   // Nordkette: heller Kalk, nur leicht
 mountains(ridge(3,13,4),-148,0x6f9484,0x628576,99);    // bewaldete Vorberge
 // Nordkette-Panorama als Bild (freigestellt, mit Alpha); die gebauten Nordkette-Meshes bleiben nur als Ersatz, falls das Bild fehlt
 {
-  const nkMeshes = range.children.slice(nkStart, nkStart+2), img = new Image();
+  const nkMeshes = range.children.slice(nkStart-1, nkStart+2), img = new Image();
   img.onload = ()=>{
-    const tex = paint(img.naturalWidth,img.naturalHeight,g=>g.drawImage(img,0,0));
+    const tex = paint(img.naturalWidth,img.naturalHeight,g=>{ g.drawImage(img,0,0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(196,218,236,0.5)'; g.fillRect(0,0,img.naturalWidth,img.naturalHeight); });   // Dunst: ferne Berge, wenig Kontrast
     const mat = new THREE.MeshBasicMaterial({map:tex,transparent:true,fog:false,depthWrite:false});
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(370,56),mat); m.position.set(0,23,-163); m.frustumCulled = false; range.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(380,40),mat); m.position.set(0,15.5,-163); m.frustumCulled = false; range.add(m);
     nkMeshes.forEach(o=>{ o.visible = false; });
   };
   img.src = 'nordkette.webp';

@@ -166,3 +166,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Alm-X-Press: Nordkette verfeinert (Bergwald mit Baumgrenze, Schuttfächer, Rinnen mit Schnee, Felsrippen)
 - Alm-X-Press: Nordkette nach Panoramakarte und Foto angepasst (dunkler Block, hoher Bergwald, Karwendel dahinter, Nordkettenbahn)
 - Alm-X-Press: Nordkette jetzt als freigestelltes Panorama-Bild (nordkette.webp, 75 KB) hinter der Szene; gebaute Nordkette bleibt als Fallback
+- Alm-X-Press: Nordkette-Kulisse dunstiger und flacher (weniger ablenkend), alte Dreiecksberge dahinter ausgeblendet
