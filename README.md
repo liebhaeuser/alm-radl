@@ -158,3 +158,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. Startbildschirm (Fahrerin im Wheelie von hinten), Name Alm-X-Press, Murmeltier läuft auf vier Beinen. three.js-Fassung wird ab jetzt nicht mehr synchron gehalten (Stand dieser Lieferung)
 - 14.12. Sammelbuch: Tiere erst nach 3 Tiermünzen freigeschaltet (gesichtet = Name + Sterne), Münzen häufiger; nur index.html
 - 14.12. Tester-Fixes: Hühner auf dem Steg treffen nicht mehr darunter, rollender Stein früher, Murmeltier früher sichtbar, größerer Countdown, Hinweis zum Ducken
+- 14.12. Steuerungshinweis in den ersten 3 Fahrten, Todeskarte mit Ursache und nächstem Ziel (ohne Level/Aufgaben/Reset), mehr Power-ups (garantiert nach ca. 40-60 s), Trick-Meldungen sofort

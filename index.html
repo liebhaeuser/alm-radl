@@ -28,6 +28,8 @@ button.alt{background:#2f6b45}
 #pause,#mute{padding:0;background:#fffaf0e6;color:#1d2b1f;border-radius:999px;box-shadow:0 1px 4px #0003;min-width:44px;min-height:44px;margin-left:10px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
 #mute{pointer-events:auto}
 #splash{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));text-align:center;cursor:pointer;background:linear-gradient(#14301e99 0,#14301e00 38%,#14301e00 62%,#14301eaa 100%);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#splash[hidden]{display:none}#splash h1{margin:0;font-size:clamp(40px,11vw,76px);line-height:1;color:#fffaf0;letter-spacing:1px;text-shadow:0 3px 0 #2d5a27,0 6px 16px #0008}#splash p{margin:6px 0 0;font-size:clamp(14px,3.6vw,20px);color:#fffaf0;text-shadow:0 2px 8px #000a}#splash button{font-size:clamp(18px,4.5vw,24px);padding:14px 38px;border-radius:30px;pointer-events:none;animation:spl 1.6s ease-in-out infinite}#splash small{display:block;margin-top:8px;color:#fffaf0cc;font-size:13px;text-shadow:0 1px 4px #000a}@keyframes spl{50%{transform:scale(1.06)}}@media (max-height:420px){#splash h1{font-size:40px}#splash p{margin-top:2px;font-size:14px}#splash button{padding:9px 30px;font-size:18px}#splash small{display:none}}
+#ctlhint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;background:#1d2b1fcc;color:#fffaf0;border-radius:18px;padding:9px 16px;font-size:clamp(13px,3.4vw,17px);line-height:1.35;text-align:center;max-width:92vw;pointer-events:none}#ctlhint[hidden]{display:none}#ctlhint b{color:#ffd86b}
+#menu.over #levels,#menu.over #missions,#menu.over #resetall,#menu.over #tricks,#menu.over #rank,#menu.over #duo{display:none}#menu.over #text{font-size:17px;line-height:1.45;white-space:pre-line}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2b1f66;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
 #card{background:#fffaf0;border-radius:22px;padding:20px;max-width:340px;width:100%;max-height:calc(100% - 8px);overflow:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #card h1{margin:0;font-size:30px}
@@ -58,6 +60,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 <div id="pw"></div><div id="flash"></div><div id="big" role="status" aria-live="polite"></div><div id="trick"></div>
 <div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><div id="booklist"></div></div></div>
 <div id="splash" hidden><div><h1>Alm-X-Press</h1><p>Mit dem Rad von der Alm ins Tal</p></div><div><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small></div></div>
+<div id="ctlhint" hidden></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
@@ -1638,6 +1641,9 @@ const KINDS = {
 
 const DECK_H = 3;                                  // Höhe der Holzstege
 let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, free = -1, didFlip = false, didFree = false, spinT = -1, spinDir = 1, didSpin = false, comboN = 0;
+let lastHit = '';
+const HITNAME = {tree:'Baumstamm',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',brook:'Bach',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',game:'Wild',puddle:'Pfütze'};
+let ctlRuns = 0, ctlShow = false; try{ ctlRuns = +localStorage.getItem('almradl-ctlhint')||0; }catch{}
 let duckHints = 0; try{ duckHints = +localStorage.getItem('almradl-duckhint')||0; }catch{}
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
@@ -1866,7 +1872,7 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     things.length = n; skip = sk; lastKinds = new Set(); return;
   }
   lastKinds = kinds;
-  if(at*0.6/PROG>35 && at-lastPowerAt>Math.max(220,20*(net.race ? racePace() : pace())) && rnd()<0.05){   // power-up in a free lane, at least about 20 s after the previous one (distance scales with speed)
+  if(at*0.6/PROG>35 && at-lastPowerAt>Math.max(220,20*(net.race ? racePace() : pace())) && rnd()<(at-lastPowerAt>Math.max(800,70*(net.race ? racePace() : pace())) ? 0.3 : 0.04)){   // power-up in a free lane, at least about 20 s after the previous one (distance scales with speed)
     const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
     const v = 1+Math.floor(rnd()*4), pr = rnd(); if(free.length){ const th = add('power',free[Math.floor(pr*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
   }
@@ -2270,11 +2276,15 @@ function hud(){
 }
 let popTimer = 0;
 let popBusyUntil = 0; const popQ = [];
-function pop(text,ms=900){   // longer messages wait for each other, short trick feedback shows at once
-  if(ms>700 && performance.now()<popBusyUntil-250 && popQ.length<3){ popQ.push([text,ms]); return; }
+let popCur = null;
+function pop(text,ms=900){   // longer messages wait for each other, short trick feedback shows at once (a long message in progress resumes afterwards)
+  const now = performance.now(), trickMsg = /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Umgeworfen|Punkte weg)/.test(text);
+  if(trickMsg && popCur && popCur.ms>=1500 && popBusyUntil-now>1000) popQ.unshift([popCur.text,Math.round(popBusyUntil-now)]);
+  else if(!trickMsg && ms>700 && now<popBusyUntil-250 && popQ.length<4){ popQ.push([text,ms]); return; }
   showPop(text,ms);
 }
 function showPop(text,ms){
+  popCur = {text,ms};
   if(text.startsWith('<svg')) $('big').innerHTML = text; else $('big').textContent = text; clearTimeout(popTimer); popBusyUntil = performance.now()+ms;
   popTimer = setTimeout(()=>{ $('big').textContent=''; const n = popQ.shift(); if(n) showPop(n[0],n[1]); },ms);
 }
@@ -2482,6 +2492,7 @@ async function start(wanted){
   if(linked()) return getReady();
   if(state!=='pause') reset();
   resuming = runStarted;   // after a pause in mid-ride: short countdown, no start banner, no balancing in place
+  ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = mode==='tilt' ? '📱 <b>Neigen</b>: lenken · <b>⬆ Wisch hoch</b>: springen · <b>⬇ Wisch runter</b>: ducken<br>Handy jetzt ruhig halten' : '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
   if(!resuming){ startArch.position.z = startArch.userData.z; startArch.visible = true; }
 }
@@ -2495,7 +2506,7 @@ function rankLine(){   // rank from total points + stamp card of finished delive
 $('rank').textContent = rankLine();
 function showMenu(title,text){
   $('rank').textContent = rankLine();
-  $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false; renderMissions();
+  $('title').textContent = title; $('text').textContent = text; $('menu').hidden = false; $('menu').classList.toggle('over',state==='over'); renderMissions();
 }
 function setLevel(n){
   level = n; try{ localStorage.setItem('almradl-level',n); }catch{}
@@ -2749,7 +2760,7 @@ function update(dt){
       else if(t.kind==='puddle' || t.kind==='bigpuddle'){   // a puddle never hurts, it only slows the ride down
         if(!t.slowed && Math.abs(p.z)<0.6 && Math.abs(p.x-x)<sw && y<0.25){ t.slowed = true; slowT = 0.9; }
       }
-      else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : (y<(t.base||0)+eh && (!t.base || y>=t.base-0.5)))){
+      else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : (y<(t.base||0)+eh && (!t.base || y>=t.base-0.5)))){ lastHit = t.kind;
         if(t.kind==='hay' || t.kind==='can' || t.kind==='crate'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,t.kind==='crate' ? 10 : 5,0.5); }   // the stack topples when hit
         hurt();
       }
@@ -2790,7 +2801,7 @@ function update(dt){
     if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
     bike.visible = true;
     const rp = runPoints(); bank();
-    showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : m>=500 ? 'Gut gefahren!' : 'Gestürzt!') : record?'Neuer Rekord!':'Geschafft',`${m} m${descending() ? `, noch ${DESC-m} m bis ins Tal` : ''}, ${apples} Äpfel, ${rp} Punkte (Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks ${points}; gesamt ${saved}). Beste Strecke: ${best} m.${nextTrick()}`);
+    showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : m>=500 ? 'Gut gefahren!' : 'Gestürzt!') : record?'Neuer Rekord!':'Geschafft',`${lastHit ? '💥 Gestürzt über: '+(HITNAME[lastHit]||lastHit)+'\n' : ''}📏 ${m} m${record ? ' · neue Bestweite!' : ''}\n🎯 ${descending() ? ([500,1000,1500].find(h=>h>m) ? 'Nächste Almhütte in '+([500,1000,1500].find(h=>h>m)-m)+' m (gibt ein Herz zurück)' : 'Nur noch '+(DESC-m)+' m bis ins Tal!') : 'Schaffst du mehr als '+best+' m?'}\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\nBeste Strecke: ${best} m.${nextTrick()}`);
     $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
   }
 }
@@ -2993,6 +3004,7 @@ function beginRace(seed,isGirl,fin=600){
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
+  ctlShow = ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = mode==='tilt' ? '📱 <b>Neigen</b>: lenken · <b>⬆ Wisch hoch</b>: springen · <b>⬇ Wisch runter</b>: ducken<br>Handy jetzt ruhig halten' : '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   state = 'count'; count = 2.4; $('menu').hidden = true; $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
@@ -3121,6 +3133,7 @@ $('splash').onclick = splashOff;
 if(!invited) splashOn();
 let last = performance.now(), tsK = 0, fwK = 1;   // tsK: how much the rider is balancing in place (track stand) while the 3-2-1 runs
 renderer.setAnimationLoop(now=>{
+  if(state!=='count'){ const w = ctlShow && state==='run' && time<6; if($('ctlhint').hidden===w) $('ctlhint').hidden = !w; }
   // im Rennen holen langsame Handys in Teilschritten auf
   const real = Math.min(net.race?0.25:0.05,(now-last)/1000), dt = Math.min(0.05,real); last = now;
   if(state==='count'){   // 3, 2, 1: Zeit, das Handy ruhig zu halten
@@ -3128,6 +3141,7 @@ renderer.setAnimationLoop(now=>{
     const shown = count>0 ? Math.ceil(count/0.8) : '';
     if(shown!==$('big').textContent){ if(shown) SFX.beep(false); else SFX.beep(true); }
     $('big').textContent = shown;
+    $('ctlhint').hidden = !ctlShow;
     if(count<=0){ state = 'run'; runStarted = true; resuming = false; net.t0 = now; if(tiltNow!==null) tiltZero = tiltNow; pop('Los!',600); }
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
