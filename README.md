@@ -158,7 +158,7 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 14.12. Startbildschirm (Fahrerin im Wheelie von hinten), Name Alm-X-Press, Murmeltier läuft auf vier Beinen. three.js-Fassung wird ab jetzt nicht mehr synchron gehalten (Stand dieser Lieferung)
 - 14.12. Sammelbuch: Tiere erst nach 3 Tiermünzen freigeschaltet (gesichtet = Name + Sterne), Münzen häufiger; nur index.html
 - 14.12. Tester-Fixes: Hühner auf dem Steg treffen nicht mehr darunter, rollender Stein früher, Murmeltier früher sichtbar, größerer Countdown, Hinweis zum Ducken
-- 14.12. Steuerungshinweis in den ersten 3 Fahrten, Todeskarte mit Ursache und nächstem Ziel (ohne Level/Aufgaben/Reset), mehr Power-ups (garantiert nach ca. 40-60 s), Trick-Meldungen sofort
+- 14.12. Steuerungshinweis in den ersten 3 Fahrten, Sturzkarte mit Ursache und nächstem Ziel (ohne Level/Aufgaben/Reset), mehr Power-ups (garantiert nach ca. 40-60 s), Trick-Meldungen sofort
 - 14.12. abends: Meldungen kleiner und seltener, pro Runde nur eine Tier-Sichtung und max. ein neuer Trick, Murmeltier trabt natürlicher
 - 14.12. spät: Welt wächst mit gewonnenen Fahrten (Tiere, Fahrzeuge, Menschen, Blumenarten), 3 Hüttenarten, 4 Schafvarianten, Murmeltier/Adler nach Fotos, Adler fliegt nie rückwärts
 - Alm-X-Press: Bergkulisse als Nordkette (Frau Hitt, Seegrube, Hafelekar) statt generischer Gipfel
@@ -169,3 +169,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Alm-X-Press: Nordkette-Kulisse dunstiger und flacher (weniger ablenkend), alte Dreiecksberge dahinter ausgeblendet
 - Alm-X-Press: Hintergrund vereinfacht: schlichte dunstige Nordkette-Silhouette (Frau Hitt, Hafelekar-Gipfel), Foto-Kulisse entfernt (nordkette.webp nicht mehr benutzt)
 - Alm-X-Press: Hintergrund Variante 17: ruhige Facetten-Berge nur an den Rändern, Mitte frei, entsättigt, leichter Dunst (nach Grafik- und UX-Experten)
+- 15.12. Startpaket + Punkt 2: Elternbereich mit Rechenaufgabe, Menü im Querformat, erste 40 m frei, Graben-Warnung, Lautstärke, Anfänger-Hilfe, Zielgnade, Konfetti/Jodel, Wusstest-du-Zeilen, Sammelbuch-Korrekturen; Tanklaster-Kabine ohne Schaden begehbar, Murmeltiere nur noch aus dem Loch, Power-ups bleiben liegen (Tiere warten davor), Sturzkarte statt Todeskarte

@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;width:100%;height:100%;outline:none}
-#big,#flash,#trick,#menu{z-index:5}#missions .mh{margin-bottom:4px}#missions .mr{display:flex;gap:7px;align-items:flex-start;margin:2px 0}#missions .mc{flex:none}#missions .mt{min-width:0}#missions .mn{white-space:nowrap}#missions{font-size:14px;line-height:1.5;margin:10px 0;text-align:left;background:#e9dcc066;border-radius:12px;padding:8px 10px}#rain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}#hud{z-index:2;position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:6px;
+#big,#flash,#menu{z-index:5}#trick{z-index:7}#missions .mh{margin-bottom:4px}#missions .mr{display:flex;gap:7px;align-items:flex-start;margin:2px 0}#missions .mc{flex:none}#missions .mt{min-width:0}#missions .mn{white-space:nowrap}#missions{font-size:14px;line-height:1.5;margin:10px 0;text-align:left;background:#e9dcc066;border-radius:12px;padding:8px 10px}#rain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}#hud{z-index:2;position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:6px;
   font-weight:700;font-size:clamp(12px,3.8vw,16px);pointer-events:none}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -30,11 +30,13 @@ button.alt{background:#2f6b45}
 #splash{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 16px max(22px,env(safe-area-inset-bottom));text-align:center;cursor:pointer;background:linear-gradient(#14301e99 0,#14301e00 38%,#14301e00 62%,#14301eaa 100%);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#splash[hidden]{display:none}#splash h1{margin:0;font-size:clamp(40px,11vw,76px);line-height:1;color:#fffaf0;letter-spacing:1px;text-shadow:0 3px 0 #2d5a27,0 6px 16px #0008}#splash p{margin:6px 0 0;font-size:clamp(14px,3.6vw,20px);color:#fffaf0;text-shadow:0 2px 8px #000a}#splash button{font-size:clamp(18px,4.5vw,24px);padding:14px 38px;border-radius:30px;pointer-events:none;animation:spl 1.6s ease-in-out infinite}#splash small{display:block;margin-top:8px;color:#fffaf0cc;font-size:13px;text-shadow:0 1px 4px #000a}@keyframes spl{50%{transform:scale(1.06)}}@media (max-height:420px){#splash h1{font-size:40px}#splash p{margin-top:2px;font-size:14px}#splash button{padding:9px 30px;font-size:18px}#splash small{display:none}}
 #big.cnt{font-size:min(72px,17vw);line-height:1;opacity:.95}
 #ctlhint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;background:#1d2b1fcc;color:#fffaf0;border-radius:18px;padding:9px 16px;font-size:clamp(13px,3.4vw,17px);line-height:1.35;text-align:center;max-width:92vw;pointer-events:none}#ctlhint[hidden]{display:none}#ctlhint b{color:#ffd86b}
-#menu.over #levels,#menu.over #missions,#menu.over #resetall,#menu.over #tricks,#menu.over #rank,#menu.over #duo{display:none}#menu.over #text{font-size:17px;line-height:1.45;white-space:pre-line}
+#menu.over #levels,#menu.over #missions,#menu.over #parentbtn,#menu.over #tricks,#menu.over #rank,#menu.over #duo{display:none}#menu.over #text{font-size:17px;line-height:1.45;white-space:pre-line}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}#confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:cf 3s linear forwards}@keyframes cf{to{transform:translate(var(--x,0),105vh) rotate(var(--r,540deg))}}
+#parent{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#1d2b1fcc;padding:12px}#parent[hidden]{display:none}#parentin{background:#fffaf0;border-radius:22px;padding:18px;max-width:340px;width:100%;box-sizing:border-box;display:grid;gap:10px;text-align:center;max-height:calc(100% - 8px);overflow:auto}#parentin h2{margin:0}#parentin p{margin:0;font-size:20px}#parentin input[type=text],#pa{font-size:20px;padding:8px;text-align:center;width:90px;justify-self:center}#parentin label{display:grid;gap:6px}#parentbtn{font-size:13px;opacity:.7}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2b1f66;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
 #card{background:#fffaf0;border-radius:22px;padding:20px;max-width:340px;width:100%;max-height:calc(100% - 8px);overflow:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #card h1{margin:0;font-size:30px}
-@media (max-height:420px) and (orientation:landscape){#menu{padding:6px}#card p{font-size:14px;line-height:1.3}#card button{padding:8px 14px}#card{padding:12px 16px;gap:6px;max-width:640px;grid-template-columns:repeat(2,minmax(0,1fr))}#card>h1,#card>p,#card>#missions,#card>#tricks,#card>#lobby,#card>#log,#card>#levels,#card>#note{grid-column:1/-1}}
+@media (max-height:420px) and (orientation:landscape){#menu:not(.over) #text{display:none}#card>#parentbtn{padding:6px 4px;font-size:12px}#card{max-width:660px!important}#card{gap:4px!important}#card>#duo,#card>#bookbtn{font-size:13px;white-space:nowrap;padding:8px 4px}#card>h1{font-size:20px}#card>#touch,#card>#tilt{grid-column:span 2}#card>#tricks{font-size:13px;align-self:center}#missions{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;padding:6px 10px}#missions .mh{width:100%;margin:0}#menu{padding:6px}#card p{font-size:14px;line-height:1.3}#card button{padding:8px 14px}#card{padding:12px 16px;gap:6px;max-width:640px;grid-template-columns:repeat(4,minmax(0,1fr))}#card>h1,#card>p,#card>#missions,#card>#lobby,#card>#log,#card>#levels,#card>#note{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){#rain{display:none}}
 @media (max-height:420px){#card{padding:10px 16px;gap:6px;max-width:460px;font-size:14px}#card h1{font-size:22px}#card button{padding:9px}}
 #card p{margin:0}
@@ -59,16 +61,21 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 <body>
 <canvas id="rain"></canvas><div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div>
 <div id="pw"></div><div id="flash"></div><div id="big" role="status" aria-live="polite"></div><div id="trick"></div>
-<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><div id="booklist"></div></div></div>
+<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><p style="font-size:13px;opacity:.75;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
 <div id="splash" hidden><div><h1>Alm-X-Press</h1><p>Mit dem Rad von der Alm ins Tal</p></div><div><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small></div></div>
-<div id="ctlhint" hidden></div>
+<div id="ctlhint" hidden></div><div id="confetti"></div>
+<div id="parent" hidden><div id="parentin"><h2>⚙ Eltern</h2>
+  <div id="pgate"><p id="pq"></p><input id="pa" inputmode="numeric" maxlength="3" aria-label="Antwort"><button id="pok" class="alt">OK</button></div>
+  <div id="ppanel" hidden><label>🔊 Lautstärke <input id="vol" type="range" min="0" max="100" step="5"></label>
+    <button id="resetall" class="plain">⟲ Fortschritt löschen</button><a href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a></div>
+  <button id="px" class="plain">Schließen</button></div></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
   <p id="text">Liefere die 3 Kisten vom Rad ins Tal: Weich Hindernissen aus, sammle Äpfel. Wischen: springen, ducken, lenken.</p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
-      <div class="row"><button id="testA" class="plain">Test: Gerät A</button><button id="testB" class="plain">Test: Gerät B</button></div>
+      <div class="row" id="testrow" hidden><button id="testA" class="plain">Test: Gerät A</button><button id="testB" class="plain">Test: Gerät B</button></div>
       <div class="row"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
     <div id="invite"><div id="qr"></div><div id="codeshow"></div><button id="share" class="alt">Link teilen</button></div>
   </div>
@@ -80,7 +87,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
   <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
   <button id="bookbtn" class="alt">📖 Sammelbuch</button>
-  <button id="resetall" class="plain">⟲ Zurücksetzen (nur zum Testen)</button>
+  <button id="parentbtn" class="plain">⚙ Eltern</button>
   <p id="note"></p>
   <pre id="log" hidden></pre>
 </div></div>
@@ -1422,7 +1429,7 @@ function makeTractor(g,trailer){
   }
 }
 // Milk tanker: yellow cab in front (-z), steel tank behind; the flat catwalk on the tank (top = MILK_TOP) can be ridden, the cab cannot
-const MILK_TOP = 1.45;
+const MILK_TOP = 1.45, MILK_CAB = 2.1;   // catwalk height, cab roof height (a rider coming down from a jump lands on the cab without harm)
 function makeMilk(g){
   const Y = 0xf2c53d, steel = 0xc9d1d5, steelD = 0xa6b0b6;
   part(g,boxG,0x3a3d40,1.2,0.3,9.0,0,0.5,0);                                    // chassis
@@ -1642,7 +1649,9 @@ const KINDS = {
     [0,1].forEach(i=>{ const m = part(g,ballG,0xe3eff5,1,0.05,0.8,0.1*i-0.05,0.05,0.05*i,false); g.remove(m); m.visible = false; m.userData.rip = i; (g.userData.extra ||= []).push(m); });   // separate meshes (not baked), so they can animate
   }},
   ditch:{w:4,d:0.9,h:0.3,make(g){
-    part(g,boxG,0x33251a,8,0.04,1.8,0,0.02,0,false); for(const z of [-0.95,0.95]) part(g,boxG,0x8a6a45,8,0.1,0.14,0,0.04,z,false);
+    part(g,boxG,0x1d140d,8,0.04,1.8,0,0.02,0,false); for(const z of [-0.95,0.95]) part(g,boxG,0xf2c230,8,0.16,0.2,0,0.08,z,false);
+    for(const z of [1.5,2.1,2.7]) part(g,boxG,z===2.1?0x2b2b28:0xf5f0d0,8,0.03,0.28,0,0.03,z,false);          // warning stripes on the near side
+    for(const x of [-4.3,4.3]){ part(g,boxG,0x6b4a2b,0.1,1.3,0.1,x,0.65,1.0,false); part(g,boxG,0xf2c230,0.62,0.62,0.06,x,1.45,1.0,false); part(g,boxG,0x2b2b28,0.1,0.3,0.07,x,1.5,1.0,false); part(g,boxG,0x2b2b28,0.1,0.1,0.07,x,1.26,1.0,false); }   // warning signs
   }},
   tree:{w:4,d:0.3,h:9,duck:true,make(g,v=0){ // fallen tree: only ducking gets you through. Species v%4: 0 spruce, 1 birch, 2 pine, 3 autumn beech; add() mirrors v>=4 so the root end can be on either side
     const sp = v%4;
@@ -1705,8 +1714,12 @@ const KINDS = {
 const DECK_H = 3;                                  // Höhe der Holzstege
 let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, free = -1, didFlip = false, didFree = false, spinT = -1, spinDir = 1, didSpin = false, comboN = 0;
 let lastHit = '', sightedRun = false;
-const HITNAME = {tree:'Baumstamm',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',brook:'Bach',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',game:'Wild',puddle:'Pfütze'};
+const TIPS = {cow:'Kühe sind schreckhaft – langsam vorbeifahren.',bull:'Bullen nie reizen – viel Abstand halten.',sheep:'Schafherden weichen langsam aus – gib ihnen Zeit.',flock:'Schafherden weichen langsam aus – gib ihnen Zeit.',goat:'Ziegen sind neugierig – lieber Abstand halten.',hiker:'Wanderer haben Vorrang – früh klingeln, langsam fahren.',hikerdog:'Hunde können plötzlich springen – langsam vorbeifahren.',gate:'Tore auf der Alm immer wieder schließen.',ditch:'Graben: früh hoch wischen oder tippen, dann springst du drüber.',log:'Baumstamm: früh springen, dann kommst du drüber.',tree:'Umgestürzter Baum: nach unten wischen, dann duckst du dich drunter.',logbridge:'Auf dem Baumsteg ruhig lenken und geradeaus schauen.',stone:'Auf Schotter und Steinen rutscht das Rad leichter.',rock:'Auf Schotter und Steinen rutscht das Rad leichter.',root:'Wurzeln: früh springen oder ausweichen.',puddle:'Bei Nässe ist der Bremsweg länger – früh bremsen.',tractor:'Traktoren sind breit – auf Almwegen Platz lassen.',trailer:'Traktoren sind breit – auf Almwegen Platz lassen.',milk:'Fahrzeuge auf dem Almweg haben es eilig – Platz lassen.',roe:'Wild wechselt plötzlich den Weg – Tempo raus.',stag:'Wild wechselt plötzlich den Weg – Tempo raus.',game:'Wild wechselt plötzlich den Weg – Tempo raus.',hay:'Heuballen: rechtzeitig springen.',can:'Milchkannen: rechtzeitig ausweichen.'};
+const FACTS = ['Im Herbst holen die Sennerinnen und Senner das Vieh beim Almabtrieb zurück ins Tal.','Murmeltiere pfeifen bei Gefahr und halten monatelang Winterschlaf.','Edelweiß steht unter Naturschutz – nur anschauen und fotografieren!','Mit Helm fährt man sicher – auch am Berg.','Aus der Milch der Almkühe wird Bergkäse gemacht.','Bergab immer früh bremsen – auf Schotter wird der Bremsweg länger.'];
+const HITNAME = {tree:'umgestürzter Baum',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',brook:'Bach',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',game:'Wild',puddle:'Pfütze',log:'Baumstamm',hay:'Heuballen',crate:'Kiste',root:'Wurzel',roller:'Walze',egg:'Ei',bigpuddle:'große Pfütze'};
 let ctlRuns = 0, ctlShow = false; try{ ctlRuns = +localStorage.getItem('almradl-ctlhint')||0; }catch{}
+let loseStreak = 0, helpOn = false, graceUsed = false; try{ loseStreak = +localStorage.getItem('almradl-lose')||0; }catch{}
+let ditchHints = 0; try{ ditchHints = +localStorage.getItem('almradl-ditchhint')||0; }catch{}
 let duckHints = 0; try{ duckHints = +localStorage.getItem('almradl-duckhint')||0; }catch{}
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
@@ -1735,7 +1748,7 @@ function trickDone(){   // several tricks in one jump earn a combo bonus
 }
 function spinTrick(dir){ if(highUp() && !didSpin && unlocked('spin')){ didSpin = true; spinT = 0; spinDir = dir; return true; } return false; }
 function bank(){ saveM(); saved += runPoints(); try{ localStorage.setItem('almradl-pts',saved); }catch{} }
-function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ' Alle Tricks freigeschaltet!'; }
+function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ''; }
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
   t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; };
@@ -1958,8 +1971,9 @@ function addAmbient(z){   // very rarely an animal stands in the meadow beside t
 }
 function spawnRow0(z,at){
   const dist = at*0.6/PROG+tierK()*100; curDist = dist;
+  if(at*0.6<40) return;   // the first 40 m stay free: time to read the hint
   if(descending() && HUT_D.some(d=>Math.abs(at*0.6-d)<9)) return;   // keep the road in front of a hut free   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
-  const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, hard = Math.min(dist/1200,1);
+  const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, hard = Math.min(dist/1200,1)*(helpOn ? 0.6 : 1);
   let free = Math.floor(rnd()*3);
   { const slow = i => things.some(t=>t.vz<0 && (t.kind==='tractor'||t.kind==='trailer'||t.kind==='milk') && t.g.position.z>z && t.g.position.z<z+60 && Math.abs(t.g.position.x-lanes[i])<1.3);   // a slow vehicle ahead of this row would trap the bike in its lane
     if(slow(free)) for(const k of [1,2]){ const f2 = (free+k)%3; if(!slow(f2)){ free = f2; break; } } }
@@ -1984,7 +1998,8 @@ function spawnRow0(z,at){
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<(unlocked('frei') ? 0.12 : 0.18)) return addRamp(z,lanes[free],at);
-  if(!trailLevel && dist>40 && rnd()<0.045 && gate('marmot') && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) th.visit = rnd()<0.5 ? -1 : 1; return; }   // a marmot peeks out of its burrow in the middle of the path: dodge or jump
+  if(!trailLevel && dist>40 && rnd()<0.045 && gate('marmot') && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) rnd(); return; }   // marmots only peek out of their hole, they no longer run over the meadow
+   // a marmot peeks out of its burrow in the middle of the path: dodge or jump
   if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
   let low = false;
   if(onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
@@ -2091,28 +2106,28 @@ const PACE = {cow:0.9,sheep:1.2,goat:1.3,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1
 const BOOK = [
   {id:'f_murmel',n:'Murmeltier',e:'🐹',f:'Pfeift bei Gefahr und hält bis zu sechs Monate Winterschlaf.',w:'Almwiesen und Geröll, 1.500–3.000 m'},
   {id:'f_gams',n:'Gämse',e:'🐐',f:'Klettert auch in steilen Felswänden; die Hörner sind hakenförmig gebogen.',w:'Felsen und Bergwälder'},
-  {id:'f_steinbock',n:'Alpensteinbock',e:'🐐',f:'Die Männchen tragen bis zu einen Meter lange Hörner. Er war fast ausgerottet und lebt heute wieder in den Alpen.',w:'Felsregion über der Baumgrenze'},
-  {id:'f_adler',n:'Steinadler',e:'🦅',f:'Spannweite über zwei Meter. Er jagt gern Murmeltiere und nistet in Felswänden.',w:'Hoch am Himmel über den Bergen'},
+  {id:'f_steinbock',n:'Alpensteinbock',e:'🐐',f:'Die Männchen tragen bis zu einen Meter lange Hörner. Es gab fast keine mehr, heute leben sie wieder in den Alpen.',w:'Felsregion über der Baumgrenze'},
+  {id:'f_adler',n:'Steinadler',e:'🦅',f:'Spannweite etwa zwei Meter. Er jagt gern Murmeltiere und nistet in Felswänden.',w:'Hoch am Himmel über den Bergen'},
   {id:'f_reh',n:'Reh',e:'🦌',f:'Scheu und flink; beim Fluchtsprung leuchtet der helle Fleck am Hinterteil.',w:'Waldränder und Wiesen'},
   {id:'f_hirsch',n:'Rothirsch',e:'🦌',f:'Im Herbst röhren die Männchen; das Geweih wächst jedes Jahr neu.',w:'Bergwälder und Almen'},
-  {id:'f_kuh',n:'Kuh',e:'🐄',f:'Verbringt den Sommer auf der Alm; ihre Milch wird zu Bergkäse.',w:'Almweiden'},
-  {id:'f_ziege',n:'Hausziege',e:'🐐',f:'Klettert fast so gut wie eine Gämse und wird auf vielen Almen zusammen mit den Schafen gehalten. Aus ihrer Milch wird Ziegenkäse gemacht.',w:'Almweiden und Bergbauernhöfe'},
-  {id:'f_schaf',n:'Bergschaf',e:'🐑',f:'Weidet auch an steilen Hängen und kommt im Herbst ins Tal zurück.',w:'Almweiden'},
-  {id:'edel',n:'Edelweiß',c:'#f4f2e6',f:'Die weiße Wolle auf den Blättern schützt vor Kälte, Wind und Austrocknung. Streng geschützt.',w:'Karge Felsen – sammle eines ein'},
-  {id:'frue',n:'Frühlings-Enzian',c:'#1f5fd6',f:'Leuchtend blau, blüht gleich nach der Schneeschmelze.',w:'Ab 2.000 m'},
+  {id:'f_kuh',n:'Kuh',e:'🐄',f:'Viele Kühe verbringen den Sommer auf der Alm; aus ihrer Milch wird Bergkäse. Im Herbst geht es beim Almabtrieb zurück ins Tal.',w:'Almweiden'},
+  {id:'f_ziege',n:'Hausziege',e:'🐐',f:'Klettert fast so gut wie die Gämse. Aus ihrer Milch macht man Ziegenkäse.',w:'Almweiden und Bergbauernhöfe'},
+  {id:'f_schaf',n:'Bergschaf',e:'🐑',f:'Weidet auch an steilen Hängen. Im Herbst wird es von der Alm ins Tal geholt.',w:'Almweiden'},
+  {id:'edel',n:'Edelweiß',c:'#f4f2e6',f:'Die weißen Haare auf den Blättern schützen vor Kälte und Wind. Nicht pflücken – geschützt!',w:'Karge Felsen, im Spiel als Bonus zu finden'},
+  {id:'frue',n:'Frühlings-Enzian',c:'#1f5fd6',f:'Leuchtend blau, blüht gleich nach der Schneeschmelze.',w:'Auf Wiesen, von den Tälern bis hoch hinauf'},
   {id:'aster',n:'Alpen-Aster',c:'#8a55c8',f:'Violette Blüten mit gelber Mitte, wächst auf Matten und Felsen.',w:'Ab 2.000 m'},
   {id:'gent',n:'Stängelloser Enzian',c:'#1a3fb8',f:'Die tiefblauen Trichter sitzen fast ohne Stängel am Boden.',w:'Um 1.600 m'},
   {id:'arnica',n:'Arnika',c:'#f7bf16',f:'Gelbe Blüten; als Heilpflanze für Salben bekannt. Geschützt.',w:'Um 1.600 m'},
-  {id:'kuh',n:'Alpen-Kuhschelle',c:'#f2e27a',f:'Blüht gelb oder weiß; danach wächst ein zotteliger Fruchtstand.',w:'Um 1.600 m'},
+  {id:'kuh',n:'Alpen-Kuhschelle',c:'#f2e27a',f:'Blüht gelb oder weiß; danach wächst ein zotteliger Fruchtstand. Nicht anfassen – leicht giftig.',w:'Um 1.600 m'},
   {id:'silber',n:'Silberdistel',c:'#c9ccd0',f:'Stachelig und silbrig; bei Feuchtigkeit schließt sich die Blüte.',w:'Um 1.600 m'},
   {id:'verg',n:'Alpen-Vergissmeinnicht',c:'#6fb4ee',f:'Himmelblaue Blütchen mit gelbem Auge.',w:'Um 1.600 m'},
-  {id:'rose',n:'Alpenrose',c:'#d6335a',f:'Der Strauch blüht rot in der Zeit um die Baumgrenze.',w:'Um die Baumgrenze'},
+  {id:'rose',n:'Alpenrose',c:'#d6335a',f:'Rosa-rote Blüten im Sommer. Der Strauch ist giftig, Weidetiere lassen ihn stehen.',w:'Um die Baumgrenze'},
   {id:'troll',n:'Trollblume',c:'#ffcf1a',f:'Goldgelbe Kugelblüten auf feuchten Bergwiesen.',w:'Um 1.200 m'},
   {id:'martag',n:'Türkenbund-Lilie',c:'#b95a9a',f:'Die zurückgerollten Blütenblätter erinnern an einen Turban. Geschützt.',w:'Um 1.200 m'},
-  {id:'nigri',n:'Schwarzes Männertreu',c:'#4a1418',f:'Kleine dunkelrote Blüte, die nach Vanille duftet.',w:'Um 1.200 m'},
-  {id:'butter',n:'Butterblume',c:'#ffd21c',f:'Glänzend gelb, typisch für Bergwiesen im Frühsommer.',w:'Im Tal'},
+  {id:'nigri',n:'Schwarzes Männertreu',c:'#4a1418',f:'Kleine dunkelrote Blüte, die nach Vanille duftet.',w:'Bergwiesen und Magerrasen'},
+  {id:'butter',n:'Butterblume',c:'#ffd21c',f:'Glänzend gelb, typisch für Bergwiesen im Frühsommer. Nicht essen – leicht giftig.',w:'Im Tal'},
   {id:'marg',n:'Margerite',c:'#fbfbf6',f:'Weiße Strahlen um eine gelbe Mitte.',w:'Im Tal'},
-  {id:'gera',n:'Wiesen-Storchschnabel',c:'#7a6ad0',f:'Violettblaue Blüten; die Frucht gleicht einem Storchenschnabel.',w:'Im Tal'},
+  {id:'gera',n:'Wiesen-Storchschnabel',c:'#7a6ad0',f:'Violettblaue Blüten; die Frucht sieht aus wie ein langer Vogelschnabel.',w:'Im Tal'},
 ];
 const BOOKK = {marmot:'f_murmel',chamois:'f_gams',ibex:'f_steinbock',roe:'f_reh',stag:'f_hirsch',cow:'f_kuh',sheep:'f_schaf',goat:'f_ziege'};
 const ZONEFLORA_ALL = [['frue','aster'],['gent','arnica','kuh','silber','verg','rose'],['troll','martag','nigri'],['butter','marg','gera']];
@@ -2260,7 +2275,7 @@ function blocked(t){
   const ext = turned ? k.w : k.d, lat = turned ? k.d : k.w;
   for(const o of things){
     if(o===t || !o.g || o.kind==='deck' || o.kind==='seesaw') continue;
-    const ko = KINDS[o.kind]; if(!ko || !(ko.h>=0.45)) continue;
+    const ko = o.kind==='power' ? {w:0.5,d:0.5,h:1} : KINDS[o.kind]; if(!ko || !(ko.h>=0.45)) continue;   // Power-ups bleiben liegen: Tiere warten davor
     const oturn = o.vz && !ko.long, oext = oturn ? ko.w : ko.d, olat = oturn ? ko.d : ko.w, op = o.g.position;
     if(Math.abs(op.x-p.x)>lat+olat+0.1) continue;
     const gap = (op.z-p.z)*s-(ext+oext);
@@ -2315,10 +2330,12 @@ function terrain(move,dt){
   curve += (goalCurve-curve)*f; hill += (goalHill-hill)*f;
 }
 // Grundtempo wächst mit der Spielzeit: Start 11, Höchstwert 34 nach gut zweieinhalb Minuten
-const pace = () => trailLevel ? Math.min(24,11+time*0.12)+Math.min(3,Math.max(0,time-108)*0.03) : Math.min(34,11+time*0.15)+Math.min(5,Math.max(0,time-153)*0.03)+tierK()*1.5;   // after the cap the pace keeps creeping up, so the curve has no end
+const pace = () => trailLevel ? Math.min(24,11+time*0.12)+Math.min(3,Math.max(0,time-108)*0.03) : Math.min(helpOn ? 26 : 34,11+time*0.15)+Math.min(5,Math.max(0,time-153)*0.03)+tierK()*1.5;   // after the cap the pace keeps creeping up, so the curve has no end
 function reset(seed=Date.now()|0){
   setRider(Math.random()<0.5);
   time = 0; s = 0; nextAt = 30; finishArch.visible = false;
+  helpOn = !net.race && level===0 && wins===0 && loseStreak>=2; graceUsed = false;
+  if(helpOn) setTimeout(()=>{ if(state==='run') pop('🍃 Almhilfe: Rückenwind – du schaffst das!',2400); },3000);
   things?.forEach(t=>scene.remove(t.g));
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
@@ -2348,12 +2365,21 @@ function hud(){
   } else {
     if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','innerHTML','❤'.repeat(lives) + '<i>❤</i>'.repeat(3-lives) + (descending() ? ' 📦'+cargoN : ''));
+    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<i>❤</i>'.repeat(Math.max(0,3-lives)) + (descending() ? ' 📦'+cargoN : ''));
   }
 }
 let popTimer = 0;
 let popBusyUntil = 0; const popQ = [];
 let popCur = null;
+function confetti(n=40){
+  try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch{}
+  const box = document.getElementById('confetti'); if(!box) return;
+  const cols = ['#e63946','#f7bf16','#2f6b45','#ffffff','#4aa3e8'], w = innerWidth;
+  const fr = document.createDocumentFragment();
+  for(let i=0;i<n;i++){ const e = document.createElement('i'); e.style.left = (Math.random()*100)+'%'; e.style.background = cols[i%cols.length]; e.style.setProperty('--x',(Math.random()*160-80)+'px'); e.style.setProperty('--r',(Math.random()*900-450)+'deg'); e.style.setProperty('--d',(2.2+Math.random()*1.6)+'s'); e.style.animationDelay = (Math.random()*0.5)+'s'; fr.appendChild(e); }
+  box.appendChild(fr); setTimeout(()=>{ while(box.childNodes.length>0 && box.childNodes.length>=n) box.removeChild(box.firstChild); },4200);
+}
+function jodel(){ tone(523,0.2,{type:'triangle',vol:0.06}); tone(659,0.2,{type:'triangle',vol:0.06,delay:0.13}); tone(784,0.34,{type:'triangle',vol:0.07,delay:0.26}); try{ if(!muted && navigator.vibrate) navigator.vibrate([30,40,60]); }catch{} }
 function pop(text,ms=900){   // longer messages wait for each other, short trick feedback shows at once (a long message in progress resumes afterwards)
   const now = performance.now(), trickMsg = /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Umgeworfen|Punkte weg)/.test(text);
   if(trickMsg && popCur && popCur.ms>=1500 && popBusyUntil-now>1000) popQ.unshift([popCur.text,Math.round(popBusyUntil-now)]);
@@ -2375,9 +2401,11 @@ function sound(){
   if(!bus) buildBus(audio);
   return audio;
 }
+let volume = 0.85; try{ const v = parseFloat(localStorage.getItem('almradl-vol')); if(v>=0 && v<=1) volume = v; }catch{}
+function masterGain(){ return 0.9*volume*volume/0.7225; }
 function buildBus(a){
   const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
-  const master = a.createGain(); master.gain.value = 0.9; master.connect(comp); comp.connect(a.destination);
+  const master = a.createGain(); master.gain.value = masterGain(); master.connect(comp); comp.connect(a.destination);
   const len = Math.floor(a.sampleRate*1.5), imp = a.createBuffer(2,len,a.sampleRate);   // generated impulse response: a small valley echo
   for(let c=0;c<2;c++){ const d = imp.getChannelData(c); let lp = 0; for(let i=0;i<len;i++){ lp += ((Math.random()*2-1)*Math.pow(1-i/len,2.8)-lp)*0.45; d[i] = lp; } }
   const conv = a.createConvolver(); conv.buffer = imp; const wet = a.createGain(); wet.gain.value = 0.32; conv.connect(wet); wet.connect(master);
@@ -2417,7 +2445,7 @@ const SFX = {
     const now = performance.now(); appleChain = now-appleAt<1100 ? Math.min(appleChain+1,PENTA.length-1) : 0; appleAt = now;
     const f = 784*Math.pow(2,PENTA[appleChain]/12); tone(f,0.16,{type:'triangle',vol:0.1,verb:0.2}); tone(f*2,0.2,{vol:0.045,delay:0.045,verb:0.3});
   },
-  crash(){ tone(150,0.34,{to:42,vol:0.38}); noise(0.38,{vol:0.4,freq:2200,to:300}); noise(0.12,{vol:0.2,freq:3500,delay:0.06,type:'highpass'}); },
+  crash(){ tone(150,0.34,{to:42,vol:0.26}); noise(0.38,{vol:0.28,freq:1800,to:300}); noise(0.12,{vol:0.2,freq:3500,delay:0.06,type:'highpass'}); },
   splash(){ noise(0.35,{vol:0.2,freq:1200,to:3800,type:'bandpass',q:0.9,verb:0.15}); noise(0.18,{vol:0.1,freq:5000,delay:0.08,type:'highpass'}); },
   trick(){ [0,4,7,12].forEach((s,i)=>{ const f = 523*Math.pow(2,s/12); tone(f,0.2,{type:'triangle',vol:0.085,delay:i*0.065,verb:0.25}); }); bell(1568,0.04,0.2,0.6); },
   lost(){ tone(392,0.3,{to:262,type:'triangle',vol:0.1,lp:1800}); tone(311,0.4,{to:196,type:'triangle',vol:0.08,delay:0.14,lp:1500}); },
@@ -2463,7 +2491,7 @@ function hush(m){
   if(!audio) return;
   try{
     if(m){ if(bus) bus.master.gain.cancelScheduledValues(0), bus.master.gain.setValueAtTime(0,audio.currentTime); for(const k of ['wind','roll','rain']) if(amb[k]) amb[k].g.gain.setValueAtTime(0,audio.currentTime); audio.suspend(); }
-    else { audio.resume(); if(bus) bus.master.gain.setValueAtTime(0.9,audio.currentTime); }
+    else { audio.resume(); if(bus) bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }
   }catch{}
 }
 function setMute(m){ muted = m; hush(m); $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('mute').setAttribute('aria-pressed',m?'true':'false'); try{ localStorage.setItem('almradl-mute',m?'1':'0'); }catch{} }
@@ -2592,7 +2620,12 @@ function setLevel(n){
 $('lvl0').onclick = ()=>setLevel(0); $('lvl1').onclick = ()=>setLevel(1); setLevel(level);
 // TEMPORARY test button: wipes points, unlocked tricks, missions and settings
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
-let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = '⟲ Zurücksetzen (nur zum Testen)'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
+if(/[?&]debug/.test(location.search)) $('testrow').hidden = false;
+let pAns = 0; $('parentbtn').onclick = ()=>{ const a = 11+Math.floor(Math.random()*8), b = 21+Math.floor(Math.random()*18); pAns = a+b; $('pq').textContent = a+' + '+b+' = ?'; $('pa').value = ''; $('pgate').hidden = false; $('ppanel').hidden = true; $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
+$('pok').onclick = ()=>{ if(+$('pa').value===pAns){ $('pgate').hidden = true; $('ppanel').hidden = false; } else { $('pa').value = ''; $('pq').textContent = 'Nochmal versuchen'; } };
+$('px').onclick = ()=>{ $('parent').hidden = true; };
+$('vol').oninput = ()=>{ volume = $('vol').value/100; try{ localStorage.setItem('almradl-vol',volume); }catch{} if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
+let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = '⟲ Fortschritt löschen'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('tilt').onclick = ()=>start('tilt');
 $('touch').onclick = ()=>start('touch');
 function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren eine Steuerung wählen.'); labels('Weiter'); } }
@@ -2652,7 +2685,7 @@ function update(dt){
     else if(t.narrow && wasNarrow && p.z>=-0.4 && p.z-t.len<=0.4 && dx<1.3 && y>=DECK_H-0.8) fellOff = true;
   }
   let onMilk = null;   // standing on the catwalk of a milk tanker
-  for(const t of things) if(t.kind==='milk'){ const p = t.g.position; if(Math.abs(p.x-x)<0.8 && p.z>-5.0 && p.z<2.1 && y>=1.0){ floorY = Math.max(floorY,MILK_TOP); onMilk = t; } }
+  for(const t of things) if(t.kind==='milk'){ const p = t.g.position; if(Math.abs(p.x-x)<0.8 && p.z>-5.0 && p.z<5.4 && y>=1.0){ floorY = Math.max(floorY, p.z>2.2 && p.z<4.6 && y>=1.9 ? MILK_CAB : MILK_TOP); onMilk = t; } }
   let onLog = false, inWater = false, hitT = null;
   for(const t of things) if(t.kind==='logbridge'){
     const p = t.g.position;
@@ -2691,8 +2724,11 @@ function update(dt){
   if(bump>floorY && y<bump+0.35) floorY = bump;
   if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,shoesT>0?14:8,shoesT>0?1.0:0.7); if(shoesT>0) shake = Math.max(shake,0.1); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
-  if(onMilk && y<=floorY+0.02 && vy<=0 && onMilk.g.position.z>-0.9){   // end of the tank: the cab is ahead, so the bike is launched over it
-    vy = 11; safe = Math.max(safe,1); SFX.jump(); big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1;
+  if(onMilk && floorY<MILK_CAB-0.05 && y<=floorY+0.02 && vy<=0 && onMilk.g.position.z>-0.9 && onMilk.g.position.z<2.2){   // end of the tank: the cab is ahead, so the bike is launched over it
+    { const rel = Math.max(1,speed+(onMilk.vz||0)), want = 3.4-onMilk.g.position.z; let best = 11, bd = 1e9;   // hop so that the landing is on the cab roof (if the speed allows it), otherwise just over it
+      for(let v=5.6; v<=11.01; v+=0.2){ const h = v*v/44, T = v/22+Math.sqrt(2*Math.max(0,h-0.65)/22), d = Math.abs(rel*T-want); if(d<bd){ bd = d; best = v; } }
+      vy = best; }
+    safe = Math.max(safe,1); SFX.jump(); big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1;
     if(!onMilk.paid){ onMilk.paid = true; points += 30; pop('🥛 Milchlaster +30',900); }
   }
   // rolling off an elevated surface (deck, tanker) is not a jump: no trick time, so a spin needs a real jump from up there
@@ -2716,7 +2752,8 @@ function update(dt){
     }
   }
   const under = surfaces(move,dt);
-  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; points += 40; pop(lives<3 ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(lives<3) lives++; SFX.hut(); }
+  if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
+  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; points += 40; pop(lives<3 ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(lives<3) lives++; SFX.hut(); jodel(); confetti(18); }
   ambTick(dt,under,descending() ? 1-Math.min(1,dist/DESC) : 0.5,state==='run',y<=floorY+0.05);
   eagleTick(dt);
   if(state==='run'){   // collection book: animals that come into view, plant zones that are ridden through
@@ -2764,10 +2801,6 @@ function update(dt){
       }
     } else if(t.kind==='power'){
       t.g.rotation.y += dt*2.5; p.y = 1.0;
-      if(p.z>-24 && p.z<1.5 && t.tx===undefined && powBlocked(p.x,p.z,t)){   // something moved into its lane: slide to a free lane
-        let best = null; for(const lx of (trailLevel ? [-0.9,0,0.9] : lanes3)) if(!powBlocked(lx,p.z,t) && (best===null || Math.abs(lx-p.x)<Math.abs(best-p.x))) best = lx;
-        if(best!==null) t.tx = best;
-      }
       if(t.tx!==undefined){ p.x += (t.tx-p.x)*Math.min(1,dt*5); if(Math.abs(p.x-t.tx)<0.03){ p.x = t.tx; t.tx = undefined; } }
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.15 && Math.abs(p.y-(y+0.9))<1.1){ takePower(t.v); gone = true; }
     } else if(t.kind==='marmot'){
@@ -2831,6 +2864,10 @@ function update(dt){
       if(t.kind==='hay' && t.fall===undefined && Math.abs(p.z)<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && y>=eh-0.1){   // drübergesprungen: der Stapel kippt um
         t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10;
       }
+      if(t.kind==='ditch'){
+        if(!t.w1 && p.z>-26 && p.z<-6){ t.w1 = 1; tone(740,0.08,{type:'triangle',vol:0.05,verb:0}); if(!net.race && ditchHints<3){ ditchHints++; try{ localStorage.setItem('almradl-ditchhint',ditchHints); }catch{} pop('⬆ Graben: hoch wischen oder tippen',1700); } }
+        if(!t.w2 && p.z>-15 && p.z<-5){ t.w2 = 1; tone(1000,0.08,{type:'triangle',vol:0.05,verb:0}); tone(1000,0.08,{type:'triangle',vol:0.05,delay:0.14,verb:0}); }
+      }
       if(k.duck && !t.hinted && !net.race && duckHints<4 && p.z>-16 && p.z<-8 && Math.abs(p.x-x)<sw+0.6){ t.hinted = true; duckHints++; try{ localStorage.setItem('almradl-duckhint',duckHints); }catch{} pop('⬇ Nach unten wischen: ducken',1700); }
       if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall);
         if(t.kind==='crate'){ const sc = 1+e*0.6; t.g.scale.set(sc,Math.max(0.06,1-e),sc); } else { t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*(t.kind==='can' ? 0.2 : 0.35); } }
@@ -2860,7 +2897,7 @@ function update(dt){
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
   else if(descending() && dist>=DESC){
-    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); bike.visible = true;
+    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(70); bike.visible = true;
     const heil = lives; points += heil*50;
     const rp = runPoints(); bank();
     const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
@@ -2869,17 +2906,20 @@ function update(dt){
     try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
     tier = Math.min(4,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
     wins++; try{ localStorage.setItem('almradl-wins',wins); }catch{}
+    loseStreak = 0; try{ localStorage.setItem('almradl-lose',0); }catch{}
+    if(DESC>best){ best = DESC; try{ localStorage.setItem(bestKey(),DESC); }catch{} }
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-    showMenu(record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!',`Geschafft! Fahrt ${played} ist im Tal.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\n≙ Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks, Kisten, Hütten ${points}${played<5 ? `\nDie nächste Fahrt ist schwerer.` : ''}${nextTrick()}`);
+    showMenu(record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!',`Geschafft! Das war Sieg ${wins}.\n📦 ${heil} von 3 Kisten heil · 🏠 ${hutsGot} von 3 Hütten\n⏱ ${clock(time)} min (Bestzeit ${clock(bt)})\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\n≙ Strecke ${Math.floor(dist/5)} + Äpfel ${apples*3} + Tricks, Kisten, Hütten ${points}${played<5 ? `\nDie nächste Fahrt ist schwerer.` : ''}${nextTrick()}\n💡 ${FACTS[wins%FACTS.length]}`);
     $('tilt').textContent = (played<5 ? 'Nächste Fahrt' : 'Nochmal')+' mit Neigen'; $('touch').textContent = (played<5 ? 'Nächste Fahrt' : 'Nochmal')+' mit Wischen';
   }
   else if(lives===0){
     state = 'over'; boostT = 0; boostK = 0;
-    const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = m>best;
+    const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = m>best, played0 = Math.floor(dist/7);
+    if(!net.race && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{} }
     if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
     bike.visible = true;
     const rp = runPoints(); bank();
-    showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : m>=500 ? 'Gut gefahren!' : 'Gestürzt!') : record?'Neuer Rekord!':'Geschafft',`${lastHit ? '💥 Gestürzt über: '+(HITNAME[lastHit]||lastHit)+'\n' : ''}📏 ${m} m${record ? ' · neue Bestweite!' : ''}\n🎯 ${descending() ? ([500,1000,1500].find(h=>h>m) ? 'Nächste Almhütte in '+([500,1000,1500].find(h=>h>m)-m)+' m (gibt ein Herz zurück)' : 'Nur noch '+(DESC-m)+' m bis ins Tal!') : 'Schaffst du mehr als '+best+' m?'}\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\nBeste Strecke: ${best} m.${nextTrick()}`);
+    showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : 'Gestürzt!') : record && m>=500 ? 'Neuer Rekord!' : 'Gestürzt!',`${lastHit ? '💥 Gestürzt über: '+(HITNAME[lastHit]||lastHit)+'\n' : ''}📏 ${m} m${record ? ' · neue Bestweite!' : ''}\n🎯 ${descending() ? ([500,1000,1500].find(h=>h>m) ? 'Nächste Almhütte in '+([500,1000,1500].find(h=>h>m)-m)+' m (gibt ein Herz zurück)' : 'Nur noch '+(DESC-m)+' m bis ins Tal!') : 'Schaffst du mehr als '+best+' m?'}\n🍎 ${apples} Äpfel · ${rp} Punkte (gesamt ${saved})\nBeste Strecke: ${best} m.${nextTrick()}${TIPS[lastHit] ? '\n💡 '+TIPS[lastHit] : '\n💡 '+FACTS[(played0+wins)%FACTS.length]}`);
     $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
   }
 }
