@@ -170,4 +170,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - Alm-X-Press: Hintergrund vereinfacht: schlichte dunstige Nordkette-Silhouette (Frau Hitt, Hafelekar-Gipfel), Foto-Kulisse entfernt (nordkette.webp nicht mehr benutzt)
 - Alm-X-Press: Hintergrund Variante 17: ruhige Facetten-Berge nur an den Rändern, Mitte frei, entsättigt, leichter Dunst (nach Grafik- und UX-Experten)
 - 15.12. Startpaket + Punkt 2: Elternbereich mit Rechenaufgabe, Menü im Querformat, erste 40 m frei, Graben-Warnung, Lautstärke, Anfänger-Hilfe, Zielgnade, Konfetti/Jodel, Wusstest-du-Zeilen, Sammelbuch-Korrekturen; Tanklaster-Kabine ohne Schaden begehbar, Murmeltiere nur noch aus dem Loch, Power-ups bleiben liegen (Tiere warten davor), Sturzkarte statt Todeskarte
-- 16.12. Ungenutzte nordkette.webp gelöscht
+- 16.12. Paket C und Wow-Momente: Stufen 1–10 (ab 5 Wetter, ab 6 Hütten ohne Herz, ab 7 dichter, ab 8 ohne Zielgnade), Abzeichen Sieg ohne Sturz, Almserie x1–x5 (Knapp/Drüber/Tricks), Kurzfahrt und Ab Hütte weiter, Tagesfahrt mit Tagesserie, Trail-Ziel 1500 m, Tricks erst ab 100/500/1200/2500/5000 Punkten, Endspurt mit Speedlines, Sonnenstrahl, Foto-Blitz
