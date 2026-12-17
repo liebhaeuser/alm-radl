@@ -3443,8 +3443,8 @@ function update(dt){
     showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
       badge: flawless ? `Sieg ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
       lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als Sieg.') : `Sieg ${wins} · Stufe ${played} von ${MAXTIER+1}`,
-      chips: [['⏱',clock(time),part ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['⭐',pkDel+'/'+pkMax,'Pakete'],['❤',heil+'/3','Herzen']],
-      subs: [pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
+      chips: [['⏱',clock(time),part ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
+      subs: ['🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
       tip: FACTS[wins%FACTS.length]}));
     { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
   }
