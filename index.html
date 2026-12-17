@@ -15,7 +15,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
   font-weight:700;font-size:clamp(12px,3.8vw,16px);pointer-events:none}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lives{flex:none;white-space:nowrap;font-size:.95em;letter-spacing:-.5px}#lives i{font-style:normal;opacity:.28}
+#lives{flex:none;white-space:nowrap;font-size:.95em;letter-spacing:-.5px}#lives i{font-style:normal;opacity:.28}#lives .cg{color:#fff8d0;margin-left:12px;padding-left:12px;border-left:2px solid currentColor;font-weight:600;letter-spacing:0;white-space:nowrap}
 #score{font-size:.95em;font-weight:700;padding-left:10px!important;padding-right:10px!important}#lives{padding-left:10px!important;padding-right:10px!important}
 #text{white-space:pre-line}
 #rank{margin:0 0 6px;font-size:14px;color:#456;font-weight:600}
@@ -178,6 +178,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #hud #pw{grid-row:2;grid-column:2/-1;position:static;display:flex;flex-wrap:wrap;gap:2px 16px;padding:3px 10px 5px 12px;border-top:1.5px solid #f5d20c33;font:600 14px var(--disp);color:#fff8d0;pointer-events:none}
 #hud #pw:empty{display:none}
 #card>#bookbtn{padding:13px 8px;font-size:16px;white-space:nowrap}#card>#parentbtn{padding:10px 14px;font-size:14px;white-space:nowrap}
+@media (max-height:420px) and (orientation:landscape){#card>#bookbtn{grid-column:span 2;padding:8px 10px;font-size:14px}#card>#parentbtn{grid-column:span 1;padding:8px 6px;text-align:center}#card>#tricks{grid-column:span 1}}
 #hud #pw span{background:none;border:0;box-shadow:none;padding:0;border-radius:0;font-size:14px;color:#fff8d0}
 #big{top:calc(max(10px,env(safe-area-inset-top)) + 76px)!important}
 #hud:has(#pw:not(:empty))~#big,#hud:has(#trick:not(:empty))~#big{top:calc(max(10px,env(safe-area-inset-top)) + 104px)!important}#hud:has(#trick:empty) #pw{grid-column:1/-1;padding-left:0}
@@ -243,6 +244,29 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #card>#touch{font-size:19px;padding:15px 18px}
 #card>#duo{background:transparent;color:var(--ink);border:2px dashed #1c1a1099;box-shadow:none}
 #menu.over #card>#touch{position:sticky;bottom:12px;z-index:2;box-shadow:0 0 0 7px var(--paper),0 4px 0 7px var(--paper)}
+
+/* ---- Audit fixes: one frame and shadow for paper buttons, slider contrast, focus, touch targets ---- */
+#tilt,#levels button,#bookbtn,#parentbtn,#duo,#back,#px,#bookx{box-shadow:0 3px 0 var(--ink)}
+#card #bookbtn{border:2px solid var(--ink)}
+#card #parentbtn,#card #duo{background:var(--paper)}
+#card>#tilt{border-width:3px}#menu.over #card>#tilt{position:relative;z-index:3}
+#card #duo{border:2px dashed var(--ink)}
+#tricks{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px}
+@media (max-height:420px){#tricks{min-height:32px}}
+#bookx{min-height:44px;padding:0 18px}
+#vol{height:40px;background:transparent;border:0;margin:0}
+#vol::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:#8a8470;border:2px solid var(--ink)}
+#vol::-webkit-slider-thumb{margin-top:-11px}
+#vol::-moz-range-track{height:10px;border-radius:6px;background:#8a8470;border:2px solid var(--ink)}
+button:focus-visible,input:focus-visible,#parentin a:focus-visible{outline:3px solid #1c6fd1;outline-offset:2px}
+button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
+#hud #mute[aria-pressed=true]{color:#ff9a8a}
+#card #code::placeholder{color:#6b665a;opacity:1}
+#card #parentbtn{font-size:24px;line-height:1;padding:0;min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+#card>#touch{grid-column:1/-1!important}
+#hud #score{font-variant-numeric:tabular-nums;font-feature-settings:'tnum';min-width:8.7em;box-sizing:border-box;text-align:left;flex:none}
+@media (max-width:380px){#hud #score{font-size:14px}}
+@media (max-height:420px) and (orientation:landscape){#card>#parentbtn{display:flex;align-items:center;justify-content:center}}
 </style>
 </head>
 <body>
@@ -251,9 +275,8 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 <div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><p style="font-size:14px;margin:0 0 6px;line-height:1.35"><b>So füllst du das Buch:</b> Tiere oder Pflanzen erst sehen – dann liegen Marken mit ihrem Bild auf dem Weg. Sammle 3 Marken, und der Eintrag füllt sich. Mit jedem Sieg wachsen mehr Arten.</p><p style="font-size:13px;opacity:.8;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
 <div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2200 m → 700 m<em>3 Kisten</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small><i class="wm" aria-hidden="true"></i></div></div>
 <div id="ctlhint" hidden></div><div id="confetti"></div><div id="lines"></div><div id="sun"></div><div id="photo"></div>
-<div id="parent" hidden><div id="parentin"><h2>⚙ Eltern</h2>
-  <div id="pgate"><p id="pq"></p><input id="pa" inputmode="numeric" maxlength="3" aria-label="Antwort"><button id="pok" class="alt">OK</button></div>
-  <div id="ppanel" hidden><label>🔊 Lautstärke <input id="vol" type="range" min="0" max="100" step="5"></label>
+<div id="parent" hidden><div id="parentin"><h2>⚙ Einstellungen</h2>
+  <div id="ppanel"><label>🔊 Lautstärke <input id="vol" type="range" min="0" max="100" step="5"></label>
     <button id="resetall" class="plain">⟲ Fortschritt löschen</button><a href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a></div>
   <button id="px" class="plain">Schließen</button></div></div>
 <div id="menu"><div id="card">
@@ -267,15 +290,14 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
     <div id="invite"><div id="qr"></div><div id="codeshow"></div><button id="share" class="alt">Link teilen</button></div>
   </div>
   <div id="levels"><button id="lvl0" aria-pressed="true">Alm · breit</button><button id="lvl1" aria-pressed="false">Trail · schmal</button><button id="vdaily" aria-pressed="false" aria-label="Tagesfahrt: jeden Tag dieselbe Strecke">📅 Tag</button><button id="vshort" aria-pressed="false" aria-label="Kurzfahrt: nur die letzten 1000 Meter">⏱ Kurz</button></div>
-  <button id="touch" class="alt">Start mit Wischen</button>
-  <button id="tilt">Start mit Neigen</button>
+  <button id="touch" class="alt">Start</button>
   <button id="resume" class="alt">⛰ Ab Hütte weiter</button>
   <button id="duo" class="duo">Zu zweit spielen</button>
   <button id="back" class="plain" hidden>Zurück</button>
   <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
   <button id="bookbtn" class="alt">📖 Sammelbuch</button>
-  <button id="parentbtn" class="plain">⚙ Eltern</button>
+  <button id="parentbtn" class="plain" aria-label="Einstellungen">⚙</button>
   <p id="note"></p>
   <pre id="log" hidden></pre>
 </div></div>
@@ -1049,7 +1071,41 @@ function flushStatics(wrap,len,tag,alt){
   statics.length = 0;
 }
 // Hütten in drei Bauarten: 0 Almhütte (Steinsockel, Holzwände), 1 Heustadel (Blockbau, Schindeldach, Bank), 2 Sennerhaus (weißer Sockel, Balkon mit Blumen)
-function buildHut(h,type){
+// Pigs in a fenced pen next to the hut, and a rooster on the roof ridge (built from plain parts so the scenery huts can still be baked)
+function yawPart(h,ox,oz,ry,geo,col,sx,sy,sz,x,y,z,rz=0){
+  const c = Math.cos(ry), sn = Math.sin(ry), m = part(h,geo,col,sx,sy,sz,ox+x*c+z*sn,y,oz-x*sn+z*c,false); m.rotation.set(0,ry,rz); return m;
+}
+function pigAt(h,ox,oz,ry,pose,patch){   // pose 0 standing, 1 lying; the pig looks along local +x
+  const Q = (...a)=>yawPart(h,ox,oz,ry,...a), lie = pose===1, by = lie ? 0.3 : 0.5, pink = 0xf2a6b0, dark = 0xe38d9b;
+  Q(ballG,pink,1.0,0.62,0.62,0,by,0); Q(ballG,0x8a6e55,0.5,0.3,0.66,0.12,by-0.12,0); Q(ballG,0x8a6e55,0.3,0.22,0.64,-0.35,by+0.02,0);   // mud on the flanks
+  Q(ballG,dark,0.5,0.5,0.55,0.3,by-0.03,0);
+  if(patch) Q(ballG,0x6a4b3a,0.45,0.3,0.64,-0.18,by+0.12,0);
+  Q(ballG,pink,0.46,0.44,0.44,0.56,by+0.1,0);                                     // head
+  Q(boxG,0xf08f9d,0.2,0.2,0.26,0.82,by+0.04,0);                                   // snout
+  for(const k of [-1,1]){ Q(ballG,0x5a2a30,0.03,0.05,0.05,0.93,by+0.05,k*0.07);     // nostrils
+    Q(ballG,dark,0.2,0.1,0.2,0.5,by+0.34,k*0.2,k*0.5);                             // flopped ears
+    Q(ballG,0x14100e,0.04,0.05,0.04,0.72,by+0.2,k*0.15); }                         // eyes
+  Q(ballG,dark,0.1,0.1,0.1,-0.52,by+0.1,0); Q(ballG,dark,0.08,0.08,0.08,-0.58,by+0.17,0.04);   // curly tail
+  if(!lie) for(const x of [-0.3,0.32]) for(const z of [-0.2,0.2]) Q(cylG,dark,0.12,0.3,0.12,x,0.15,z);
+}
+function penAt(h,cx,cz,W,D){   // mud floor, fence, feeding trough, three pigs
+  part(h,boxG,0x5e452c,W-0.1,0.03,D-0.1,cx,0.02,cz,false); part(h,ballG,0x4a3522,1.3,0.03,0.9,cx-W*0.12,0.04,cz+D*0.1,false); part(h,ballG,0x4a3522,0.8,0.03,0.6,cx+W*0.25,0.04,cz+D*0.28,false);
+  for(const [x,z] of [[0,0],[0.5,0],[1,0],[0,0.5],[1,0.5],[0,1],[0.5,1],[1,1]]) part(h,boxG,0x6b4a2b,0.11,0.95,0.11,cx-W/2+x*W,0.47,cz-D/2+z*D,false);
+  for(const y of [0.38,0.75]){ for(const z of [-1,1]) part(h,boxG,0x8a5a34,W,0.07,0.05,cx,y,cz+z*D/2,false); for(const x of [-1,1]) part(h,boxG,0x8a5a34,0.05,0.07,D,cx+x*W/2,y,cz,false); }
+  part(h,boxG,0x7a5a36,0.9,0.2,0.32,cx+W*0.28,0.12,cz-D*0.3,false); part(h,boxG,0x5aa0c8,0.78,0.03,0.2,cx+W*0.28,0.23,cz-D*0.3,false);
+  pigAt(h,cx-W*0.18,cz+D*0.12,0.5,0,false); pigAt(h,cx+W*0.15,cz+D*0.24,-2.4,1,true); pigAt(h,cx-W*0.02,cz-D*0.24,3.0,0,false); pigAt(h,cx+W*0.18,cz-D*0.05,-0.6,0,true);
+}
+function roofRooster(h,x,y,z,ry){   // stands on the ridge and looks along it
+  const Q = (...a)=>yawPart(h,x,z,ry,...a), s = 0.95;
+  Q(ballG,0x9c3d1e,0.56*s,0.42*s,0.38*s,0,y+0.44*s,0); Q(ballG,0xb8501f,0.3*s,0.34*s,0.32*s,0.2*s,y+0.42*s,0);
+  for(const k of [-1,1]) Q(ballG,0x7f2f17,0.36*s,0.26*s,0.08*s,-0.02*s,y+0.46*s,k*0.19*s);
+  for(const [c,a,k] of [[0x2d6a4f,1.3,0],[0x1d3f7a,0.95,0.07],[0x2d6a4f,0.6,-0.07],[0xd9892b,0.3,0]]){ const L = 0.62; Q(ballG,c,L*s,0.12*s,0.09*s,(-0.3-Math.cos(a)*L/2)*s,y+(0.56+Math.sin(a)*L/2)*s,k*s,-a); }
+  Q(ballG,0xd9892b,0.2*s,0.34*s,0.2*s,0.3*s,y+0.64*s,0); Q(ballG,0xd9892b,0.2*s,0.2*s,0.18*s,0.38*s,y+0.84*s,0);
+  Q(coneG,0xf0a020,0.08*s,0.14*s,0.08*s,0.52*s,y+0.82*s,0,-Math.PI/2);
+  Q(ballG,0xd8231c,0.07*s,0.2*s,0.12*s,0.37*s,y+0.98*s,0); Q(ballG,0xd8231c,0.05*s,0.1*s,0.05*s,0.5*s,y+0.72*s,0);
+  for(const k of [-1,1]){ Q(ballG,0x14100e,0.04*s,0.05*s,0.04*s,0.47*s,y+0.87*s,k*0.1*s); Q(cylG,0xe8b13a,0.045*s,0.3*s,0.045*s,0,y+0.15*s,k*0.1*s); Q(boxG,0xe8b13a,0.16*s,0.03*s,0.1*s,0.05*s,y+0.015*s,k*0.1*s); }
+}
+function buildHut(h,type,opt={}){
   // Gable roof: two slopes that meet exactly at the ridge, eaves overhang, shingle bands, verge boards, a ridge cap, a triangular gable wall at both ends and a little snow on the upper part
   const gable = (y0,half,rise,len,ov,depth,main,alt,edge,gcol)=>{
     const a = Math.atan2(rise,half), ca = Math.cos(a), sa = Math.sin(a), Ls = Math.hypot(half,rise)+ov, t = 0.13, R = [0,y0+rise];
@@ -1080,11 +1136,13 @@ function buildHut(h,type){
     part(h,boxG,0x4a2f1c,0.7,1.2,0.08,0.6,0.75,1.43,false); part(h,boxG,0xf3d77a,0.6,0.5,0.08,-0.8,1.6,1.43,false); part(h,boxG,0x8b8d86,0.4,1.0,0.4,-1.0,3.3,-0.6);
     part(h,boxG,0x8a5a34,1.6,0.08,0.45,0.2,0.45,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,-0.5,0.22,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,0.9,0.22,2.3,false);
   }
+  if(opt.pen) penAt(h,opt.pen*4.5,0,3.3,2.7);
+  if(opt.rooster) roofRooster(h,0,[3.1,3.2,3.35][type===1?0:type===2?1:2]+0.1,0.3,-Math.PI/2);
 }
 for(let i=0;i<44;i++){
   const g = new THREE.Group(), side = i%2?1:-1;
   if(i%15===7){ // Hütte (Bauart wechselt)
-    const h = new THREE.Group(), ry = -side*0.7, sc = 0.85, cy = Math.cos(ry), sy = Math.sin(ry); buildHut(h,Math.floor(i/15)%3);
+    const h = new THREE.Group(), ry = -side*0.7, sc = 0.85, cy = Math.cos(ry), sy = Math.sin(ry); buildHut(h,Math.floor(i/15)%3,{pen:side,rooster:i===22});
     for(const m of [...h.children]){ const px = m.position.x*sc, pz = m.position.z*sc; m.position.set(px*cy+pz*sy,m.position.y*sc,-px*sy+pz*cy); m.scale.set(m.scale.x*sc,m.scale.y*sc,m.scale.z*sc); m.rotation.y = ry; g.add(m); }   // flattened so the whole hut can be baked
     part(g,cylG,0x4a7834,5,0.02,4.4,0,0.01,0,false);   // ground shadow
     g.position.x = side*10;
@@ -1114,12 +1172,19 @@ for(let i=0;i<90;i++){ // Grasbüschel in der Wiese und am Wegrand
   const near = i%3===0;
   g.position.set((i%2?1:-1)*(near ? 4.0+Math.random()*0.45 : 4.8+Math.random()*9),0,10-i*1.2); stat(g);
 }
-for(let i=0;i<6;i++){ // Wegweiser
-  const g = new THREE.Group(), side = i%2?1:-1;
-  part(g,cylG,0x7a5a36,0.14,1.75,0.14,0,0.87,0,false);
-  [[1.5,0.9,0.12],[1.15,0.8,-0.1]].forEach(([y,w,r],j)=>{ const b = part(g,boxG,0x9c6638,0.07,0.22,w,0.03,y,-side*w*0.35,false); b.rotation.y = r*side; part(g,boxG,0xf1e6c4,0.075,0.06,0.12,0.03,y,-side*w*0.35+ (j?-1:1)*w*0.42,false).rotation.y = r*side; });
+const signGs = [], benchGs = [];
+for(let i=0;i<6;i++){ // Wegweiser: randomly wooden or yellow like the Austrian trail signs
+  const g = new THREE.Group(), side = i%2?1:-1, yel = Math.random()<0.5;
+  part(g,cylG,yel?0x8d949a:0x7a5a36,yel?0.1:0.14,1.75,yel?0.1:0.14,0,0.87,0,false);
+  [[1.5,0.9,0.12],[1.15,0.8,-0.1]].forEach(([y,w,r],j)=>{
+    const cz = -side*w*0.35, ez = cz+(j?-1:1)*w*0.42;
+    const b = part(g,boxG,yel?0xf5d20c:0x9c6638,0.07,0.22,w,0.03,y,cz,false); b.rotation.y = r*side;
+    if(yel){ part(g,boxG,0x1c1a10,0.08,0.035,w*0.55,0.03,y+0.03,cz,false).rotation.y = r*side;      // black lettering line
+             part(g,boxG,0xc8321f,0.08,0.05,0.07,0.03,y-0.055,ez,false).rotation.y = r*side; }      // red trail marker
+    else part(g,boxG,0xf1e6c4,0.075,0.06,0.12,0.03,y,ez,false).rotation.y = r*side;
+  });
   part(g,cylG,0x4a7834,1.0,0.02,1.0,0,0.01,0,false);
-  g.position.set(side*(4.9+Math.random()*0.5),0,10-i*18-Math.random()*6); stat(g);
+  g.position.set(side*(4.9+Math.random()*0.5),0,10-i*18-Math.random()*6); stat(g); signGs.push(g);
 }
 // Wooden bench like the real ones on the mountain paths: three seat planks, two backrest slats, square posts that stick out above the back; bd = side of the backrest
 function bench(g,cx,cz,len,bd,alongX){
@@ -1142,8 +1207,9 @@ for(let i=0;i<4;i++){ // Holzbank, Lehne zeigt weg vom Weg
   const g = new THREE.Group(), side = i%2?1:-1;
   if(i%2) benchRustic(g,0,0,1.9,side); else bench(g,0,0,1.7,side,false);
   part(g,cylG,0x4a7834,1.2,0.02,2.0,0,0.01,0,false);
-  g.position.set(side*(5.6+Math.random()*0.6),0,5-i*27-Math.random()*8); stat(g);
+  g.position.set(side*(5.6+Math.random()*0.6),0,5-i*27-Math.random()*8); stat(g); benchGs.push(g);
 }
+for(const sg of signGs){ for(let tries=0;tries<20 && benchGs.some(b=>Math.sign(b.position.x)===Math.sign(sg.position.x) && Math.abs(b.position.z-sg.position.z)<7);tries++) sg.position.z -= 2.5; }   // a signpost never stands in front of a bench
 for(let i=0;i<9;i++){ // Steinmännchen
   const g = new THREE.Group(), side = i%2?1:-1;
   [[0.55,0.4,0.2],[0.4,0.3,0.5],[0.26,0.22,0.72],[0.14,0.12,0.88]].forEach(([w,h,y],j)=>part(g,rockG,j%2?0x8b8d86:0x7a7c76,w,h,w*0.9,(j%2?0.02:-0.02),y,0,false));
@@ -1525,6 +1591,36 @@ function makeSheep(g,v=0){   // v 0: cream mountain sheep with a pale face and l
 }
 
 // Huhn und Hahn (schauen nach +x): Kopf nickt beim Picken, Schwanz wippt
+function makeCapercaillie(g){   // Auerhahn: dark grey bird with a brown back, green breast, red brow, pale hooked beak and a fanned-up tail; faces +x
+  const dk = 0x3b4049, br = 0x7a4a2c;
+  part(g,ballG,dk,0.95,0.6,0.6,0,0.5,0); part(g,ballG,br,0.7,0.34,0.52,-0.12,0.66,0); part(g,ballG,0x1f8f6a,0.34,0.4,0.44,0.34,0.52,0);   // body, brown back, green breast
+  part(g,ballG,dk,0.3,0.62,0.3,0.46,0.92,0,false).rotation.z = -0.25;                                                                            // neck stretched up
+  part(g,ballG,dk,0.3,0.26,0.26,0.56,1.24,0,false); part(g,coneG,0xe8dca0,0.12,0.26,0.1,0.76,1.3,0,false).rotation.z = -1.2;                   // head, beak
+  part(g,boxG,0xd8231c,0.2,0.06,0.18,0.56,1.38,0,false); part(g,coneG,0x14100e,0.1,0.28,0.1,0.52,1.1,0,false).rotation.z = 2.7;                  // red brow, beard
+  for(let k=-3;k<=3;k++) part(g,boxG,k%2 ? 0x2a2e36 : dk,0.08,0.95,0.1,-0.5-Math.abs(k)*0.03,0.95,k*0.1,false).rotation.set(k*0.18,0,0.15+Math.abs(k)*0.02);   // tail fan
+  for(let k=-1;k<=1;k++) part(g,boxG,0xe9e6df,0.09,0.1,0.06,-0.52,1.0+Math.abs(k)*0.05,k*0.1+0.05,false);                                         // white tail spots
+  for(const z of [-0.12,0.12]) part(g,cylG,0x5a4a3a,0.09,0.3,0.09,0.05,0.15,z,false);
+}
+function makeLynx(g){   // Luchs: sitting spotted cat with tufted ears and a cheek ruff, faces +x
+  const fur = 0xc79a62, lt = 0xe9d9b8, dk = 0x3a2a20;
+  part(g,ballG,fur,0.9,0.55,0.5,-0.1,0.38,0); part(g,ballG,fur,0.55,0.62,0.5,0.1,0.62,0).rotation.z = -0.5;       // haunch and raised chest
+  for(const [x,y,z] of [[-0.3,0.5,0.2],[-0.1,0.42,-0.22],[0.05,0.7,0.19],[0.1,0.55,-0.2],[-0.4,0.38,-0.15],[0.2,0.82,-0.1]]) part(g,ballG,dk,0.07,0.07,0.07,x,y,z,false);   // spots
+  part(g,ballG,lt,0.3,0.45,0.34,0.3,0.55,0);                                                                          // pale chest
+  part(g,ballG,fur,0.38,0.34,0.34,0.4,0.98,0,false); for(const k of [-1,1]){ part(g,ballG,lt,0.2,0.2,0.1,0.44,0.88,k*0.2,false);   // head, cheek ruff
+    part(g,coneG,fur,0.14,0.26,0.07,0.34,1.24,k*0.14,false).rotation.x = -k*0.15; part(g,coneG,dk,0.07,0.12,0.04,0.34,1.4,k*0.14,false);   // ears with black tufts
+    part(g,ballG,0xe8c64a,0.06,0.06,0.04,0.58,1.02,k*0.1,false); part(g,cylG,fur,0.14,0.36,0.14,0.28,0.18,k*0.14,false); part(g,ballG,lt,0.2,0.1,0.18,0.34,0.03,k*0.14,false); }   // eyes, front legs, paws
+  part(g,ballG,0xd88a8a,0.06,0.05,0.07,0.6,0.94,0,false);
+  part(g,ballG,fur,0.12,0.12,0.4,-0.62,0.18,0.1,false).rotation.y = 0.5; part(g,ballG,dk,0.12,0.12,0.12,-0.7,0.17,0.3,false);   // short tail with a black tip
+}
+function makeBear(g){   // brown bear resting with its head on the stone, faces +x
+  const fur = 0x6b4a33, dk = 0x3a2a20;
+  part(g,ballG,fur,1.6,0.8,1.0,0,0.42,0); part(g,ballG,dk,0.7,0.5,0.8,-0.25,0.7,0); part(g,ballG,0x7d5a3d,0.8,0.55,0.9,0.35,0.45,0);   // body, dark hump, shoulders
+  part(g,ballG,fur,0.62,0.52,0.6,0.95,0.32,0,false); part(g,ballG,0xa88457,0.34,0.26,0.34,1.22,0.24,0,false); part(g,ballG,0x14100e,0.12,0.1,0.14,1.4,0.27,0,false);   // head on the rock, muzzle, nose
+  for(const k of [-1,1]){ part(g,ballG,fur,0.2,0.2,0.14,0.82,0.62,k*0.22,false); part(g,ballG,0x14100e,0.05,0.06,0.05,1.17,0.4,k*0.13,false);   // ears, eyes
+    part(g,ballG,dk,0.5,0.2,0.26,0.9,0.1,k*0.34,false); for(let c=0;c<3;c++) part(g,boxG,0xe8e0cc,0.06,0.04,0.03,1.18,0.1,k*0.34+(c-1)*0.07,false); }   // paws with claws
+}
+// A mossy boulder that animals stand on beside the path
+function makePerch(g){ part(g,rockG,0x7b7f84,2.1,0.8,1.5,0,0.38,0,false); part(g,rockG,0x5f8a3e,1.5,0.22,1.1,0,0.72,0.05,false); part(g,rockG,0x6a6e73,0.9,0.5,0.8,0.8,0.25,0.5,false); }
 function makeChicken(g,rooster,v=1){   // hens come as brown, white or dark (v 1-3)
   const HEN = [[0xc48a4a,0xe0b27a,0xd8a35e,0xa8723a,0x9a6a33],[0xf1ece0,0xfaf6ec,0xf4efe3,0xd9d3c4,0xbdb7a8],[0x4a3a30,0x6a5240,0x58443a,0x35291f,0x2a2a2a]][(v||1)-1];
   const s = rooster ? 1.3 : 1, col = rooster ? 0x9c3d1e : HEN[0], breast = rooster ? 0xb8501f : HEN[1], neck = rooster ? 0xd9892b : HEN[2];
@@ -1679,6 +1775,15 @@ function makeMilk(g){
   for(const sx of [-1,1]) part(g,boxG,0xe6e6e6,0.03,0.12,6.0,sx*0.42,1.52,1.2);
   part(g,cylG,0x7d868b,0.4,0.12,0.4,0,1.5,0.2);                                 // hatch
   for(const sx of [-1,1]) part(g,boxG,0xff3b30,0.2,0.12,0.05,sx*0.5,0.6,4.52,false);
+  const plateTex = paint(512,110,c=>{   // Tyrol licence plate: EU strip with A, TI, the Tyrolean eagle on a shield, ROL 1
+    c.fillStyle = '#fff'; c.fillRect(0,0,512,110); c.strokeStyle = '#111'; c.lineWidth = 6; c.strokeRect(3,3,506,104);
+    c.fillStyle = '#1f3f9a'; c.fillRect(6,6,58,98); c.fillStyle = '#ffd400'; for(let k=0;k<12;k++){ const a = k/12*Math.PI*2; c.beginPath(); c.arc(35+Math.cos(a)*17,38+Math.sin(a)*17,2.6,0,7); c.fill(); }
+    c.fillStyle = '#fff'; c.font = 'bold 24px Arial,sans-serif'; c.textAlign = 'center'; c.fillText('A',35,92);
+    c.fillStyle = '#111'; c.font = 'bold 82px Arial,sans-serif'; c.textAlign = 'left'; c.fillText('TI',76,88); c.fillText('ROL 1',252,88);
+    c.fillStyle = '#fff'; c.strokeStyle = '#444'; c.lineWidth = 3; c.beginPath(); c.moveTo(172,18); c.lineTo(228,18); c.lineTo(228,64); c.quadraticCurveTo(228,88,200,98); c.quadraticCurveTo(172,88,172,64); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#d8231c'; c.beginPath(); c.moveTo(200,26); c.lineTo(212,40); c.lineTo(222,34); c.lineTo(214,52); c.lineTo(206,50); c.lineTo(200,68); c.lineTo(194,50); c.lineTo(186,52); c.lineTo(178,34); c.lineTo(188,40); c.closePath(); c.fill();   // simplified red eagle
+  });
+  for(const [z,ry,y] of [[4.55,0,0.64],[-4.58,Math.PI,0.88]]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(0.66,0.142),bendable(new THREE.MeshBasicMaterial({map:plateTex}))); m.position.set(0,y,z); m.rotation.y = ry; g.add(m); }
   for(const x of [-0.78,0.78]){ wheel(g,x,0.5,-3.7,0.5,0.34); wheel(g,x,0.5,2.7,0.5,0.34); wheel(g,x,0.5,3.9,0.5,0.34); }
 }
 // Wippe: man fährt am unteren Ende auf, in der Mitte kippt sie und man rollt auf der anderen Seite hinunter
@@ -1773,7 +1878,7 @@ function stampMat(b,st){   // a perforated stamp: picture of the species, three 
 }
 function makeToken(g,v=1){   // mark: a stamp with the picture of the species; the frame shows the next star (1 bronze, 2 silver, 3 gold)
   const st = v%4 || 1, b = BOOK[v>>2] || BOOK[0], rim = [0,0xc98a4b,0xc5ccd3,0xf2c53d][st];
-  g.scale.set(1.15,1.15,1.15);
+  g.scale.set(0.8,0.8,0.8);
   part(g,boxG,rim,1.26,1.54,0.1,0,0,0);
   for(const sg of [1,-1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(1.14,1.42),stampMat(b,st)); m.position.z = 0.056*sg; if(sg<0) m.rotation.y = Math.PI; (g.userData.extra ||= []).push(m); }
 }
@@ -1811,8 +1916,8 @@ const KINDS = {
     const up = new THREE.Group(); up.userData.marm = true;
     part(up,ballG,0xc4a066,0.55,0.8,0.5,0,0.5,-0.05,false); part(up,ballG,0xdcc08a,0.35,0.5,0.2,0,0.45,0.12,false); part(up,ballG,0x2b241f,0.16,0.18,0.4,0,0.28,-0.42,false);   // sandy-golden coat, pale belly, dark bushy tail like the real Alpine marmot
     
-    part(up,ballG,0x8c7f6d,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xcfc6b4,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
-    for(const sx of [-1,1]){ part(up,ballG,0x7a6e5e,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0xd2b07a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
+    part(up,ballG,0xc4a066,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xcfc6b4,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
+    for(const sx of [-1,1]){ part(up,ballG,0xa88a5a,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0xd2b07a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
     up.rotation.order = 'YXZ'; const legs = [];
     for(const [lx,ly] of [[-0.17,0.28],[0.17,0.28],[-0.17,0.78],[0.17,0.78]]){ const lg = new THREE.Group(); lg.position.set(lx,ly,0.12); part(lg,cylG,0xc4a066,0.1,0.42,0.1,0,0,0.2,false).rotation.x = Math.PI/2; part(lg,ballG,0x5c4a38,0.13,0.1,0.15,0,0,0.43,false); lg.visible = false; lg.userData.leg = true; up.add(lg); }
     up.scale.set(1.3,1.3,1.3);
@@ -1866,6 +1971,10 @@ const KINDS = {
   egg:{w:0.14,d:0.14,h:0,make(g){ part(g,ballG,0xf4ecd8,0.26,0.34,0.26,0,0.17,0); part(g,ballG,0xe3d6b8,0.14,0.1,0.14,0.04,0.28,0.04); }},
   bigpuddle:{w:2.5,d:1.2,h:0.15,make(g){ KINDS.puddle.make(g); g.scale.set(2.0,1,1.3); }},
   rooster:{w:0.36,d:0.36,h:0.8,make:g=>makeChicken(g,true)},
+  capercaillie:{w:0.5,d:0.4,h:0.9,make:makeCapercaillie},
+  bear:{w:0.8,d:0.5,h:0.7,make:makeBear},
+  lynx:{w:0.5,d:0.4,h:0.8,make:makeLynx},
+  perch:{w:0.5,d:0.5,h:0,make:makePerch},
   hiker:{w:0.4,d:0.35,h:2.2,make(g,v){ const i = v ? v-1 : 0; makeHiker(g,0,[0xd1432c,0xe8b53a,0xf0ead8,0x7a4a8f][i>>1],true,!(i&1)); }},   // Arme und Beine sind beweglich
   hikerdog:{w:0.9,d:0.35,h:2.2,make:makeHikerDog},
   roe:{w:0.5,d:0.3,h:1.1,make:g=>makeDeer(g,false)},
@@ -2032,7 +2141,7 @@ const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transpar
 const haloMat = bendable(new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false}));   // bent with the world like the apples, otherwise it drifts away from them
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
-const NOT_OBST = new Set(['cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root']);
+const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
@@ -2076,6 +2185,9 @@ function newCast(seed){
 let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.random;   // fog comes by distance (metres) from a seeded generator
 
 // ---------- Power-ups und Tagesaufgaben ----------
+function magnetPull(t,p,dt){   // the magnet pulls apples, marks and edelweiss in from the side, from above and from below
+  if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5 && Math.abs(p.y-(y+0.9))<3.6){ const k = Math.min(1,dt*7); p.x += (x-p.x)*k; p.y += (y+0.9-p.y)*k; t.mag = true; }
+}
 let slowT = 0, boostT = 0, boostK = 0, magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
 const canJump = () => y<=floorY+0.001 || (vy<=0 && time-lastGround<0.14 && y<floorY+1.2);   // coyote time: a jump still works a moment after leaving a ramp or edge
 const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
@@ -2226,11 +2338,23 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     if(fl.length) add('edel',fl[Math.floor(er*fl.length)],z-1.5,1.0);
   }
 }
+// Typical altitude zones (m above sea level) of the animals: in the descent (2200 -> 700 m) each species only shows up inside its own band
+const ZONE = {ibex:[1900,3000],chamois:[1100,2300],marmot:[1500,2700],stag:[800,2000],roe:[600,1700],bear:[700,1900],lynx:[700,1700],capercaillie:[1000,1800],goat:[700,2000],sheep:[900,2400],cow:[700,2100],bull:[800,2100]};
+let curRide = 0;
+function altNow(d){ return ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,d/DESC); }
+function zoneOk(kind,d=curRide){ if(!descending()) return true; const z = ZONE[kind]; if(!z) return true; const a = altNow(d); return a>=z[0] && a<=z[1]; }
 function addAmbient(z){   // very rarely an animal stands in the meadow beside the path
-  const side = rnd()<0.5 ? -1 : 1, k = rnd(), kind = (()=>{ const P = [['cow',0.35],['sheep',0.2],['goat',0.15],['roe',0.14],['chamois',0.05],['ibex',0.05],['stag',0.06]].filter(a=>gate(a[0])), T = P.reduce((q,a)=>q+a[1],0); let c = 0; for(const a of P){ c += a[1]/T; if(k<c) return a[0]; } return P[P.length-1][0]; })();
+  const side = rnd()<0.5 ? -1 : 1, k = rnd(), kind = (()=>{ const P = [['cow',0.35],['sheep',0.2],['goat',0.15],['roe',0.14],['chamois',0.05],['ibex',0.05],['stag',0.06]].filter(a=>gate(a[0]) && zoneOk(a[0])), T = P.reduce((q,a)=>q+a[1],0); if(!P.length) return 'cow'; let c = 0; for(const a of P){ c += a[1]/T; if(k<c) return a[0]; } return P[P.length-1][0]; })();
   const th = add(kind,side*(6.5+rnd()*3.5),z+(rnd()-0.5)*3); th.amb = true; th.g.rotation.y = rnd()*6.28;
 }
+function addPerch(z,d){   // chamois, ibex or capercaillie rest on a boulder beside the path (decoration only, not in races so the shared course stays identical)
+  const sd = Math.random()<0.5 ? -1 : 1, x = sd*(6.4+Math.random()*2.2), r = Math.random(), pool = ['chamois','ibex','capercaillie','bear','lynx'].filter(k=>zoneOk(k,d)), kind = pool.length ? pool[Math.floor(r*pool.length)] : null;
+  if(!kind) return;
+  const p = add('perch',x,z); p.amb = true; p.g.rotation.y = Math.random()*3;
+  const a = add(kind,x,z,0.72); a.amb = true; a.g.rotation.y = (sd<0 ? 0 : Math.PI)+(Math.random()-0.5)*0.9;
+}
 function spawnRow0(z,at){
+  curRide = at*0.6;
   const dist = at*0.6/PROG+tierK()*100; curDist = dist;
   if(at*0.6<40) return;   // the first 40 m stay free: time to read the hint
   if(descending() && HUT_D.some(d=>Math.abs(at*0.6-d)<9)) return;   // keep the road in front of a hut free   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
@@ -2245,7 +2369,8 @@ function spawnRow0(z,at){
   }
   if(skip>0){ skip--; return; }   // freier Platz zum Landen
   if(!trailLevel && dist>8 && rnd()<0.03) addAmbient(z);
-  if(!trailLevel && dist>5 && rnd()<0.035 && gate('marmot')){ const sd = rnd()<0.5 ? -1 : 1, th = add('marmot',sd*(5.3+rnd()*1.4),z); th.amb = true; th.g.rotation.y = -sd*0.5; }
+  if(!trailLevel && !net.race && dist>8 && Math.random()<0.022) addPerch(z,descending() ? at*0.6 : 0);
+  if(!trailLevel && dist>5 && rnd()<0.035 && gate('marmot') && zoneOk('marmot')){ const sd = rnd()<0.5 ? -1 : 1, th = add('marmot',sd*(5.3+rnd()*1.4),z); th.amb = true; th.g.rotation.y = -sd*0.5; }
   if(at>400 && at%650>=540){   // rest phase: roughly 10 s of calm after every 45 s or so, only some apples
     if(rnd()<0.3) for(let k=0,n=4+Math.floor(rnd()*3);k<n;k++) add('apple',lanes[free],z+4.5-k*1.2,0.9);
     return;
@@ -2259,7 +2384,7 @@ function spawnRow0(z,at){
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
   if(dist>30 && rnd()<(unlocked('frei') ? 0.12 : 0.18)) return addRamp(z,lanes[free],at);
-  if(!trailLevel && dist>40 && rnd()<0.045 && gate('marmot') && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) rnd(); return; }   // marmots only peek out of their hole, they no longer run over the meadow
+  if(!trailLevel && dist>40 && rnd()<0.045 && gate('marmot') && zoneOk('marmot') && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) rnd(); return; }   // marmots only peek out of their hole, they no longer run over the meadow
    // a marmot peeks out of its burrow in the middle of the path: dodge or jump
   if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
   let low = false;
@@ -2515,10 +2640,10 @@ function eagleTick(dt){
   eagleT += dt; if(eagleT>3) bookAdd(['f_adler']);
 }
 function addSeesaw(z,lx){ const th = add('seesaw',lx,z); th.plank.rotation.x = SW_PHI; }   // the end facing the rider starts low
-function addFlock(z,lx,dist){   // ein Hahn mit zwei, drei Hühnern; später laufen sie auch auf dem Weg
-  const roam = dist>100 && rnd()<0.4, v = (rnd()<0.5 ? -1 : 1)*(1+rnd()*0.8), n = 2+Math.floor(rnd()*2);
+function addFlock(z,lx,dist){   // ein Hahn mit drei bis sieben Hühnern; später laufen sie auch auf dem Weg
+  const roam = dist>100 && rnd()<0.4, v = (rnd()<0.5 ? -1 : 1)*(1+rnd()*0.8), n = 3+Math.floor(rnd()*5);   // 3 to 7 hens
   for(let i=0;i<=n;i++){
-    const th = add(i===0 ? 'rooster' : 'hen',lx+(i===0 ? 0 : (i%2?-1:1)*(0.45+rnd()*0.35)),z+(i===0 ? 0 : (rnd()-0.5)*2.2));
+    const th = add(i===0 ? 'rooster' : 'hen',lx+(i===0 ? 0 : (i%2?-1:1)*(0.45+rnd()*0.35+Math.floor((i-1)/2)*0.3)),z+(i===0 ? 0 : (rnd()-0.5)*(2.2+n*0.3)));
     th.g.rotation.y = roam ? (v>0 ? -Math.PI/2 : Math.PI/2) : (rnd()-0.5)*2.4;
     if(roam) th.vz = v*(0.9+rnd()*0.2);
     else if(i>0 && rnd()<0.4) th.layer = true;   // this hen will lay an egg on the path
@@ -2530,7 +2655,8 @@ function addTractor(z,lx,dist){
 function addMilk(z,lx){ const th = add('milk',lx,z); th.vz = -(3+rnd()*2); }
 function addGame(z,dist){   // deer dash across the path, a hunter strolls over
   const dir = rnd()<0.5 ? -1 : 1, pick = rnd();
-  const kind = pick<0.3 && on('hunter') ? 'hunter' : pick<0.5 && on('stag') ? 'stag' : pick<0.68 && on('stag') ? 'chamois' : pick<0.8 && on('stag') ? 'ibex' : 'roe';
+  let kind = pick<0.3 && on('hunter') ? 'hunter' : pick<0.5 && on('stag') ? 'stag' : pick<0.68 && on('stag') ? 'chamois' : pick<0.8 && on('stag') ? 'ibex' : 'roe';
+  if(!zoneOk(kind)) kind = ['roe','chamois','stag','ibex'].find(k=>zoneOk(k)) || 'roe';   // only species that live at this altitude
   const n = kind==='roe' && rnd()<0.5 ? 2 : 1;
   for(let i=0;i<n;i++){
     const leap = kind!=='hunter', w = add(kind,-dir*(leap ? 6.2 : 3.2),z+i*1.4);   // deer come from outside and jump the fence
@@ -2660,7 +2786,7 @@ function hud(){
   } else {
     if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<i>❤</i>'.repeat(Math.max(0,3-lives)) + (descending() ? ' 📦'+cargoN : ''));
+    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<i>❤</i>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg">📦'+cargoN+'</b>' : ''));
   }
 }
 let popTimer = 0;
@@ -2868,42 +2994,15 @@ function tip(o,a,px,py){
   o.position.set(px+back*Math.sin(turn),py+0.45-(0.45*Math.cos(a)-0.65*Math.sin(a)),back*Math.cos(turn));
 }
 
-// Neigen: Schräglage der Querachse des Handys, funktioniert flach und aufrecht gehalten
-let tiltNow = null, tiltZero = 0;
-function onTilt(e){
-  if(e.gamma===null || e.beta===null) return;
-  const r = Math.PI/180;
-  let v = Math.cos(e.beta*r)*Math.sin(e.gamma*r);
-  const angle = screen.orientation?.angle ?? window.orientation ?? 0;
-  if(angle===90) v = Math.sin(e.beta*r);
-  if(angle===270 || angle===-90) v = -Math.sin(e.beta*r);
-  tiltNow = Math.asin(Math.max(-1,Math.min(1,v)))/r;
-}
-async function start(wanted){
+async function start(){
   if(state==='count' || state==='run') return;   // a double tap on Weiter must not restart
   sound(); keepAwake();
   $('note').textContent = '';
-  if(wanted==='tilt'){
-    try{
-      if(!window.DeviceOrientationEvent) throw 0;
-      // iPhone: Erlaubnis nur direkt nach einem Tipp möglich
-      if(DeviceOrientationEvent.requestPermission &&
-         await DeviceOrientationEvent.requestPermission()!=='granted') throw 0;
-      tiltNow = null;
-      addEventListener('deviceorientation',onTilt);
-      await new Promise(done=>setTimeout(done,500));
-      if(tiltNow===null) throw 0;
-      tiltZero = tiltNow;   // aktuelle Haltung = geradeaus
-    }catch{
-      $('note').textContent = 'Neigen ist hier nicht verfügbar oder nicht erlaubt. Starte mit Wischen.';
-      return;
-    }
-  }
-  mode = wanted;
+  mode = 'touch';
   if(linked()) return getReady();
   if(state!=='pause') reset();
   resuming = runStarted;   // after a pause in mid-ride: short countdown, no start banner, no balancing in place
-  ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = mode==='tilt' ? '📱 <b>Neigen</b>: lenken · <b>⬆ Wisch hoch</b>: springen · <b>⬇ Wisch runter</b>: ducken<br>Handy jetzt ruhig halten' : '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
+  ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
   if(!resuming){ startArch.position.z = startArch.userData.z; startArch.visible = true; }
 }
@@ -2922,7 +3021,9 @@ function resultHtml(o){
     +(o.goal ? `<div class="goal">${esc(o.goal)}</div>` : '')+(o.subs||[]).filter(Boolean).map(t=>`<div class="sub">${esc(t)}</div>`).join('')
     +(o.tip ? `<div class="tip">💡 ${esc(o.tip)}</div>` : '');
 }
+let holdMenu = false;   // after a solo finish the rider stays on screen for a few seconds before the summary card appears
 function showMenu(title,text,html){
+  if(holdMenu){ holdMenu = false; const args = [title,text,html]; setTimeout(()=>{ if(state==='over') showMenu(...args); },3600); return; }
   fxOn('lines',false);
   $('rank').textContent = rankLine();
   $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menu').classList.toggle('over',state==='over'); { const win = state==='over' && /^(🏅 )?(Makell|Im Tal|Tagesfahrt|Kurzfahrt|Trail geschafft|Neue Bestzeit|Neuer Rekord)/.test(title); $('menu').classList.toggle('win',win); $('menu').classList.toggle('lose',state==='over' && !win); } renderMissions();
@@ -2946,14 +3047,12 @@ setLevel(level); if(level===0) setVariant(variant); else setVariant('');
 // TEMPORARY test button: wipes points, unlocked tricks, missions and settings
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
 if(/[?&]debug/.test(location.search)) $('testrow').hidden = false;
-let pAns = 0; $('parentbtn').onclick = ()=>{ const a = 11+Math.floor(Math.random()*8), b = 21+Math.floor(Math.random()*18); pAns = a+b; $('pq').textContent = a+' + '+b+' = ?'; $('pa').value = ''; $('pgate').hidden = false; $('ppanel').hidden = true; $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
-$('pok').onclick = ()=>{ if(+$('pa').value===pAns){ $('pgate').hidden = true; $('ppanel').hidden = false; } else { $('pa').value = ''; $('pq').textContent = 'Nochmal versuchen'; } };
+$('parentbtn').onclick = ()=>{ $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
 $('px').onclick = ()=>{ $('parent').hidden = true; };
 $('vol').oninput = ()=>{ volume = $('vol').value/100; try{ localStorage.setItem('almradl-vol',volume); }catch{} if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
 let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = '⟲ Fortschritt löschen'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
-$('tilt').onclick = ()=>start('tilt');
-$('touch').onclick = ()=>start('touch');
-function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren eine Steuerung wählen.'); labels('Weiter'); } }
+$('touch').onclick = ()=>start();
+function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren tippen.'); labels('Weiter'); } }
 $('pause').onclick = ()=> net.race ? leave() : pause();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); else if(state==='run') keepAwake(); });
 function keepAwake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch{} }   // screen stays on while riding
@@ -2990,13 +3089,7 @@ function update(dt){
   dist += move*0.6; s += move;
   smax += ((trailLevel ? 1.5 : 2.9)-smax)*Math.min(1,dt*4);
   terrain(move,dt); weather(dt);
-  if(mode==='tilt' && tiltNow!==null){
-    // 18 Grad Neigung = ganz am Rand
-    const target = Math.max(-1,Math.min(1,(tiltNow-tiltZero)/18))*smax;
-    steer += (target-steer)*Math.min(1,dt*10);
-  } else {
-    steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
-  }
+  steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
   if(autoDrive && state==='run') autoSteer(dt);
   steer = Math.max(-smax,Math.min(smax,steer));
   if(wheelie) steer = x;   // no steering during a wheelie: the bike holds its line
@@ -3010,7 +3103,7 @@ function update(dt){
     else if(t.narrow && wasNarrow && p.z>=-0.4 && p.z-t.len<=0.4 && dx<1.3 && y>=DECK_H-0.8) fellOff = true;
   }
   let onMilk = null;   // standing on the catwalk of a milk tanker
-  for(const t of things) if(t.kind==='milk'){ const p = t.g.position; if(Math.abs(p.x-x)<0.8 && p.z>-5.0 && p.z<5.4 && y>=1.0){ floorY = Math.max(floorY, p.z>2.2 && p.z<4.6 && y>=1.9 ? MILK_CAB : MILK_TOP); onMilk = t; } }
+  for(const t of things) if(t.kind==='milk'){ const p = t.g.position; if(Math.abs(p.x-x)<1.0 && p.z>-5.2 && p.z<5.4 && y>=0.65){ floorY = Math.max(floorY, p.z>2.2 && p.z<4.6 && y>=1.9 ? MILK_CAB : MILK_TOP); onMilk = t; } }
   let onLog = false, inWater = false, hitT = null;
   for(const t of things) if(t.kind==='logbridge'){
     const p = t.g.position;
@@ -3121,7 +3214,7 @@ function update(dt){
       t.g.rotation.y += dt*3;
       if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<-8;   // von unten stünden sie riesig vor der Kamera
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
-      if(magnetT>0 && !t.high && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);   // magnet pulls apples in
+      magnetPull(t,p,dt);
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
         const a0 = apples; applePts += 2*serieMult()*(boostT>0 ? 2 : 1); apples += boostT>0 ? 2 : 1; mp('apples',boostT>0 ? 2 : 1); gone = true; SFX.apple();
         if(Math.floor(apples/40)>Math.floor(a0/40) && lives<3){ lives++; pop('+ ❤'); }
@@ -3152,16 +3245,16 @@ function update(dt){
         } else if(t.up.rotation.x){ t.up.rotation.x = 0; t.up.rotation.z = 0; (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach(lg=>lg.visible = false); }
       }
     } else if(t.kind==='token'){
-      t.g.rotation.y += dt*2.2; p.y = 1.0;
-      if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);
+      t.g.rotation.y += dt*2.2; if(!t.mag) p.y = 1.0;
+      magnetPull(t,p,dt);
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){
         gone = true; points += 25; SFX.trick(); photoFlash();
         const bk = BOOK.find(b=>b.id===t.animal), sts = bookStars(), n0 = sts[t.animal]||0, n = Math.min(3,n0+1); sts[t.animal] = n; bookSaveStars(); if(t.animal.startsWith('f_') || n>=3) bookAdd([t.animal]);
         pop(n>=3 ? '🎉 '+bk.n+' ist im Buch! +25' : (bk.e||'🌼')+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3 && n0<3) SFX.win(); bookBtn();
       }
     } else if(t.kind==='edel'){
-      t.g.rotation.y += dt*2.2; p.y = 1.0;
-      if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);
+      t.g.rotation.y += dt*2.2; if(!t.mag) p.y = 1.0;
+      magnetPull(t,p,dt);
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){ gone = true; points += 25; bookAdd(['edel']); pop('<svg viewBox="0 0 40 40" width="1.15em" height="1.15em" style="vertical-align:-0.2em"><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(8 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(41 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(73 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(106 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(139 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(172 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(204 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(237 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(270 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(303 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(335 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(25 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(85 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(145 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(205 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(265 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(325 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><circle cx="20" cy="20" r="3.4" fill="#d9d58a" stroke="#a9a55c" stroke-width=".5"/><circle cx="23.1" cy="20.0" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="21.6" cy="22.7" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="18.4" cy="22.7" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="16.9" cy="20.0" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="18.4" cy="17.3" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="21.6" cy="17.3" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/></svg> Edelweiß +25',900); SFX.apple(); }
     } else if(t.kind==='ramp'){
       const f = (p.z+1.2)/2.4;   // 0 = unten, 1 = oben
@@ -3182,7 +3275,7 @@ function update(dt){
       t.see.opacity += ((under?0.45:1)-t.see.opacity)*Math.min(1,dt*10);
       if(gone) t.see.dispose();
     } else {
-      const k = KINDS[t.kind], eh = (shoesT>0 && k.h>=1.5 && k.h<5 && !k.duck) ? 1.2 : k.h;   // with the spring shoes big things (cow, bull, hay, hiker, tractor) can be jumped over
+      const k = KINDS[t.kind], eh = t.kind==='milk' ? 0.6 : (shoesT>0 && k.h>=1.5 && k.h<5 && !k.duck) ? 1.2 : k.h;   // milk tanker: anyone who arrives at about knee height or higher steps up onto it, no damage   // with the spring shoes big things (cow, bull, hay, hiker, tractor) can be jumped over
       const turned = t.vz && !k.long, sw = turned ? k.d : k.w, sd = turned ? k.w : k.d, dz = t.dz||0;   // quer oder längs zum Weg
       if(!net.race && !t.cc && p.z>0.5 && !t.amb && !NOT_OBST.has(t.kind) && !k.duck && state==='run'){   // passed the rider: how close was it?
         t.cc = true; const gap = Math.abs(p.x-x)-sw;
@@ -3231,7 +3324,7 @@ function update(dt){
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
   else if(descending() && dist>=DESC){
-    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
+    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
     const heil = lives; points += heil*50;
     const part = startAt>0 || daily, flawless = hurtN===0 && !part;
     const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
@@ -3254,7 +3347,7 @@ function update(dt){
       chips: [['⏱',clock(time),part ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['📦',heil+'/3','Kisten'],['🏠',hutsGot+'/3','Hütten']],
       subs: [dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
       tip: FACTS[wins%FACTS.length]}));
-    { const nx = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; $('tilt').textContent = nx+' mit Neigen'; $('touch').textContent = nx+' mit Wischen'; } $('resume').classList.remove('show');
+    { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
   }
   else if(lives===0){
     state = 'over'; boostT = 0; boostK = 0;
@@ -3272,11 +3365,11 @@ function update(dt){
       goal: descending() ? (nh ? `Nächste Almhütte in ${nh-m} m (gibt ein Herz zurück)` : `Nur noch ${DESC-m} m bis ins Tal!`) : trailLevel ? `Ziel bei ${TRAIL_D} m – noch ${Math.max(0,TRAIL_D-m)} m` : `Schaffst du mehr als ${best} m?`,
       subs: [nextTrick().trim()],
       tip: TIPS[lastHit] || FACTS[(played0+wins)%FACTS.length]}));
-    $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen';
+    $('touch').textContent = 'Nochmal';
     resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; $('resume').classList.toggle('show',canResume);
   }
   else if(trailLevel && !net.race && dist>=TRAIL_D){
-    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
+    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
     const flawless = hurtN===0; points += lives*50; if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} }
     const rp = runPoints(); bank(); trailWins++; try{ localStorage.setItem('almradl-trailwins',trailWins); }catch{}
     if(TRAIL_D>best){ best = TRAIL_D; try{ localStorage.setItem(bestKey(),TRAIL_D); }catch{} }
@@ -3286,7 +3379,7 @@ function update(dt){
       chips: [['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
       subs: [`gesamt ${saved} Punkte`],
       tip: FACTS[(trailWins+wins)%FACTS.length]}));
-    $('tilt').textContent = 'Nochmal mit Neigen'; $('touch').textContent = 'Nochmal mit Wischen'; $('resume').classList.remove('show');
+    $('touch').textContent = 'Nochmal'; $('resume').classList.remove('show');
   }
 }
 
@@ -3305,13 +3398,13 @@ function view(name){
   $('joinbox').hidden = name!=='lobby';
   $('invite').hidden = name!=='host';
   const buttons = name==='main' || name==='ready';
-  $('tilt').hidden = $('touch').hidden = !buttons;
+  $('touch').hidden = !buttons;
   $('duo').hidden = name!=='main';
   $('back').hidden = name==='main';
   $('tricks').hidden = name!=='main'; $('levels').hidden = name!=='main';
   $('menu').hidden = false;
 }
-function labels(prefix){ $('tilt').textContent = prefix+' mit Neigen'; $('touch').textContent = prefix+' mit Wischen'; }
+function labels(prefix){ $('touch').textContent = prefix; }
 function screenText(title,text){ $('title').textContent = title; $('text').textContent = text; $('rank').textContent = title==='Alm-X-Press' ? rankLine() : ''; }
 
 const loaded = {};
@@ -3452,7 +3545,7 @@ function bind(conn){
     log('VERBUNDEN'); setTimeout(()=>route(conn),500);
     if(net!==me) return;
     clearTimeout(me.timer); me.heard = performance.now();
-    screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${net.test ? TEST_FINISH : FINISH} m schafft, gewinnt. Wähle deine Steuerung.`);
+    screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${net.test ? TEST_FINISH : FINISH} m schafft, gewinnt. Los geht's, sobald beide bereit sind.`);
     note(''); labels('Bereit'); view('ready');
   });
   conn.on('data',m=>{ if(net===me) receive(m); });
@@ -3474,7 +3567,7 @@ function receive(m){
 }
 function getReady(){
   net.ready = true; send({t:'ready'});
-  $('tilt').hidden = $('touch').hidden = true; note('Warte auf den Mitspieler …');
+  $('touch').hidden = true; note('Warte auf den Mitspieler …');
   maybeStart();
 }
 function maybeStart(){
@@ -3489,7 +3582,7 @@ function beginRace(seed,isGirl,fin=600){
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
-  ctlShow = ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = mode==='tilt' ? '📱 <b>Neigen</b>: lenken · <b>⬆ Wisch hoch</b>: springen · <b>⬇ Wisch runter</b>: ducken<br>Handy jetzt ruhig halten' : '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
+  ctlShow = ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   state = 'count'; count = 2.4; $('menu').hidden = true; $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
@@ -3551,16 +3644,41 @@ function house(x,z,W,D,H,wall,roof,side){
     part(g,boxG,0xc8442f,0.2,0.16,0.9,wx-side*0.1,0.5+H*0.58-0.62,wz,false);   // flower box
   }
 }
-function church(x,z){
-  const g = villageSrc; house(x,z,5.6,9,5.5,0xf1ead8,0x7a3b25,1);
-  part(g,boxG,0xf1ead8,3.4,12,3.4,x,6.2,z-6.0,false);                           // tower
-  part(g,boxG,0x2b2b28,2.2,1.4,0.06,x,9.5,z-6.0+1.72,false); part(g,cylG,0xf8f4e8,1.2,0.05,1.2,x,9.5,z-6.0+1.74,false).rotation.x = Math.PI/2;   // clock
-  part(g,spireG,0x4f8a78,3.9,4.6,3.9,x,14.5,z-6.0,false).rotation.y = Math.PI/4;   // spire
-  part(g,boxG,0xe6b50c,0.12,1.1,0.12,x,17.3,z-6.0,false); part(g,boxG,0xe6b50c,0.6,0.12,0.12,x,17.1,z-6.0,false);   // cross
+function church(x,z){   // village church with an onion-dome tower, ochre tower with white corners, clock, pale nave with grey roof and an entrance porch (the road is on the +x side)
+  const g = villageSrc, W = 7.2, D = 11, H = 5.4, hw = W/2, rise = 2.6, top = 0.5+H, ov = 0.5, a = Math.atan2(rise+0.05,hw+ov), L = Math.hypot(hw+ov,rise+0.05)+0.1;
+  const wall = 0xf6f0de, trim = 0xe9c75e, dark = 0x2c3d52, ochre = 0xe8c25a;
+  part(g,boxG,0x8d8579,W+0.2,0.5,D+0.2,x,0.25,z,false);                                  // stone base
+  part(g,boxG,wall,W,H,D,x,0.5+H/2,z,false);                                              // nave
+  part(g,boxG,trim,W+0.12,0.35,D+0.12,x,top-0.18,z,false);                                // yellow band under the roof
+  for(const sx of [-1,1]){ const m = part(g,boxG,0x6e6558,L,0.16,D+0.9,x+sx*(hw+ov)/2,top+(rise-0.05)/2+0.04,z,false); m.rotation.z = -sx*a; }   // roof
+  part(g,boxG,0x4a4238,0.3,0.22,D+0.95,x,top+rise+0.06,z,false);
+  for(const e of [-1,1]) part(g,triG,wall,W/0.866,rise/0.75,0.06,x,top+rise*0.25/0.75,z+e*D/2,false);
+  for(let i=0;i<4;i++){ const wz = z-D/2+D*(i+0.5)/4, wx = x+hw+0.03;                   // tall windows with round ones above
+    part(g,boxG,0xffffff,0.05,1.9,1.05,wx,0.5+2.3,wz,false); part(g,boxG,dark,0.07,1.65,0.8,wx+0.01,0.5+2.3,wz,false);
+    part(g,cylG,0xffffff,0.72,0.05,0.72,wx,top-0.95,wz,false).rotation.z = Math.PI/2; part(g,cylG,dark,0.52,0.07,0.52,wx+0.01,top-0.95,wz,false).rotation.z = Math.PI/2; }
+  const px = x+hw+0.8, pz = z-D*0.2;                                                      // entrance porch
+  part(g,boxG,wall,1.6,2.9,2.3,px,0.5+1.45,pz,false); part(g,boxG,0x6e6558,2.0,0.16,2.8,px,0.5+3.0,pz,false);
+  part(g,boxG,0x5b3a1f,0.07,1.9,1.15,px+0.82,0.5+0.95,pz,false); part(g,cylG,0x5b3a1f,1.15,0.07,1.15,px+0.82,0.5+1.9,pz,false).rotation.z = Math.PI/2;
+  const tx = x+0.3, tz = z+D/2+1.9, TW = 3.8, TH = 11.5;                                 // tower at the near end of the nave
+  part(g,boxG,0x8d8579,TW+0.2,0.5,TW+0.2,tx,0.25,tz,false);
+  part(g,boxG,ochre,TW,TH,TW,tx,0.5+TH/2,tz,false);
+  for(const sx of [-1,1]) for(const sz of [-1,1]) part(g,boxG,0xf6f0de,0.32,TH+0.02,0.32,tx+sx*(TW/2-0.1),0.5+TH/2,tz+sz*(TW/2-0.1),false);   // white corner stones
+  part(g,boxG,0xf6f0de,TW+0.25,0.3,TW+0.25,tx,0.5+TH*0.62,tz,false); part(g,boxG,0xf6f0de,TW+0.3,0.35,TW+0.3,tx,0.5+TH-0.1,tz,false);   // bands
+  for(const [fx,fz] of [[1,0],[0,1],[-1,0],[0,-1]]){ const cx = tx+fx*(TW/2+0.03), cz = tz+fz*(TW/2+0.03), w = fx ? [0.07,1.5,0.9] : [0.9,1.5,0.07];
+    part(g,boxG,0xffffff,w[0]+0.02,w[1]+0.2,w[2]+0.2,cx,0.5+TH*0.8,cz,false); part(g,boxG,0x1d1d1a,...w,cx+fx*0.01,0.5+TH*0.8,cz+fz*0.01,false); }   // belfry openings
+  for(const [fx,fz] of [[1,0],[0,1]]){ const cx = tx+fx*(TW/2+0.04), cz = tz+fz*(TW/2+0.04);   // clock faces
+    const d = part(g,cylG,0xf8f4e8,1.5,0.06,1.5,cx,0.5+TH*0.46,cz,false); if(fx) d.rotation.z = Math.PI/2; else d.rotation.x = Math.PI/2;
+    part(g,boxG,0x2b2b28,fx?0.08:0.08,fx?0.55:0.08,fx?0.08:0.55,cx+fx*0.04,0.5+TH*0.46+(fx?0.22:0),cz+fz*0.04,false); part(g,boxG,0x2b2b28,fx?0.08:0.4,0.08,fx?0.4:0.08,cx+fx*0.04,0.5+TH*0.46,cz+fz*0.04,false); }
+  const oy = 0.5+TH;                                                                      // onion dome, lantern, small onion, spire, cross
+  part(g,boxG,0x4a3a2f,TW+0.3,0.3,TW+0.3,tx,oy+0.1,tz,false);
+  part(g,ballG,0x8a5538,3.5,3.7,3.5,tx,oy+1.9,tz,false); part(g,ballG,0xa06a44,3.1,3.2,3.1,tx,oy+1.95,tz,false);
+  part(g,boxG,0xf6f0de,1.1,1.1,1.1,tx,oy+4.1,tz,false); part(g,ballG,0x8a5538,1.4,1.7,1.4,tx,oy+5.3,tz,false);
+  part(g,spireG,0x6b4a3a,0.8,1.8,0.8,tx,oy+6.7,tz,false); part(g,ballG,0xe6b50c,0.4,0.4,0.4,tx,oy+7.7,tz,false);
+  part(g,boxG,0xe6b50c,0.1,1.0,0.1,tx,oy+8.4,tz,false); part(g,boxG,0xe6b50c,0.5,0.1,0.1,tx,oy+8.5,tz,false);
 }
 [[1,22,6.4,7,3.4,0xf0e6cf,0x8c3f2a],[1,0,5.6,6.5,3.2,0xe8d3a0,0x5b4d44],[1,-24,7,8,3.6,0xf5f1e6,0x8c3f2a],[1,-52,6,7,3.4,0xe7bfae,0x6a3322],[1,-80,6.6,7.5,3.4,0xf0e6cf,0x5b4d44],
- [-1,12,6,7,3.3,0xe9eef0,0x6a3322],[-1,-12,6.6,7.5,3.5,0xe8d3a0,0x8c3f2a],[-1,-36,5.6,6.5,3.2,0xf0e6cf,0x5b4d44]].forEach(([sd,z,W,D,H,wall,roof])=>house(sd*(7.6+W/2),z,W,D,H,wall,roof,sd));
-church(-(7.6+2.8),-66);
+ [-1,12,6,7,3.3,0xe9eef0,0x6a3322],[-1,-36,5.6,6.5,3.2,0xf0e6cf,0x5b4d44]].forEach(([sd,z,W,D,H,wall,roof])=>house(sd*(7.6+W/2),z,W,D,H,wall,roof,sd));
+church(-11.2,-16);
 for(const sd of [-1,1]) for(let z=30;z>-95;z-=5) part(villageSrc,boxG,0x6b4a2b,0.12,0.8,3.8,sd*5.4,0.4,z,false);   // garden fences along the road
 const village = bake(villageSrc); village.visible = false; scene.add(village);
 
@@ -3575,8 +3693,8 @@ const huts = HUT_D.map((_,hi)=>{
   })})));
   b.position.set(0,6.1,0); g.add(b);
   const h = new THREE.Group(); h.position.set(8.2,0,-3); h.rotation.y = -0.35; g.add(h);   // the hut beside the road
-  buildHut(h,[1,0,2][hi]);
-  part(h,cylG,0x6b4a2b,0.05,2.6,0.05,1.9,3.0,0,false); part(h,boxG,0xc8442f,0.7,0.4,0.03,2.25,4.0,0,false);   // flag
+  buildHut(h,[1,0,2][hi],{pen:1,rooster:hi===2});
+  part(h,cylG,0x6b4a2b,0.05,2.6,0.05,1.9,3.0,0,false); part(h,boxG,0xffffff,0.26,1.5,0.03,2.03,3.55,0,false); part(h,boxG,0xd8231c,0.26,1.5,0.03,2.29,3.55,0,false); part(h,ballG,0xd9b24a,0.09,0.09,0.09,1.9,4.34,0,false);   // Tyrolean flag: white and red, hanging from the pole
   return g;
 });
 
@@ -3652,7 +3770,7 @@ renderer.setAnimationLoop(now=>{
     if(shown!==$('big').textContent){ if(shown) SFX.beep(false); else SFX.beep(true); }
     $('big').classList.add('cnt'); $('big').textContent = shown;
     $('ctlhint').hidden = !ctlShow;
-    if(count<=0){ state = 'run'; runStarted = true; resuming = false; net.t0 = now; if(tiltNow!==null) tiltZero = tiltNow; pop('Los!',600); $('big').classList.add('cnt'); }
+    if(count<=0){ state = 'run'; runStarted = true; resuming = false; net.t0 = now; pop('Los!',600); $('big').classList.add('cnt'); }
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   duoFrame(now);

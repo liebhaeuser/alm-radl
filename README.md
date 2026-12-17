@@ -178,3 +178,6 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 17.12. Sammelbuch mit Marken: Briefmarken-Marken mit Bild fuer Tiere und Pflanzen, Briefmarken-Felder und graue Umrisse im Buch, neue Baenke (einfach und rustikal)
 - 17.12. Huette: Funken, Wimpel und Kuhglocken statt Konfetti; Ziel: mehr Konfetti, makellos zusaetzlich Goldregen
 - 17.12. Ton-Schalter dauerhaft im HUD sichtbar
+- 17.12. UI-Pruefung: Rahmen/Schatten vereinheitlicht, Querformat-Fuss, Lautstaerkeregler, Fokus; Marken kleiner; Wegweiser holz/gelb; Pakete mit Trenner
+- 17.12. Neige-Steuerung entfernt, Zahnrad statt Elternschutz, Hoehenzaehler feste Breite, Schweinegehege und Hahn auf Huettendach, Kirche im Ziel, Felsentiere (Gams, Steinbock, Auerhahn, Baer, Luchs) mit Hoehenzonen
+17.12 Magnet zieht auch vertikal, Murmeltierkopf in Koerperfarbe, 3-7 Huehner, Tiroler Kennzeichen am Tanklaster, Wegweiser nie vor Baenken, Standbild 3,6 s im Ziel, Tiroler Fahne, Tier-Hoehenzonen, Tanklaster-Sprung ohne Schaden
