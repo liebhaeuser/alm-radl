@@ -93,7 +93,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #splash h1{font-weight:700;color:#fffbe8}
 #splash button{background:var(--sign);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 #000a}
 #parentin{background:var(--sign);border:4px solid var(--paper);box-shadow:0 0 0 3px var(--ink);color:var(--ink)}
-#book{background:var(--paper)}
+#book{background:var(--paper)}.bk.part{background:#fff3c4;border-color:#e0b82e}.bk .nw{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--red);color:#fff;font:700 11px var(--disp);vertical-align:2px}.bk.lock{background:#f1ece0}
 .bk.lock{opacity:1;background:#ece6cf;border-color:#cfc6a4}.bk.lock small,.bk small{color:#4a4733}.bk small.cr{color:#5f5b46}.bkh{color:var(--pine);font-family:var(--disp);font-size:17px}
 #bookhead h2{font-size:26px}
 @media (max-height:420px) and (orientation:landscape){#card h1{font-size:22px}#rank{padding:4px 10px 4px 22px}#rank::before{top:4px;bottom:4px}#text .lead{font-size:17px;margin:0 0 4px}#text .chips{margin-bottom:4px}#text .chip{padding:3px 4px;max-width:104px}#text .chip .ic{display:inline;font-size:14px}#text .chip b{display:inline;font-size:18px}#text .chip small{font-size:10px}#text .tip{margin-top:4px;padding:4px 8px;font-size:13px}#text .sub{font-size:12px;margin:1px 0}#text .badge{font-size:13px;padding:2px 12px;margin-bottom:3px}#text .goal{font-size:13px;padding:3px 18px 3px 12px;margin-bottom:3px}}
@@ -102,7 +102,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 <body>
 <canvas id="rain"></canvas><div id="hud"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div>
 <div id="pw"></div><div id="flash"></div><div id="big" role="status" aria-live="polite"></div><div id="trick"></div>
-<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><p style="font-size:13px;opacity:.75;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
+<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><p style="font-size:14px;margin:0 0 6px;line-height:1.35"><b>So füllst du das Buch:</b> Tiere erst sehen, dann 3 Tier-Münzen einsammeln. Pflanzen findest du beim Runterfahren – mit jedem Sieg wachsen mehr Arten.</p><p style="font-size:13px;opacity:.8;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
 <div id="splash" hidden><div><h1>Alm-X-Press</h1><p>Mit dem Rad von der Alm ins Tal</p></div><div><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small></div></div>
 <div id="ctlhint" hidden></div><div id="confetti"></div><div id="lines"></div><div id="sun"></div><div id="photo"></div>
 <div id="parent" hidden><div id="parentin"><h2>⚙ Eltern</h2>
@@ -1693,7 +1693,8 @@ const KINDS = {
   ditch:{w:4,d:0.9,h:0.3,make(g){
     part(g,boxG,0x1d140d,8,0.04,1.8,0,0.02,0,false); for(const z of [-0.95,0.95]) part(g,boxG,0xf2c230,8,0.16,0.2,0,0.08,z,false);
     for(const z of [1.5,2.1,2.7]) part(g,boxG,z===2.1?0x2b2b28:0xf5f0d0,8,0.03,0.28,0,0.03,z,false);          // warning stripes on the near side
-    for(const x of [-4.3,4.3]){ part(g,boxG,0x6b4a2b,0.1,1.3,0.1,x,0.65,1.0,false); part(g,boxG,0xf2c230,0.62,0.62,0.06,x,1.45,1.0,false); part(g,boxG,0x2b2b28,0.1,0.3,0.07,x,1.5,1.0,false); part(g,boxG,0x2b2b28,0.1,0.1,0.07,x,1.26,1.0,false); }   // warning signs
+    for(const x of [-4.3,4.3]){ const yaw = x<0 ? 0.42 : -0.42;   // plates turned in toward the rider's lane
+      part(g,boxG,0x6b4a2b,0.1,1.3,0.1,x,0.65,1.0,false); for(const m of [part(g,boxG,0xf2c230,0.62,0.62,0.06,x,1.45,1.0,false), part(g,boxG,0x2b2b28,0.1,0.3,0.07,x,1.5,1.0,false), part(g,boxG,0x2b2b28,0.1,0.1,0.07,x,1.26,1.0,false)]) m.rotation.y = yaw; }   // warning signs
   }},
   tree:{w:4,d:0.3,h:9,duck:true,make(g,v=0){ // fallen tree: only ducking gets you through. Species v%4: 0 spruce, 1 birch, 2 pine, 3 autumn beech; add() mirrors v>=4 so the root end can be on either side
     const sp = v%4;
@@ -2011,7 +2012,7 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
   }
   if(!net.race){   // animal token: a few per run, only for animals that were seen but are not unlocked yet (3 tokens unlock an animal)
     const tr = rnd(), tp = rnd(), seen = BOOK.filter(b=>b.id.startsWith('f_') && bookSeen.has(b.id) && (bookStars()[b.id]||0)<3);
-    if(seen.length && at-lastTokenAt>420 && at*0.6/PROG>25 && tr<(tokenN ? 0.02 : 0.05)){
+    if(seen.length && tokenN<4 && at-lastTokenAt>(tokenN ? 260 : 120) && at*0.6/PROG>12 && tr<(tokenN ? 0.08 : 0.3)){
       const fl = (trailLevel ? [-0.9,0,0.9] : lanes3).filter(lx=>!powBlocked(lx,z-3,null));
       if(fl.length){ const an = seen[Math.floor(tp*seen.length)], st = bookStars()[an.id]||0, th = add('token',fl[Math.floor(tp*7.13*fl.length)%fl.length],z-3,1.0,Math.min(3,st+1)); th.animal = an.id; lastTokenAt = at; tokenN++; }
     }
@@ -2160,45 +2161,55 @@ const PACE = {cow:0.9,sheep:1.2,goat:1.3,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1
 
 // ---- Sammelbuch: Tiere und Pflanzen der Alpen, werden beim Fahren entdeckt ----
 const BOOK = [
-  {id:'f_murmel',n:'Murmeltier',e:'🐹',f:'Pfeift bei Gefahr und hält bis zu sechs Monate Winterschlaf.',w:'Almwiesen und Geröll, 1.500–3.000 m'},
-  {id:'f_gams',n:'Gämse',e:'🐐',f:'Klettert auch in steilen Felswänden; die Hörner sind hakenförmig gebogen.',w:'Felsen und Bergwälder'},
-  {id:'f_steinbock',n:'Alpensteinbock',e:'🐐',f:'Die Männchen tragen bis zu einen Meter lange Hörner. Es gab fast keine mehr, heute leben sie wieder in den Alpen.',w:'Felsregion über der Baumgrenze'},
-  {id:'f_adler',n:'Steinadler',e:'🦅',f:'Spannweite etwa zwei Meter. Er jagt gern Murmeltiere und nistet in Felswänden.',w:'Hoch am Himmel über den Bergen'},
-  {id:'f_reh',n:'Reh',e:'🦌',f:'Scheu und flink; beim Fluchtsprung leuchtet der helle Fleck am Hinterteil.',w:'Waldränder und Wiesen'},
-  {id:'f_hirsch',n:'Rothirsch',e:'🦌',f:'Im Herbst röhren die Männchen; das Geweih wächst jedes Jahr neu.',w:'Bergwälder und Almen'},
+  {id:'f_murmel',n:'Murmeltier',e:'🐹',f:'Pfeift bei Gefahr und hält bis zu sechs Monate Winterschlaf.',w:'Almwiesen und Geröll, 1.500–3.000 m',req:1},
+  {id:'f_gams',n:'Gämse',e:'⛰️',f:'Klettert sicher in steilen Felswänden; die Hörner sind hakenförmig gebogen.',w:'Felsen und Bergwälder',req:3},
+  {id:'f_steinbock',n:'Alpensteinbock',e:'🏔️',f:'Die Männchen tragen bis zu einen Meter lange Hörner. Es gab fast keine mehr, heute leben sie wieder in den Alpen.',w:'Felsen über der Baumgrenze',req:4},
+  {id:'f_adler',n:'Steinadler',e:'🦅',f:'Spannweite etwa zwei Meter. Er jagt gern Murmeltiere und nistet in Felswänden.',w:'Hoch am Himmel über den Bergen',req:3},
+  {id:'f_reh',n:'Reh',e:'🦌',f:'Scheu und flink; beim Fluchtsprung leuchtet der helle Fleck am Hinterteil.',w:'Waldränder und Wiesen',req:2},
+  {id:'f_hirsch',n:'Rothirsch',e:'🦌',f:'Im Herbst röhren die Männchen. Das Geweih fällt im Winter ab und wächst jedes Jahr neu.',w:'Bergwälder und Almen',req:3},
   {id:'f_kuh',n:'Kuh',e:'🐄',f:'Viele Kühe verbringen den Sommer auf der Alm; aus ihrer Milch wird Bergkäse. Im Herbst geht es beim Almabtrieb zurück ins Tal.',w:'Almweiden'},
-  {id:'f_ziege',n:'Hausziege',e:'🐐',f:'Klettert fast so gut wie die Gämse. Aus ihrer Milch macht man Ziegenkäse.',w:'Almweiden und Bergbauernhöfe'},
-  {id:'f_schaf',n:'Bergschaf',e:'🐑',f:'Weidet auch an steilen Hängen. Im Herbst wird es von der Alm ins Tal geholt.',w:'Almweiden'},
-  {id:'edel',n:'Edelweiß',c:'#f4f2e6',f:'Die weißen Haare auf den Blättern schützen vor Kälte und Wind. Nicht pflücken – geschützt!',w:'Karge Felsen, im Spiel als Bonus zu finden'},
-  {id:'frue',n:'Frühlings-Enzian',c:'#1f5fd6',f:'Leuchtend blau, blüht gleich nach der Schneeschmelze.',w:'Auf Wiesen, von den Tälern bis hoch hinauf'},
-  {id:'aster',n:'Alpen-Aster',c:'#8a55c8',f:'Violette Blüten mit gelber Mitte, wächst auf Matten und Felsen.',w:'Ab 2.000 m'},
-  {id:'gent',n:'Stängelloser Enzian',c:'#1a3fb8',f:'Die tiefblauen Trichter sitzen fast ohne Stängel am Boden.',w:'Um 1.600 m'},
-  {id:'arnica',n:'Arnika',c:'#f7bf16',f:'Gelbe Blüten; als Heilpflanze für Salben bekannt. Geschützt.',w:'Um 1.600 m'},
-  {id:'kuh',n:'Alpen-Kuhschelle',c:'#f2e27a',f:'Blüht gelb oder weiß; danach wächst ein zotteliger Fruchtstand. Nicht anfassen – leicht giftig.',w:'Um 1.600 m'},
-  {id:'silber',n:'Silberdistel',c:'#c9ccd0',f:'Stachelig und silbrig; bei Feuchtigkeit schließt sich die Blüte.',w:'Um 1.600 m'},
-  {id:'verg',n:'Alpen-Vergissmeinnicht',c:'#6fb4ee',f:'Himmelblaue Blütchen mit gelbem Auge.',w:'Um 1.600 m'},
-  {id:'rose',n:'Alpenrose',c:'#d6335a',f:'Rosa-rote Blüten im Sommer. Der Strauch ist giftig, Weidetiere lassen ihn stehen.',w:'Um die Baumgrenze'},
-  {id:'troll',n:'Trollblume',c:'#ffcf1a',f:'Goldgelbe Kugelblüten auf feuchten Bergwiesen.',w:'Um 1.200 m'},
-  {id:'martag',n:'Türkenbund-Lilie',c:'#b95a9a',f:'Die zurückgerollten Blütenblätter erinnern an einen Turban. Geschützt.',w:'Um 1.200 m'},
-  {id:'nigri',n:'Schwarzes Männertreu',c:'#4a1418',f:'Kleine dunkelrote Blüte, die nach Vanille duftet.',w:'Bergwiesen und Magerrasen'},
-  {id:'butter',n:'Butterblume',c:'#ffd21c',f:'Glänzend gelb, typisch für Bergwiesen im Frühsommer. Nicht essen – leicht giftig.',w:'Im Tal'},
-  {id:'marg',n:'Margerite',c:'#fbfbf6',f:'Weiße Strahlen um eine gelbe Mitte.',w:'Im Tal'},
-  {id:'gera',n:'Wiesen-Storchschnabel',c:'#7a6ad0',f:'Violettblaue Blüten; die Frucht sieht aus wie ein langer Vogelschnabel.',w:'Im Tal'},
+  {id:'f_ziege',n:'Hausziege',e:'🐐',f:'Klettert fast so gut wie die Gämse. Aus ihrer Milch macht man Ziegenkäse.',w:'Almweiden und Bergbauernhöfe',req:1},
+  {id:'f_schaf',n:'Schaf',e:'🐑',f:'Weidet auch an steilen Hängen. Im Herbst wird es von der Alm ins Tal geholt.',w:'Almweiden'},
+  {id:'edel',n:'Edelweiß',c:'#f4f2e6',f:'Weiße Haare schützen vor Kälte und Wind. Streng geschützt – nur anschauen und fotografieren!',w:'Felsen und Steinrasen, ab 1.800 m',how:'Schwebt als Bonusblume auf der Strecke – fahr hindurch!'},
+  {id:'frue',n:'Frühlings-Enzian',c:'#1f5fd6',f:'Leuchtend blau, blüht gleich nach der Schneeschmelze. Geschützt.',w:'Wiesen und Rasen, bis 2.200 m',z:0},
+  {id:'aster',n:'Alpen-Aster',c:'#8a55c8',f:'Violette Blüten mit gelber Mitte, wächst auf Matten und Felsen.',w:'Felsen und Matten, 1.800–2.200 m',z:0},
+  {id:'gent',n:'Kochs Enzian',c:'#1a3fb8',f:'Die tiefblauen Trichter sitzen fast ohne Stängel am Boden. Geschützt.',w:'Bergwiesen, um 1.600 m',z:1},
+  {id:'arnica',n:'Arnika',c:'#f7bf16',f:'Gelbe Blüten; als Heilpflanze für Salben bekannt. Geschützt.',w:'Bergwiesen, um 1.600 m',z:1},
+  {id:'kuh',n:'Alpen-Küchenschelle',c:'#f2e27a',f:'Blüht weiß bis gelb; danach wächst ein zotteliger Haarschopf. Geschützt, leicht giftig – nicht anfassen.',w:'Bergwiesen, um 1.600 m',z:1},
+  {id:'silber',n:'Silberdistel',c:'#c9ccd0',f:'Stachelig und silbrig; bei Nässe schließt sich die Blüte. Geschützt.',w:'Bergwiesen, um 1.600 m',z:1},
+  {id:'verg',n:'Alpen-Vergissmeinnicht',c:'#6fb4ee',f:'Himmelblaue Blütchen mit gelbem Auge.',w:'Bergwiesen, um 1.600 m',z:1},
+  {id:'rose',n:'Rostblättrige Alpenrose',c:'#d6335a',f:'Rosa-rote Blüten im Sommer. Der Strauch ist giftig, Weidetiere lassen ihn stehen.',w:'Um die Baumgrenze, 1.800–2.200 m',z:1},
+  {id:'troll',n:'Trollblume',c:'#ffcf1a',f:'Goldgelbe Kugelblüten auf feuchten Bergwiesen.',w:'Feuchte Wiesen im Bergwald',z:2},
+  {id:'martag',n:'Türkenbund-Lilie',c:'#b95a9a',f:'Die zurückgerollten Blütenblätter erinnern an einen Turban. Geschützt.',w:'Bergwald und Waldwiesen',z:2},
+  {id:'nigri',n:'Schwarzes Männertreu',c:'#4a1418',f:'Kleine, fast schwarze Blüte mit Vanilleduft. Eine seltene Orchidee, geschützt.',w:'Bergwiesen und Magerrasen',z:2},
+  {id:'butter',n:'Scharfer Hahnenfuß',c:'#ffd21c',f:'Glänzend gelb, die „Butterblume“ der Wiesen. Nicht essen – leicht giftig, Kühe lassen sie stehen.',w:'Wiesen im Tal',z:3},
+  {id:'marg',n:'Margerite',c:'#fbfbf6',f:'Weiße Strahlen um eine gelbe Mitte.',w:'Wiesen im Tal',z:3},
+  {id:'gera',n:'Wiesen-Storchschnabel',c:'#d8232f',f:'Rote bis violette Blüten; die Frucht sieht aus wie ein langer Vogelschnabel.',w:'Wiesen im Tal',z:3},
 ];
+const BOOKZONE = ['ganz oben (Fels)','Almwiese','Bergwald','Tal'];
 const BOOKK = {marmot:'f_murmel',chamois:'f_gams',ibex:'f_steinbock',roe:'f_reh',stag:'f_hirsch',cow:'f_kuh',sheep:'f_schaf',goat:'f_ziege'};
 const ZONEFLORA_ALL = [['frue','aster'],['gent','arnica','kuh','silber','verg','rose'],['troll','martag','nigri'],['butter','marg','gera']];
 const floraVisible = () => new Set(FLORA.flatMap(z=>z.slice(0,2+wins).map(a=>a[0])));
 const zoneFlora = n => { const v = floraVisible(); return ZONEFLORA_ALL[n].filter(i=>i==='rose' || v.has(i)); };
 let bookSeen = new Set(), eagleT = 0; try{ bookSeen = new Set(JSON.parse(localStorage.getItem('almradl-book')||'[]')); }catch{}
-function bookDone(){ return BOOK.filter(b=>bookSeen.has(b.id) && (!b.id.startsWith('f_') || (bookStars()[b.id]||0)>=3)).length; }
-function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.textContent = '📖 Sammelbuch ('+bookDone()+'/'+BOOK.length+')'; }
-function bookStars(){ try{ return JSON.parse(localStorage.getItem('almradl-stars')||'{}')||{}; }catch{ return {}; } }
+function bookDone(){ return BOOK.filter(b=>b.id.startsWith('f_') ? (bookStars()[b.id]||0)>=3 : bookSeen.has(b.id)).length; }
+function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.textContent = '📖 Sammelbuch ('+bookDone()+'/'+BOOK.length+')'+(bookNew.size ? ' 🔴' : ''); }
+let starsMem = null;
+function bookStars(){   // cached in memory (works without localStorage); values clamped to 0..3
+  if(!starsMem){ try{ starsMem = JSON.parse(localStorage.getItem('almradl-stars')||'{}')||{}; }catch{ starsMem = {}; }
+    for(const k of Object.keys(starsMem)) starsMem[k] = Math.max(0,Math.min(3,+starsMem[k]||0));
+  }
+  return starsMem;
+}
+function bookSaveStars(){ try{ localStorage.setItem('almradl-stars',JSON.stringify(starsMem)); }catch{} }
+let bookNew = new Set(); try{ bookNew = new Set(JSON.parse(localStorage.getItem('almradl-booknew')||'[]')); }catch{}
+function bookNewSave(){ try{ localStorage.setItem('almradl-booknew',JSON.stringify([...bookNew])); }catch{} }
 function bookAdd(ids){
-  let nw = ids.filter(i=>!bookSeen.has(i)), an1 = false;   // per run only one new animal sighting counts; the others are sighted on later runs
-  nw = nw.filter(i=>{ if(!i.startsWith('f_')) return true; if(sightedRun || an1) return false; an1 = true; return true; });
-  if(!nw.length) return; if(an1) sightedRun = true;
-  nw.forEach(i=>bookSeen.add(i)); try{ localStorage.setItem('almradl-book',JSON.stringify([...bookSeen])); }catch{}
-  pop(nw.length===1 && nw[0].startsWith('f_') ? '👀 '+BOOK.find(b=>b.id===nw[0]).n+' gesichtet – sammle 3 Tiermünzen!' : '📖 Neu im Sammelbuch: '+(nw.length>1 ? nw.length+' Pflanzen' : BOOK.find(b=>b.id===nw[0]).n),nw[0].startsWith('f_') ? 2200 : 1300); bookBtn();
+  const nw = ids.filter(i=>!bookSeen.has(i)); if(!nw.length) return;
+  nw.forEach(i=>{ bookSeen.add(i); bookNew.add(i); }); try{ localStorage.setItem('almradl-book',JSON.stringify([...bookSeen])); }catch{} bookNewSave();
+  const nm = i=>BOOK.find(b=>b.id===i).n, an = nw[0].startsWith('f_');
+  if(!net.race) pop(an ? '👀 '+nm(nw[0])+' gesehen – fahre durch 3 Tier-Münzen!' : '📖 Neu im Sammelbuch: '+nm(nw[0])+(nw.length>1 ? ' und '+(nw.length-1)+' weitere' : ''),an ? 2400 : 1500);
+  bookBtn();
 }
 // Real photos from Wikimedia Commons (free licences), loaded only for discovered entries; if loading fails the emoji / colour dot stays
 const BOOKIMG = {
@@ -2230,15 +2241,20 @@ const BOOKIMG = {
 const BOOKWIKI = {"f_murmel": "Alpenmurmeltier", "f_gams": "Gämse", "f_steinbock": "Alpensteinbock", "f_adler": "Steinadler", "f_reh": "Reh", "f_hirsch": "Rothirsch", "f_kuh": "Hausrind", "f_ziege": "Hausziege", "f_schaf": "Hausschaf", "edel": "Edelweiß", "frue": "Frühlings-Enzian", "aster": "Alpen-Aster", "gent": "Kochscher Enzian", "arnica": "Arnika", "kuh": "Alpen-Küchenschelle", "silber": "Silberdistel", "verg": "Alpen-Vergissmeinnicht", "rose": "Rostblättrige Alpenrose", "troll": "Europäische Trollblume", "martag": "Türkenbund", "nigri": "Schwarzes Männertreu", "butter": "Scharfer Hahnenfuß", "marg": "Magerwiesen-Margerite", "gera": "Wiesen-Storchschnabel"};
 const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bookRender(){
-  const row = b => { const an = b.id.startsWith('f_'), stn = an ? (bookStars()[b.id]||0) : 3, seenB = bookSeen.has(b.id), got = seenB && stn>=3, ic = b.e ? b.e : '✿';
-    if(an && seenB && !got) return '<div class="bk lock"><span class="ic">'+ic+'</span><span><b>'+b.n+' <span class="st">'+'★'.repeat(stn)+'<i>'+'★'.repeat(3-stn)+'</i></span></b><small>Gesichtet! Sammle 3 Tiermünzen mit diesem Tier, dann wird der Eintrag freigeschaltet. Sie liegen manchmal auf der Strecke.</small></span></div>';
-    const im = got && BOOKIMG[b.id], file = im && im[0];
+  const sts = bookStars(), isAn = b=>b.id.startsWith('f_');
+  const row = b => { const an = isAn(b), stn = an ? (sts[b.id]||0) : 3, seenB = bookSeen.has(b.id) || (an && stn>0), got = an ? stn>=3 : seenB, ic = b.e ? b.e : '✿', nu = bookNew.has(b.id) ? '<span class="nw">NEU</span>' : '';
+    if(an && seenB && !got) return '<div class="bk part"><span class="ic">'+ic+'</span><span><b>'+b.n+nu+' <span class="st">'+'★'.repeat(stn)+'<i>'+'★'.repeat(3-stn)+'</i></span></b><small>Gesehen! Fahre durch 3 Tier-Münzen mit Tierpfote – dann gehört das Tier ins Buch ('+stn+'/3).</small></span></div>';
+    if(!got){ const hint = an ? (b.req && b.req>wins ? 'Noch nicht gesehen – taucht ab Sieg '+b.req+' auf.' : 'Noch nicht gesehen – fahr weiter!') : (b.how || 'Wächst in der Zone „'+BOOKZONE[b.z]+'“ – fahr beim Runterfahren hindurch.');
+      return '<div class="bk lock"><span class="ic">?</span><span><b>???</b><small>'+hint+'</small></span></div>'; }
+    const im = BOOKIMG[b.id], file = im && im[0];
     const photo = im ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width=240" alt="'+esc(b.n)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
     const credit = im ? '<small class="cr">Foto: '+(im[1] ? esc(im[1]) : 'siehe Dateiseite')+' · '+im[2]+' · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)+'" target="_blank" rel="noopener">Wikimedia Commons</a></small><small class="cr">Mehr dazu: <a href="https://de.wikipedia.org/wiki/'+encodeURIComponent(BOOKWIKI[b.id].replace(/ /g,'_'))+'" target="_blank" rel="noopener">'+esc(BOOKWIKI[b.id])+' bei Wikipedia</a></small>' : '';
-    return '<div class="bk'+(got?'':' lock')+'"><span class="ic'+(im?' ph':'')+'"'+(b.c&&got ? ' style="background:'+b.c+'"' : '')+'>'+(got ? ic : '?')+photo+'</span><span><b>'+(got ? b.n : '???')+(got && an ? ' <span class="st">'+'★'.repeat(bookStars()[b.id]||0)+'<i>'+'★'.repeat(3-(bookStars()[b.id]||0))+'</i></span>' : '')+'</b>'+(got ? b.f+'<small>'+b.w+'</small>'+credit : (an ? '<small>Zeige dich in der Natur: noch nicht gesichtet.</small>' : '<small>Fundort: '+b.w+'</small>'))+'</span></div>'; };
-  const fa = BOOK.filter(b=>b.id.startsWith('f_')), fl = BOOK.filter(b=>!b.id.startsWith('f_'));
-  document.getElementById('bookcnt').textContent = BOOK.filter(b=>bookSeen.has(b.id) && (!b.id.startsWith('f_') || (bookStars()[b.id]||0)>=3)).length+' von '+BOOK.length+' freigeschaltet · Tiermünzen ★ '+Object.values(bookStars()).reduce((a,b)=>a+b,0)+' von '+3*BOOK.filter(b=>b.id.startsWith('f_')).length;
+    return '<div class="bk"><span class="ic'+(im?' ph':'')+'"'+(b.c ? ' style="background:'+b.c+'"' : '')+'>'+ic+photo+'</span><span><b>'+b.n+nu+(an ? ' <span class="st">★★★</span>' : '')+'</b>'+b.f+'<small>'+b.w+'</small>'+credit+'</span></div>'; };
+  const fa = BOOK.filter(isAn), fl = BOOK.filter(b=>!isAn(b));
+  const aDone = fa.filter(b=>(sts[b.id]||0)>=3).length, aSeen = fa.filter(b=>bookSeen.has(b.id)||(sts[b.id]||0)>0).length-aDone, pDone = fl.filter(b=>bookSeen.has(b.id)).length;
+  document.getElementById('bookcnt').innerHTML = '🐾 Tiere <b>'+aDone+'/'+fa.length+'</b>'+(aSeen>0 ? ' (+'+aSeen+' gesehen)' : '')+' · 🌼 Pflanzen <b>'+pDone+'/'+fl.length+'</b>';
   document.getElementById('booklist').innerHTML = '<h3 class="bkh">Tiere</h3>'+fa.map(row).join('')+'<h3 class="bkh">Pflanzen</h3>'+fl.map(row).join('');
+  bookNew.clear(); bookNewSave(); bookBtn();
 }
 
 // Steinadler: circles high above the mountains now and then (decoration, no collision); first sighting enters the book
@@ -2399,7 +2415,7 @@ function reset(seed){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  lastTokenAt = -9999; tokenN = 0; sightedRun = false; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  lastTokenAt = -9999; tokenN = 0; sightedRun = false; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
@@ -2912,8 +2928,8 @@ function update(dt){
       if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5) p.x += (x-p.x)*Math.min(1,dt*7);
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){
         gone = true; points += 25; SFX.trick(); photoFlash();
-        const bk = BOOK.find(b=>b.id===t.animal), sts = bookStars(), n = Math.min(3,(sts[t.animal]||0)+1); sts[t.animal] = n; try{ localStorage.setItem('almradl-stars',JSON.stringify(sts)); }catch{}
-        pop(n>=3 ? '🎉 '+bk.n+' freigeschaltet! +25' : bk.e+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3) SFX.win(); bookBtn();
+        const bk = BOOK.find(b=>b.id===t.animal), sts = bookStars(), n0 = sts[t.animal]||0, n = Math.min(3,n0+1); sts[t.animal] = n; bookSaveStars(); bookAdd([t.animal]);
+        pop(n>=3 ? '🎉 '+bk.n+' ist im Buch! +25' : bk.e+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3 && n0<3) SFX.win(); bookBtn();
       }
     } else if(t.kind==='edel'){
       t.g.rotation.y += dt*2.2; p.y = 1.0;
