@@ -258,7 +258,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #missions details[open]>summary::after{content:'▴'}
 #missions details[open]>summary{margin-bottom:4px}
 /* ---- Calmer cards: pause only pauses, a crash card does not advertise the book, book small print readable ---- */
-#menu.pausing #missions,#menu.pausing #bookbtn,#menu.pausing #rank,#menu.pausing #tricks{display:none}
+#menu.pausing #duo,#menu.pausing #missions,#menu.pausing #bookbtn,#menu.pausing #rank,#menu.pausing #tricks{display:none}
 #menu.lose #bookbtn,#menu.lose .sub{display:none}
 .bk small.cr{font-size:12.5px;color:#4a4733}
 .bk small{font-size:13.5px}
@@ -268,6 +268,10 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #parentin #gfx{display:block;text-align:center;font:600 15px var(--disp);color:var(--ink);padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-decoration:none;box-shadow:0 3px 0 var(--ink)}
 /* wide screens: keep the sign tower together at the pole in the middle instead of pushing the boards to the corners */
 @media (min-width:600px) and (min-height:421px){#splash .sp-top{width:min(600px,94vw);margin:0 auto}}
+/* ---- Screen review fixes ---- */
+#big:not(.cnt){top:calc(var(--hudb,64px) + 10px)!important}   /* messages always sit below the HUD, however tall it grows with power-ups */
+#bookx,#bookhead button{text-decoration:none}
+@media (max-height:420px) and (orientation:landscape){#menu:not(.over):not(.pausing) #card>#duo{grid-column:span 2}#menu:not(.over):not(.pausing) #card>#missions{grid-column:span 2!important;align-self:stretch}#card>#bookbtn{grid-column:span 3!important}#card>#parentbtn{grid-column:span 1!important}}
 /* ---- Update notice (PWA) ---- */
 #upd{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:max(10px,env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);white-space:nowrap;box-sizing:border-box;background:var(--ink);color:#fff8d0;border:3px solid var(--sign);border-radius:14px;padding:6px 6px 6px 14px;font:600 15px var(--disp),system-ui,sans-serif;box-shadow:0 6px 18px #0007}
 #upd[hidden]{display:none}
@@ -3090,7 +3094,8 @@ function tip(o,a,px,py){
 }
 
 async function start(){
-  if(state==='count' || state==='run') return;   // a double tap on Weiter must not restart
+  if(state==='count' || state==='run') return;
+  if(!linked() && !$('lobby').hidden) view('main');   // never carry the race lobby into a solo ride   // a double tap on Weiter must not restart
   sound(); keepAwake();
   $('note').textContent = '';
   mode = 'touch';
@@ -3116,6 +3121,8 @@ function resultHtml(o){
     +(o.goal ? `<div class="goal">${esc(o.goal)}</div>` : '')+(o.subs||[]).filter(Boolean).map(t=>`<div class="sub">${esc(t)}</div>`).join('')
     +(o.tip ? `<div class="tip">💡 ${esc(o.tip)}</div>` : '');
 }
+{ const hudEl = $('hud'), setB = ()=>document.documentElement.style.setProperty('--hudb',Math.round(hudEl.getBoundingClientRect().bottom)+'px');
+  if(window.ResizeObserver) new ResizeObserver(setB).observe(hudEl); addEventListener('resize',setB); setB(); }   // keeps messages below the HUD
 let holdMenu = false;   // after a solo finish the rider stays on screen for a few seconds before the summary card appears
 function showMenu(title,text,html){
   if(holdMenu){ holdMenu = false; const args = [title,text,html]; setTimeout(()=>{ if(state==='over') showMenu(...args); },3600); return; }
