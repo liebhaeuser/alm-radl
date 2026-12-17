@@ -33,7 +33,7 @@ button.alt{background:#2f6b45}
 #big.cnt{font-size:min(72px,17vw);line-height:1;opacity:.95}
 #ctlhint{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;background:#1d2b1fcc;color:#fffaf0;border-radius:18px;padding:9px 16px;font-size:clamp(13px,3.4vw,17px);line-height:1.35;text-align:center;max-width:92vw;pointer-events:none}#ctlhint[hidden]{display:none}#ctlhint b{color:#ffd86b}
 #menu.over #levels,#menu.over #missions,#menu.over #parentbtn,#menu.over #tricks,#menu.over #rank,#menu.over #duo{display:none}#menu.over #text{font-size:17px;line-height:1.45;white-space:pre-line}
-#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}#confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:cf 3s linear forwards}@keyframes cf{to{transform:translate(var(--x,0),105vh) rotate(var(--r,540deg))}}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}#confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:cf 3s linear forwards}@keyframes cf{to{transform:translate(var(--x,0),105vh) rotate(var(--r,540deg))}}#confetti i.sp,#confetti i.pn{top:auto;bottom:7vh;width:7px;height:7px;border-radius:50%;box-shadow:0 0 9px currentColor;animation:spk 1.15s ease-out forwards}#confetti i.pn{width:10px;height:16px;border-radius:0;box-shadow:none;clip-path:polygon(0 0,100% 50%,0 100%)}@keyframes spk{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x,0),-50vh) rotate(var(--r,200deg))}}
 #parent{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:#1d2b1fcc;padding:12px}#parent[hidden]{display:none}#parentin{background:#fffaf0;border-radius:22px;padding:18px;max-width:340px;width:100%;box-sizing:border-box;display:grid;gap:10px;text-align:center;max-height:calc(100% - 8px);overflow:auto}#parentin h2{margin:0}#parentin p{margin:0;font-size:20px}#parentin input[type=text],#pa{font-size:20px;padding:8px;text-align:center;width:90px;justify-self:center}#parentin label{display:grid;gap:6px}#parentbtn{font-size:13px;opacity:.7}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1d2b1f66;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
 #card{background:#fffaf0;border-radius:22px;padding:20px;max-width:340px;width:100%;max-height:calc(100% - 8px);overflow:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
@@ -174,7 +174,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #hud #trick{text-align:left;grid-row:2;grid-column:1;padding:3px 12px 5px 0!important;border-top:1.5px solid #f5d20c33}#hud #trick:empty{display:none}
 #hudrow>.btns{display:flex;gap:0;flex:none}
 #hud #pause,#hud #mute{background:none;border:0;box-shadow:none;color:#fff8d0;min-width:44px;min-height:44px;margin:0;border-radius:12px}
-#hud #mute{display:none}#hud:has(~#menu:not([hidden])) #mute{display:inline-flex}
+#hud #mute{display:inline-flex}
 #hud #pw{grid-row:2;grid-column:2/-1;position:static;display:flex;flex-wrap:wrap;gap:2px 16px;padding:3px 10px 5px 12px;border-top:1.5px solid #f5d20c33;font:600 14px var(--disp);color:#fff8d0;pointer-events:none}
 #hud #pw:empty{display:none}
 #card>#bookbtn{padding:13px 8px;font-size:16px;white-space:nowrap}#card>#parentbtn{padding:10px 14px;font-size:14px;white-space:nowrap}
@@ -2666,10 +2666,17 @@ function hud(){
 let popTimer = 0;
 let popBusyUntil = 0; const popQ = [];
 let popCur = null;
-function confetti(n=40){
+function sparks(n=34){   // hut cheer: a short burst of warm sparks and pennants rising from the bottom (the finish keeps the colourful rain falling from above)
   try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch{}
   const box = document.getElementById('confetti'); if(!box) return;
-  const cols = ['#e63946','#f7bf16','#2f6b45','#ffffff','#4aa3e8'], w = innerWidth;
+  const cols = ['#f5d20c','#ff9a2e','#ffd86b','#fff3b0','#e8590c'], els = [];
+  for(let i=0;i<n;i++){ const e = document.createElement('i'); e.className = i%4===0 ? 'pn' : 'sp'; const c = cols[i%cols.length]; e.style.background = c; e.style.color = c; e.style.left = (28+Math.random()*44)+'%'; e.style.setProperty('--x',(Math.random()*240-120)+'px'); e.style.setProperty('--r',(Math.random()*500-250)+'deg'); e.style.animationDelay = (Math.random()*0.25)+'s'; els.push(e); box.appendChild(e); }
+  setTimeout(()=>els.forEach(e=>e.remove()),1900);
+}
+function confetti(n=40,cols){
+  try{ if(matchMedia('(prefers-reduced-motion:reduce)').matches) return; }catch{}
+  const box = document.getElementById('confetti'); if(!box) return;
+  cols = cols || ['#e63946','#f7bf16','#2f6b45','#ffffff','#4aa3e8']; const w = innerWidth;
   const fr = document.createDocumentFragment();
   for(let i=0;i<n;i++){ const e = document.createElement('i'); e.style.left = (Math.random()*100)+'%'; e.style.background = cols[i%cols.length]; e.style.setProperty('--x',(Math.random()*160-80)+'px'); e.style.setProperty('--r',(Math.random()*900-450)+'deg'); e.style.setProperty('--d',(2.2+Math.random()*1.6)+'s'); e.style.animationDelay = (Math.random()*0.5)+'s'; fr.appendChild(e); }
   box.appendChild(fr); setTimeout(()=>{ while(box.childNodes.length>0 && box.childNodes.length>=n) box.removeChild(box.firstChild); },4200);
@@ -2677,6 +2684,7 @@ function confetti(n=40){
 const fxOn = (id,on) => { if(fxOn[id]!==on){ fxOn[id] = on; $(id).classList.toggle('on',on); } };
 function sunRay(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; $('sun').animate([{opacity:0},{opacity:0.9,offset:0.3},{opacity:0}],{duration:4200,easing:'ease-in-out'}); pop('☀ Die Sonne kommt raus',1600); tone(880,0.5,{type:'triangle',vol:0.03,to:1175,verb:0.4}); }
 function photoFlash(){ $('photo').animate([{opacity:0.75},{opacity:0}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 420}); tone(2600,0.03,{type:'square',vol:0.04,verb:0}); tone(1700,0.06,{type:'square',vol:0.04,delay:0.06,verb:0}); }
+function cowbells(){ [0,0.17,0.34].forEach(d=>{ tone(587,0.12,{type:'square',vol:0.028,delay:d,verb:0.2}); tone(880,0.1,{type:'square',vol:0.022,delay:d,verb:0.2}); }); }   // hut: three cowbell clangs
 function jodel(){ tone(523,0.2,{type:'triangle',vol:0.06}); tone(659,0.2,{type:'triangle',vol:0.06,delay:0.13}); tone(784,0.34,{type:'triangle',vol:0.07,delay:0.26}); try{ if(!muted && navigator.vibrate) navigator.vibrate([30,40,60]); }catch{} }
 function pop(text,ms=900){   // longer messages wait for each other, short trick feedback shows at once (a long message in progress resumes afterwards)
   const now = performance.now(), trickMsg = /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Umgeworfen|Punkte weg)/.test(text);
@@ -3072,7 +3080,7 @@ function update(dt){
   if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
   fxOn('lines',state==='run' && (boostT>0 || sprintOn));
   if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
-  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; points += 40; const heart = lives<3 && tierK()<6; pop(heart ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(heart) lives++; SFX.hut(); jodel(); confetti(18); }
+  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; points += 40; const heart = lives<3 && tierK()<6; pop(heart ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(heart) lives++; SFX.hut(); jodel(); cowbells(); sparks(34); }
   ambTick(dt,under,descending() ? 1-Math.min(1,dist/DESC) : 0.5,state==='run',y<=floorY+0.05);
   eagleTick(dt);
   if(state==='run'){   // collection book: animals that come into view, plant zones that are ridden through
@@ -3223,13 +3231,13 @@ function update(dt){
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
   else if(descending() && dist>=DESC){
-    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(70); bike.visible = true;
+    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
     const heil = lives; points += heil*50;
     const part = startAt>0 || daily, flawless = hurtN===0 && !part;
     const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
     const record = !part && (!bt || time<bt), hadBt = bt>0;
     if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
-    if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} confetti(60); }
+    if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} confetti(80,['#f5d20c','#ffd86b','#e8a710','#fff3b0']); }
     const dl = daily ? dailyDone(true) : '';
     const rp = runPoints(); bank();
     if(!part){
@@ -3268,7 +3276,7 @@ function update(dt){
     resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; $('resume').classList.toggle('show',canResume);
   }
   else if(trailLevel && !net.race && dist>=TRAIL_D){
-    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(70); bike.visible = true;
+    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
     const flawless = hurtN===0; points += lives*50; if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} }
     const rp = runPoints(); bank(); trailWins++; try{ localStorage.setItem('almradl-trailwins',trailWins); }catch{}
     if(TRAIL_D>best){ best = TRAIL_D; try{ localStorage.setItem(bestKey(),TRAIL_D); }catch{} }
