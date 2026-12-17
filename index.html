@@ -258,6 +258,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #missions details[open]>summary::after{content:'▴'}
 #missions details[open]>summary{margin-bottom:4px}
 /* ---- Calmer cards: pause only pauses, a crash card does not advertise the book, book small print readable ---- */
+#menubtn{display:none}#menu.over #menubtn:not([hidden]),#menu.pausing #menubtn:not([hidden]){display:block}
 #menu.pausing #duo,#menu.pausing #missions,#menu.pausing #bookbtn,#menu.pausing #rank,#menu.pausing #tricks{display:none}
 #menu.lose #bookbtn,#menu.lose .sub{display:none}
 .bk small.cr{font-size:12.5px;color:#4a4733}
@@ -331,6 +332,7 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
   <div id="levels"><button id="lvl0" aria-pressed="true">Alm · breit</button><button id="lvl1" aria-pressed="false">Trail · schmal</button><button id="vdaily" aria-pressed="false" aria-label="Tagesfahrt: jeden Tag dieselbe Strecke">📅 Tag</button><button id="vshort" aria-pressed="false" aria-label="Kurzfahrt: nur die letzten 1000 Meter">⏱ Kurz</button></div>
   <button id="touch" class="alt">Start</button>
   <button id="resume" class="alt">⛰ Ab Hütte weiter</button>
+  <button id="menubtn" class="plain" hidden>☰ Menü</button>
   <button id="duo" class="duo">Zu zweit spielen</button>
   <button id="back" class="plain" hidden>Zurück</button>
   <div id="missions"></div>
@@ -3138,8 +3140,9 @@ function showMenu(title,text,html){
   if(holdMenu){ holdMenu = false; const args = [title,text,html]; setTimeout(()=>{ if(state==='over') showMenu(...args); },3600); return; }
   fxOn('lines',false);
   $('rank').textContent = rankLine();
-  $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menu').classList.toggle('over',state==='over'); $('menu').classList.toggle('pausing',state==='pause'); { const win = state==='over' && /^(🏅 )?(Makell|Im Tal|Tagesfahrt|Kurzfahrt|Trail geschafft|Neue Bestzeit|Neuer Rekord)/.test(title); $('menu').classList.toggle('win',win); $('menu').classList.toggle('lose',state==='over' && !win); } renderMissions();
+  $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menubtn').hidden = !!net.race; $('menubtn').textContent = state==='pause' ? '☰ Fahrt beenden' : '☰ Menü'; menuArm = 0; $('menu').classList.toggle('over',state==='over'); $('menu').classList.toggle('pausing',state==='pause'); { const win = state==='over' && /^(🏅 )?(Makell|Im Tal|Tagesfahrt|Kurzfahrt|Trail geschafft|Neue Bestzeit|Neuer Rekord)/.test(title); $('menu').classList.toggle('win',win); $('menu').classList.toggle('lose',state==='over' && !win); } renderMissions();
 }
+let menuArm = 0;   // pause: first tap on 'Fahrt beenden' only asks
 let lvlDirty = false;   // course changed while paused: the next start must build a fresh run
 function setLevel(n){
   if(state==='pause' && n!==level) lvlDirty = true;
@@ -3157,6 +3160,10 @@ function setVariant(v){
 }
 $('lvl0').onclick = ()=>{ setLevel(0); setVariant(''); }; $('lvl1').onclick = ()=>{ setLevel(1); setVariant(''); setLevel(1); };
 $('vdaily').onclick = ()=>setVariant(variant==='daily' ? '' : 'daily'); $('vshort').onclick = ()=>setVariant(variant==='short' ? '' : 'short');
+$('menubtn').onclick = ()=>{
+  if(state==='pause' && !menuArm){ const b = $('menubtn'); b.textContent = 'Wirklich beenden? Nochmal tippen'; menuArm = setTimeout(()=>{ menuArm = 0; if(state==='pause') b.textContent = '☰ Fahrt beenden'; },4000); return; }
+  clearTimeout(menuArm); menuArm = 0; leave();
+};
 $('resume').onclick = ()=>{ pendingStart = resumeAt; start(mode); };
 setLevel(level); if(level===0) setVariant(variant); else setVariant('');
 // TEMPORARY test button: wipes points, unlocked tricks, missions and settings
@@ -3603,7 +3610,7 @@ function leave(){
   const old = net; net = {}; autoDrive = false; setFinish(600);
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
-  state = 'menu'; reset(); $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
+  state = 'menu'; reset(); lvlDirty = false; pendingStart = 0; $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
   screenText('Alm-X-Press',''); $('text').innerHTML = INTRO; labels('Start'); note(''); view('main');
 }
 function lobby(){
