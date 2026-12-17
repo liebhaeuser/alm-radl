@@ -299,6 +299,11 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 #hud #score{font-variant-numeric:tabular-nums;font-feature-settings:'tnum';min-width:8.7em;box-sizing:border-box;text-align:left;flex:none}
 @media (max-width:380px){#hud #score{font-size:14px}}
 @media (max-height:420px) and (orientation:landscape){#card>#parentbtn{display:flex;align-items:center;justify-content:center}}
+
+/* buttons on the result card: Sammelbuch like the other paper buttons, the sticky start button no longer covers the button below */
+#bookbtn,#card>#bookbtn,#card #bookbtn{border:2px solid var(--ink)!important;box-shadow:0 3px 0 var(--ink)!important}
+#menu.over #card>#touch{box-shadow:0 3px 0 #173a25,0 -10px 0 3px var(--paper)!important}
+#card>#touch{box-shadow:0 3px 0 #173a25}
 </style>
 </head>
 <body>

@@ -192,3 +192,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 1.2.1: Wackeln bleibt nach einer Zustellung erhalten (das naechste Paket wackelt weiter, faellt beim naechsten Wurzelfeld); Hinweis, dass in Stufe 1 nichts faellt; Browser-Leiste dunkel (#1c1a10) statt gelb
 17.12 1.2.2: pro Huehnergruppe legt hoechstens ein Huhn ein Ei (bei etwa 40 % der Gruppen)
 17.12 1.2.3: HUD zeigt die aktuelle Stufe (oder Tagesfahrt) in der zweiten Zeile vor den Punkten
+17.12 1.2.4: Siegkarte: Sammelbuch-Knopf mit durchgehendem Rand wie die anderen Papier-Knoepfe, Start-Knopf verdeckt den Knopf darunter nicht mehr
