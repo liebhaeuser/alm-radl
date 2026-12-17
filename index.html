@@ -245,6 +245,13 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #card>#duo{background:transparent;color:var(--ink);border:2px dashed #1c1a1099;box-shadow:none}
 #menu.over #card>#touch{position:sticky;bottom:12px;z-index:2;box-shadow:0 0 0 7px var(--paper),0 4px 0 7px var(--paper)}
 
+/* ---- Simpler start screen: one big Start, tasks folded away, no rank line or extra link ---- */
+#menu:not(.over) #rank,#menu:not(.over) #tricks{display:none}
+#missions details>summary{cursor:pointer;list-style:none;display:flex;gap:8px;justify-content:space-between;align-items:center;min-height:32px}
+#missions details>summary::-webkit-details-marker{display:none}
+#missions details>summary::after{content:'▾';flex:none}
+#missions details[open]>summary::after{content:'▴'}
+#missions details[open]>summary{margin-bottom:4px}
 /* ---- Audit fixes: one frame and shadow for paper buttons, slider contrast, focus, touch targets ---- */
 #tilt,#levels button,#bookbtn,#parentbtn,#duo,#back,#px,#bookx{box-shadow:0 3px 0 var(--ink)}
 #card #bookbtn{border:2px solid var(--ink)}
@@ -282,7 +289,7 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 <div id="menu"><div id="card">
   <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
-  <p id="text">Liefere die 3 Kisten vom Rad ins Tal: Weich Hindernissen aus, sammle Äpfel. Wischen: springen, ducken, lenken.</p>
+  <p id="text">Bring 3 Kisten ins Tal. Wischen: springen, ducken, lenken.</p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row" id="testrow" hidden><button id="testA" class="plain">Test: Gerät A</button><button id="testB" class="plain">Test: Gerät B</button></div>
@@ -2220,7 +2227,7 @@ let mstate = {d:dayKey,p:{},done:{}};
 try{ const m = JSON.parse(localStorage.getItem('almradl-m')||'null'); if(m && m.d===dayKey) mstate = m; }catch{}
 function saveM(){ try{ localStorage.setItem('almradl-m',JSON.stringify(mstate)); }catch{} }
 function renderMissions(){
-  $('missions').innerHTML = '<div class="mh"><b>Aufgaben heute</b> <span class="mn">(je +100 Punkte)</span></div>'+MTODAY.map(m=>`<div class="mr"><span class="mc">${mstate.done[m.id]?'✅':'▫️'}</span><span class="mt">${m.t.replace('{n}',m.goal)}${mstate.done[m.id]?'':` <span class="mn">(${Math.min(m.goal,Math.floor(mstate.p[m.id]||0))}/${m.goal})</span>`}</span></div>`).join('');
+  $('missions').innerHTML = `<details><summary><b>Aufgaben heute</b> <span class="mn">${MTODAY.filter(m=>mstate.done[m.id]).length}/${MTODAY.length} · je +100 Punkte</span></summary>`+MTODAY.map(m=>`<div class="mr"><span class="mc">${mstate.done[m.id]?'✅':'▫️'}</span><span class="mt">${m.t.replace('{n}',m.goal)}${mstate.done[m.id]?'':` <span class="mn">(${Math.min(m.goal,Math.floor(mstate.p[m.id]||0))}/${m.goal})</span>`}</span></div>`).join('')+'</details>';
 }
 function mp(id,v){
   if(net.race || mstate.done[id]) return;
@@ -2339,7 +2346,7 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
   }
 }
 // Typical altitude zones (m above sea level) of the animals: in the descent (2200 -> 700 m) each species only shows up inside its own band
-const ZONE = {ibex:[1900,3000],chamois:[1100,2300],marmot:[1500,2700],stag:[800,2000],roe:[600,1700],bear:[700,1900],lynx:[700,1700],capercaillie:[1000,1800],goat:[700,2000],sheep:[900,2400],cow:[700,2100],bull:[800,2100]};
+const ZONE = {ibex:[1600,3000],chamois:[1100,2300],marmot:[1500,2700],stag:[800,2000],roe:[600,1700],bear:[700,1900],lynx:[700,1700],capercaillie:[1000,1800],goat:[700,2000],sheep:[900,2400],cow:[700,2100],bull:[800,2100]};
 let curRide = 0;
 function altNow(d){ return ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,d/DESC); }
 function zoneOk(kind,d=curRide){ if(!descending()) return true; const z = ZONE[kind]; if(!z) return true; const a = altNow(d); return a>=z[0] && a<=z[1]; }

@@ -181,3 +181,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 17.12. UI-Pruefung: Rahmen/Schatten vereinheitlicht, Querformat-Fuss, Lautstaerkeregler, Fokus; Marken kleiner; Wegweiser holz/gelb; Pakete mit Trenner
 - 17.12. Neige-Steuerung entfernt, Zahnrad statt Elternschutz, Hoehenzaehler feste Breite, Schweinegehege und Hahn auf Huettendach, Kirche im Ziel, Felsentiere (Gams, Steinbock, Auerhahn, Baer, Luchs) mit Hoehenzonen
 17.12 Magnet zieht auch vertikal, Murmeltierkopf in Koerperfarbe, 3-7 Huehner, Tiroler Kennzeichen am Tanklaster, Wegweiser nie vor Baenken, Standbild 3,6 s im Ziel, Tiroler Fahne, Tier-Hoehenzonen, Tanklaster-Sprung ohne Schaden
+17.12 Startbildschirm vereinfacht (Aufgaben einklappbar, kurzer Text, ohne Rang/Tricks-Link), Steinbock-Zone ab 1600 m
