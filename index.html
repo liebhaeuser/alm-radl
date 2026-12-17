@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Alm-X-Press: Mit dem Mountainbike von der Alm ins Tal – 3D-Spiel fürs Handy. Hindernissen ausweichen, Äpfel sammeln, Tiere und Alpenblumen entdecken.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f7c614%27/%3E%3Cpath d=%27M4 25l8-14 5 8 3-4 8 10z%27 fill=%27%231c1a10%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f5d20c%27/%3E%3Cpath d=%27M4 25l8-14 5 8 3-4 8 10z%27 fill=%27%231c1a10%27/%3E%3C/svg%3E">
 <title>Alm-X-Press</title>
 <meta name="claude:search" content="Alm-X-Press ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
 <style>
@@ -63,7 +63,7 @@ button.plain{background:#0000;color:#1d2b1f;text-decoration:underline;padding:12
 
 /* ---- Wanderwegschild-Look: gelbe Tafeln, dunkle Schrift, weiß-rot-weiße Markierung ---- */
 @font-face{font-family:'Fredoka';src:url(fredoka.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
-:root{--sign:#f7c614;--ink:#1c1a10;--pine:#2f6b45;--paper:#fffbe8;--red:#c8321f;--disp:'Fredoka',system-ui,sans-serif}
+:root{--sign:#f5d20c;--ink:#1c1a10;--pine:#2f6b45;--paper:#fffbe8;--red:#c8321f;--disp:'Fredoka',system-ui,sans-serif}
 #card{background:var(--sign);color:var(--ink);border:4px solid var(--paper);box-shadow:0 0 0 3px var(--ink),0 14px 34px #0007;border-radius:24px}
 #card h1,#splash h1,#bookhead h2,#parentin h2{font-family:var(--disp);font-weight:700;letter-spacing:.2px}
 #card h1{font-size:34px;line-height:1.05}
@@ -109,7 +109,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #pw span{border-radius:var(--pl-r);font-weight:600;padding:3px 12px}
 #ctlhint{border-radius:var(--pl-r);padding:10px 16px;font-weight:500;text-wrap:balance}#ctlhint b{color:var(--pl-acc)}
 #big:not(.cnt){background:var(--pl-bg);color:var(--pl-fg);border:2px solid var(--pl-edge);border-left-width:2px;border-radius:var(--pl-r);box-shadow:var(--pl-sh);padding:8px 18px;font-size:min(20px,5vw);line-height:1.25;font-weight:600;text-wrap:balance;max-width:86%;text-shadow:var(--pl-ts,none)}
-#big.cnt{font-family:var(--disp);font-weight:700;opacity:1;display:block;width:1.6em;height:1.6em;line-height:1.5em;border-radius:50%;background:#1c1a10;color:#f7c614;border:4px solid #f7c614;font-size:min(56px,14vw);text-shadow:none;box-shadow:0 4px 14px #0006;margin:0 auto}
+#big.cnt{font-family:var(--disp);font-weight:700;opacity:1;display:block;width:1.6em;height:1.6em;line-height:1.5em;border-radius:50%;background:#1c1a10;color:#f5d20c;border:4px solid #f5d20c;font-size:min(56px,14vw);text-shadow:none;box-shadow:0 4px 14px #0006;margin:0 auto}
 #ppanel{display:grid;gap:12px}
 #parentin h2{font-size:24px}
 #parentin a,#parentin #resetall{display:block;text-align:center;font:600 15px var(--disp);color:var(--ink);padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-decoration:none;box-shadow:none}
@@ -126,7 +126,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #rank:empty{display:none}
 #bookbtn{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 #0006}
 #missions{border:2px solid #0002}
-#big.warn{--ac:#c8321f}#big.good{--ac:#2f6b45}#big.trk{--ac:#f7c614}
+#big.warn{--ac:#c8321f}#big.good{--ac:#2f6b45}#big.trk{--ac:#f5d20c}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e53935;border:2px solid #fff;vertical-align:1px;box-shadow:0 0 0 1px #0004}
 @media (min-height:421px){#levels button{min-height:44px;padding:8px 2px}}
 #px,#back,#parentbtn{border:2px solid var(--ink);border-radius:12px;padding:10px 18px;min-height:44px;text-decoration:none!important;background:transparent;box-sizing:border-box}
@@ -148,7 +148,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #tricks{font:600 15px var(--disp);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 #parentbtn{opacity:1;font:600 14px var(--disp);color:var(--ink)}
 
-:root{--pl-bg:#f7c614;--pl-fg:#1c1a10;--pl-edge:#1c1a10;--pl-r:10px;--pl-sh:0 3px 0 #000a;--pl-heart:#9e1b0c;--pl-acc:#c8321f;--pl-cnt:#f7c614;--pl-cnt-sh:#1c1a10}
+:root{--pl-bg:#f5d20c;--pl-fg:#1c1a10;--pl-edge:#1c1a10;--pl-r:10px;--pl-sh:0 3px 0 #000a;--pl-heart:#9e1b0c;--pl-acc:#c8321f;--pl-cnt:#f5d20c;--pl-cnt-sh:#1c1a10}
 #big:not(.cnt){position:fixed;overflow:hidden}
 #big:not(.cnt)::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#fff 0 33%,var(--red) 33% 66%,#fff 66%)}#big.warn{background:#fff3b0}#big.warn::before{background:repeating-linear-gradient(135deg,#c8321f 0 10px,#fff 10px 20px)}#big.good::before{background:var(--pine)}
 #big:not(.cnt){padding-top:11px}
@@ -170,12 +170,12 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #hudrow{display:contents}#hud #score{grid-row:1;grid-column:1}#hud #lives{grid-row:1;grid-column:2}#hudrow>.btns{grid-row:1;grid-column:3;justify-self:end}
 #hud #score,#hud #lives,#hud #trick{position:static!important;display:block;background:none;border:0;box-shadow:none;border-radius:0;margin:0;padding:0 12px!important;color:inherit;font:600 16px var(--disp);text-shadow:none;white-space:nowrap;width:auto;max-width:none;transform:none;pointer-events:none}
 #hud #score{padding-left:0!important;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-#hud #lives{color:#ff7a66;border-left:1.5px solid #f7c61455;flex:none}
-#hud #trick{text-align:left;grid-row:2;grid-column:1;padding:3px 12px 5px 0!important;border-top:1.5px solid #f7c61433}#hud #trick:empty{display:none}
+#hud #lives{color:#ff7a66;border-left:1.5px solid #f5d20c55;flex:none}
+#hud #trick{text-align:left;grid-row:2;grid-column:1;padding:3px 12px 5px 0!important;border-top:1.5px solid #f5d20c33}#hud #trick:empty{display:none}
 #hudrow>.btns{display:flex;gap:0;flex:none}
 #hud #pause,#hud #mute{background:none;border:0;box-shadow:none;color:#fff8d0;min-width:44px;min-height:44px;margin:0;border-radius:12px}
 #hud #mute{display:none}#hud:has(~#menu:not([hidden])) #mute{display:inline-flex}
-#hud #pw{grid-row:2;grid-column:2/-1;position:static;display:flex;flex-wrap:wrap;gap:2px 16px;padding:3px 10px 5px 12px;border-top:1.5px solid #f7c61433;font:600 14px var(--disp);color:#fff8d0;pointer-events:none}
+#hud #pw{grid-row:2;grid-column:2/-1;position:static;display:flex;flex-wrap:wrap;gap:2px 16px;padding:3px 10px 5px 12px;border-top:1.5px solid #f5d20c33;font:600 14px var(--disp);color:#fff8d0;pointer-events:none}
 #hud #pw:empty{display:none}
 #card>#bookbtn{padding:13px 8px;font-size:16px;white-space:nowrap}#card>#parentbtn{padding:10px 14px;font-size:14px;white-space:nowrap}
 #hud #pw span{background:none;border:0;box-shadow:none;padding:0;border-radius:0;font-size:14px;color:#fff8d0}
@@ -184,13 +184,66 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 @media (max-height:420px){#hud{top:6px}#big{top:72px!important}#hud:has(#pw:not(:empty))~#big,#hud:has(#trick:not(:empty))~#big{top:100px!important}}
 @media (min-width:600px){#hud{right:auto;min-width:min(520px,calc(100% - 24px))}}
 @media (max-width:380px){#hud #score,#hud #lives,#hud #trick{padding:0 8px!important}#hud #score{padding-left:0!important}#hud{padding-left:10px}}
+
+/* ---- Start screen as a trail signpost; menu header with ridge and trail marking; win and crash cards look different ---- */
+:root{--wood:#8a5a34;--woodd:#4a2f1c}
+#splash{align-items:stretch;overflow:hidden}
+#splash .sp-top{display:grid;gap:10px;padding-top:max(8px,2vh)}
+#splash .sgw{filter:drop-shadow(0 5px 0 #0007);width:max-content;max-width:calc(100% - 8px)}
+#splash .sgw.a{justify-self:start;transform:rotate(-2deg);margin-left:-6px;animation:sgA .8s cubic-bezier(.2,.9,.3,1.15) both}
+#splash .sgw.b{justify-self:end;transform:rotate(1.5deg);margin-right:-6px;animation:sgB .8s .22s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes sgA{from{transform:translateX(-115%) rotate(-7deg)}to{transform:rotate(-2deg)}}
+@keyframes sgB{from{transform:translateX(115%) rotate(6deg)}to{transform:rotate(1.5deg)}}
+#splash .sg{--pt:30px;margin:0;box-sizing:border-box;background:var(--ink);padding:4px 5px 4px 4px;text-shadow:none}
+#splash h1.sg{clip-path:polygon(0 0,calc(100% - var(--pt)) 0,100% 50%,calc(100% - var(--pt)) 100%,0 100%)}
+#splash h1.sg>span{display:block;background:var(--sign);color:var(--ink);font-size:clamp(36px,12.5vw,64px);line-height:1;padding:10px calc(var(--pt) + 10px) 12px 20px;clip-path:polygon(0 0,calc(100% - var(--pt) + 3px) 0,100% 50%,calc(100% - var(--pt) + 3px) 100%,0 100%)}
+#splash p.sg{--pt:22px;clip-path:polygon(var(--pt) 0,100% 0,100% 100%,var(--pt) 100%,0 50%);padding:4px 4px 4px 5px;background:var(--woodd)}
+#splash p.sg>span{display:block;background:repeating-linear-gradient(90deg,#0000 0 11px,#0000001f 11px 12px),var(--wood);color:#fff4d6;font:600 clamp(15px,4.4vw,22px)/1.15 var(--disp);padding:9px 16px 10px calc(var(--pt) + 12px);clip-path:polygon(calc(var(--pt) - 3px) 0,100% 0,100% 100%,calc(var(--pt) - 3px) 100%,0 50%)}
+#splash .sp-bot{display:grid;justify-items:center;gap:8px}
+#splash .sp-bot small{margin:0}
+#splash .wm{display:block;width:44px;height:18px;border:2px solid var(--ink);border-radius:3px;background:linear-gradient(#fffbe8 0 33%,var(--red) 33% 66%,#fffbe8 66%);box-shadow:0 2px 0 #0006}
+@media (prefers-reduced-motion:reduce){#splash .sgw.a,#splash .sgw.b{animation:none}}
+@media (max-height:420px) and (orientation:landscape){#splash .sp-top{grid-template-columns:auto auto;justify-content:space-between;align-items:start;gap:12px}#splash .sgw.a,#splash .sgw.b{justify-self:auto}#splash h1.sg>span{font-size:40px;padding:6px calc(var(--pt) + 8px) 8px 16px}#splash p.sg>span{font-size:16px;padding:6px 12px 7px calc(var(--pt) + 10px)}#splash .sp-bot{grid-auto-flow:column;gap:14px;align-items:center}#splash .wm{display:none}}
+
+/* splash boards modelled on Austrian trail signs: flat lemon yellow, no outline, round marker dots, stacked on a steel pole */
+#splash .sp-top{position:relative;gap:8px}
+#splash .sp-top::before{content:"";position:absolute;left:50%;top:-40px;bottom:-18px;width:14px;margin-left:-7px;background:linear-gradient(90deg,#747b81,#e2e6e9 45%,#8b9298);border-radius:3px;box-shadow:0 0 8px #0006}
+#splash .sgw{position:relative;z-index:1;filter:drop-shadow(0 5px 5px #0006)}
+#splash .sgw.a,#splash .sgw.b{transform:none}
+@keyframes sgA{from{transform:translateX(-115%)}to{transform:none}}
+@keyframes sgB{from{transform:translateX(115%)}to{transform:none}}
+#splash .sg{--pt:36px;background:var(--sign);padding:0}
+#splash h1.sg>span{background:none;clip-path:none;color:var(--ink);padding:10px calc(var(--pt) + 6px) 12px 22px}
+#splash p.sg{--pt:30px;background:var(--sign)}
+#splash p.sg>span{background:none;clip-path:none;color:var(--ink);display:grid;gap:5px;font:600 clamp(14px,4vw,19px)/1.2 var(--disp);padding:10px 18px 11px calc(var(--pt) + 12px)}
+#splash .r{display:flex;align-items:center;gap:9px;font-weight:600}
+#splash .r.s{font-size:.82em}
+#splash .r em{margin-left:auto;padding-left:14px;font-style:normal;font-size:.9em}
+#splash .dt{flex:none;width:.95em;height:.95em;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 .12em #fff3}
+#splash .dt.red{background:var(--red)}
+@media (max-height:420px) and (orientation:landscape){#splash .sp-top::before{display:none}#splash .r.s{display:none}#splash p.sg>span{padding:8px 14px 9px calc(var(--pt) + 10px)}}
+/* menu header: ridge plus trail marking (portrait only; landscape keeps the slim header) */
+#card>h1{background:linear-gradient(var(--sign),var(--sign))}
+@media (min-height:421px){
+#card>h1{border-bottom:0;padding:12px 12px 34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath fill='%23e0bb00' d='M0 20V13L12 5L20 11L34 1L52 13L66 6L82 14L100 4V20Z'/%3E%3C/svg%3E"),linear-gradient(to bottom,var(--ink) 0 2px,#fffbe8 2px 4px,var(--red) 4px 8px,#fffbe8 8px 10px,var(--ink) 10px 12px),linear-gradient(var(--sign),var(--sign));background-size:100% 22px,100% 12px,100% 100%;background-position:0 calc(100% - 12px),0 100%,0 0;background-repeat:no-repeat}
+#menu.win #card>h1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath fill='%23e0bb00' d='M0 20V13L12 5L20 11L34 1L52 13L66 6L82 14L100 4V20Z'/%3E%3C/svg%3E"),linear-gradient(to bottom,var(--ink) 0 2px,#fffbe8 2px 4px,var(--pine) 4px 8px,#fffbe8 8px 10px,var(--ink) 10px 12px),repeating-conic-gradient(from -7deg at 50% 170%,#fff6 0 7deg,#0000 7deg 14deg),linear-gradient(var(--sign),var(--sign));background-size:100% 22px,100% 12px,100% 100%,100% 100%;background-position:0 calc(100% - 12px),0 100%,0 0,0 0}
+#menu.lose #card>h1{color:#fffbe8;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath fill='%23a52614' d='M0 20V13L12 5L20 11L34 1L52 13L66 6L82 14L100 4V20Z'/%3E%3C/svg%3E"),repeating-linear-gradient(-45deg,var(--ink) 0 6px,var(--sign) 6px 12px),linear-gradient(var(--red),var(--red));background-size:100% 22px,100% 12px,100% 100%;background-position:0 calc(100% - 12px),0 100%,0 0}
+}
+@media (max-height:420px){#menu.lose #card>h1{background:var(--red);color:#fffbe8}#menu.win #card>h1{background:repeating-conic-gradient(from -7deg at 50% 170%,#fff6 0 7deg,#0000 7deg 14deg),var(--sign)}}
+#big.cnt:empty{display:none}
+#splash h1.sg>span,#splash .r{white-space:nowrap}
+#big.cnt{background:none;border:0;box-shadow:none;border-radius:0;width:auto;height:auto;line-height:1;padding:0;color:var(--sign);font-size:min(104px,26vw);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink),0 10px 20px #0009}
+/* one dominant start button, quiet duo button; result cards keep the retry button in reach */
+#card>#touch{font-size:19px;padding:15px 18px}
+#card>#duo{background:transparent;color:var(--ink);border:2px dashed #1c1a1099;box-shadow:none}
+#menu.over #card>#touch{position:sticky;bottom:12px;z-index:2;box-shadow:0 0 0 7px var(--paper),0 4px 0 7px var(--paper)}
 </style>
 </head>
 <body>
 <canvas id="rain"></canvas><div id="hud"><div id="hudrow"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><div id="trick"></div><span class="btns"><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div><div id="pw"></div></div>
 <div id="flash"></div><div id="big" role="status" aria-live="polite"></div>
 <div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">Zurück</button></div><p id="bookcnt"></p><p style="font-size:14px;margin:0 0 6px;line-height:1.35"><b>So füllst du das Buch:</b> Tiere erst sehen, dann 3 Tier-Münzen einsammeln. Pflanzen findest du beim Runterfahren – mit jedem Sieg wachsen mehr Arten.</p><p style="font-size:13px;opacity:.8;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
-<div id="splash" hidden><div><h1>Alm-X-Press</h1><p>Mit dem Rad von der Alm ins Tal</p></div><div><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small></div></div>
+<div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2200 m → 700 m<em>3 Kisten</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small><i class="wm" aria-hidden="true"></i></div></div>
 <div id="ctlhint" hidden></div><div id="confetti"></div><div id="lines"></div><div id="sun"></div><div id="photo"></div>
 <div id="parent" hidden><div id="parentin"><h2>⚙ Eltern</h2>
   <div id="pgate"><p id="pq"></p><input id="pa" inputmode="numeric" maxlength="3" aria-label="Antwort"><button id="pok" class="alt">OK</button></div>
@@ -642,6 +695,28 @@ const ballG = new THREE.SphereGeometry(0.5,12,9);
 const cylG = new THREE.CylinderGeometry(0.5,0.5,1,12);
 const coneG = new THREE.ConeGeometry(0.5,1,9);
 const rockG = new THREE.IcosahedronGeometry(0.5,0);
+const triG = new THREE.CylinderGeometry(0.5,0.5,1,3).rotateX(-Math.PI/2);   // upright equilateral triangle, apex up, faces +z
+// Red-bordered triangular warning sign on a steel post, like the Austrian road signs: '!' = danger spot (ditch), 'deer' = game crossing
+function warnSign(g,x,z,yaw,icon,k=1.25){
+  const c = Math.cos(yaw), s = Math.sin(yaw), y0 = 1.78;
+  const p = (geo,col,sx,sy,sz,lx,ly,lz) => { const m = part(g,geo,col,sx*k,sy*k,sz,x+(lx*c+lz*s)*k,y0+ly*k,z+(-lx*s+lz*c)*k,false); m.rotation.y = yaw; return m; };
+  part(g,boxG,0x8a9096,0.08,1.6,0.08,x,0.8,z,false);   // steel post
+  p(triG,0xd2232a,1,1,0.05,0,0,0); p(triG,0xf6f6f2,0.7,0.7,0.05,0,0,0.03);
+  const ink = 0x24231f, L = 0.062;
+  if(icon==='deer'){
+    p(boxG,ink,0.22,0.08,0.03,-0.03,-0.04,L);                                       // body
+    for(const lx of [-0.12,-0.09,0.04,0.07]) p(boxG,ink,0.025,0.12,0.03,lx,-0.115,L);   // legs
+    p(boxG,ink,0.04,0.07,0.03,0.07,0.015,L); p(boxG,ink,0.08,0.045,0.03,0.095,0.06,L);   // neck and head
+    for(const [ax,ay] of [[0.075,0.1],[0.1,0.105],[0.125,0.115]]) p(boxG,ink,0.012,0.06,0.03,ax,ay,L);  // antlers
+  } else if(icon==='cow'){
+    p(boxG,ink,0.25,0.1,0.03,-0.02,-0.04,L);                                         // body
+    for(const lx of [-0.12,-0.08,0.05,0.09]) p(boxG,ink,0.027,0.1,0.03,lx,-0.125,L);   // legs
+    p(boxG,ink,0.075,0.075,0.03,0.14,-0.025,L); p(boxG,ink,0.03,0.02,0.03,0.115,0.02,L);   // head and horn
+    p(boxG,ink,0.012,0.11,0.03,-0.15,-0.05,L);                                        // tail
+  } else {
+    p(boxG,ink,0.085,0.21,0.03,0,0.1,L); p(boxG,ink,0.085,0.085,0.03,0,-0.105,L);       // exclamation mark
+  }
+}
 const mats = {};
 const mat = c => mats[c] ||= bendable(new THREE.MeshLambertMaterial({color:c}));
 let casting = false;   // only the rider and the bike cast real shadows; everything else has soft blob shadows (no crawling while the world scrolls)
@@ -1786,11 +1861,12 @@ const KINDS = {
     for(const [x,z,r] of [[-1.25,0.6,0.16],[1.15,-0.66,0.13],[1.3,0.45,0.1],[-0.95,-0.8,0.12],[0.2,1.0,0.09],[-1.35,-0.2,0.08]]) part(g,rockG,0x8b8d86,r,r*0.6,r,x,0.04,z,false);
     [0,1].forEach(i=>{ const m = part(g,ballG,0xe3eff5,1,0.05,0.8,0.1*i-0.05,0.05,0.05*i,false); g.remove(m); m.visible = false; m.userData.rip = i; (g.userData.extra ||= []).push(m); });   // separate meshes (not baked), so they can animate
   }},
+  cowsign:{w:0.3,d:0.3,h:0,make(g){ warnSign(g,0,0,0,'cow'); }},   // cattle warning before cows and bulls on the path
+  gamesign:{w:0.3,d:0.3,h:0,make(g){ warnSign(g,0,0,0,'deer'); }},   // game-crossing warning, stands a bit before the crossing
   ditch:{w:4,d:0.9,h:0.3,make(g){
     part(g,boxG,0x1d140d,8,0.04,1.8,0,0.02,0,false); for(const z of [-0.95,0.95]) part(g,boxG,0xf2c230,8,0.16,0.2,0,0.08,z,false);
     for(const z of [1.5,2.1,2.7]) part(g,boxG,z===2.1?0x2b2b28:0xf5f0d0,8,0.03,0.28,0,0.03,z,false);          // warning stripes on the near side
-    for(const x of [-4.3,4.3]){ const yaw = x<0 ? 0.42 : -0.42;   // plates turned in toward the rider's lane
-      part(g,boxG,0x6b4a2b,0.1,1.3,0.1,x,0.65,1.0,false); for(const m of [part(g,boxG,0xf2c230,0.62,0.62,0.06,x,1.45,1.0,false), part(g,boxG,0x2b2b28,0.1,0.3,0.07,x,1.5,1.0,false), part(g,boxG,0x2b2b28,0.1,0.1,0.07,x,1.26,1.0,false)]) m.rotation.y = yaw; }   // warning signs
+    for(const x of [-4.3,4.3]) warnSign(g,x,1.0,x<0 ? 0.42 : -0.42,'!');   // danger signs turned in toward the rider's lane
   }},
   tree:{w:4,d:0.3,h:9,duck:true,make(g,v=0){ // fallen tree: only ducking gets you through. Species v%4: 0 spruce, 1 birch, 2 pine, 3 autumn beech; add() mirrors v>=4 so the root end can be on either side
     const sp = v%4;
@@ -1924,7 +2000,7 @@ const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transpar
 const haloMat = bendable(new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false}));   // bent with the world like the apples, otherwise it drifts away from them
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
-const NOT_OBST = new Set(['landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root']);
+const NOT_OBST = new Set(['cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
@@ -2414,6 +2490,7 @@ function addGame(z,dist){   // deer dash across the path, a hunter strolls over
     const leap = kind!=='hunter', w = add(kind,-dir*(leap ? 6.2 : 3.2),z+i*1.4);   // deer come from outside and jump the fence
     w.vx = dir*PACE[kind]*(0.9+rnd()*0.2); w.way = (leap ? 6.2 : 3.2)+(rnd()<0.5?0:2.5)+i; w.g.scale.x = dir; w.leap = leap;
   }
+  if(kind!=='hunter'){ const sx = -dir*4.5, sg = add('gamesign',sx,z+28); sg.g.rotation.y = sx<0 ? 0.42 : -0.42; }   // Wildwechsel sign on the side the deer come from
 }
 function addWalker(z,dist){
   const pool = ['cow']; if(on('sheep')){ pool.push('sheep'); if(gate('goat')) pool.push('goat'); } if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
@@ -2422,6 +2499,7 @@ function addWalker(z,dist){
   walker.vx = dir*PACE[kind]*(0.85+rnd()*0.3);
   walker.way = 3.2+(rnd()<0.5?0:2.5);           // so weit ist sie, wenn du ankommst
   walker.g.scale.x = dir;                       // Kopf in Gehrichtung
+  if(kind==='bull' || (kind==='cow' && Math.floor(dist/40)%2===0)){ const sx = -dir*4.5, sg = add('cowsign',sx,z+26); sg.g.rotation.y = sx<0 ? 0.42 : -0.42; }   // Achtung Weidevieh
 }
 // Losgehen, am anderen Wegrand stehen bleiben, Beine passend zur Strecke schwingen
 // Schwanz wedelt immer, Kopf nickt im Schritt oder grast im Stehen
@@ -2502,7 +2580,7 @@ const pace = () => trailLevel ? Math.min(24,11+time*0.12)+Math.min(3,Math.max(0,
 function reset(seed){
   if(!net.race && level===0 && variant==='daily') seed = dayKey; else if(seed===undefined) seed = Date.now()|0;
   setRider(Math.random()<0.5);
-  time = 0; s = 0; nextAt = 30; finishArch.visible = false;
+  time = 0; s = 0; nextAt = 30; finishArch.visible = false; village.visible = false;
   daily = !net.race && level===0 && variant==='daily'; startAt = !net.race && level===0 ? (variant==='short' ? 1000 : pendingStart) : 0; pendingStart = 0; serie = applePts = hurtN = 0; sprintOn = trailGoalShown = false;
   helpOn = !net.race && level===0 && wins===0 && loseStreak>=2 && !startAt; graceUsed = !net.race && level===0 && tier>=8;
   if(helpOn) setTimeout(()=>{ if(state==='run') pop('🍃 Almhilfe: Rückenwind – du schaffst das!',2400); },3000);
@@ -2563,7 +2641,7 @@ function pop(text,ms=900){   // longer messages wait for each other, short trick
 function showPop(text,ms){
   popCur = {text,ms}; $('big').className = /^(⬆|⚠|⛔|Achtung|Graben|Umgeworfen|Punkte weg)/.test(text) ? 'warn' : /^(📖|🎉|👀|🏠|☀|🏅|Tal in Sicht|Ziel in Sicht)/.test(text) ? 'good' : /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Knapp|Drüber)/.test(text) ? 'trk' : '';
   if(text.startsWith('<svg')) $('big').innerHTML = text; else $('big').textContent = text; clearTimeout(popTimer); popBusyUntil = performance.now()+ms;
-  popTimer = setTimeout(()=>{ $('big').textContent=''; const n = popQ.shift(); if(n) showPop(n[0],n[1]); },ms);
+  popTimer = setTimeout(()=>{ $('big').textContent=''; $('big').classList.remove('cnt'); const n = popQ.shift(); if(n) showPop(n[0],n[1]); },ms);
 }
 // Töne: small synth engine (no sound files): compressor + short alpine reverb, enveloped voices, ambient layers (wind, wheels, rain, birds, cowbells)
 let audio = null, muted = false, bus = null, nbuf = null;
@@ -2793,7 +2871,7 @@ function resultHtml(o){
 function showMenu(title,text,html){
   fxOn('lines',false);
   $('rank').textContent = rankLine();
-  $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menu').classList.toggle('over',state==='over'); renderMissions();
+  $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menu').classList.toggle('over',state==='over'); { const win = state==='over' && /^(🏅 )?(Makell|Im Tal|Tagesfahrt|Kurzfahrt|Trail geschafft|Neue Bestzeit|Neuer Rekord)/.test(title); $('menu').classList.toggle('win',win); $('menu').classList.toggle('lose',state==='over' && !win); } renderMissions();
 }
 function setLevel(n){
   level = n; try{ localStorage.setItem('almradl-level',n); }catch{}
@@ -3401,6 +3479,37 @@ const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THRE
 })})));
 banner.position.set(0,6.1,0); finishArch.add(banner);
 
+// Dorf im Ziel: Häuser links und rechts der Strecke und eine Kirche am Ende, damit die Ankunft wie das Einfahren in ein Dorf wirkt (alles in einem Mesh, folgt dem Zielbogen)
+const spireG = new THREE.ConeGeometry(0.5,1,4);
+const villageSrc = new THREE.Group();
+function house(x,z,W,D,H,wall,roof,side){
+  const g = villageSrc, hw = W/2, top = 0.5+H, rise = Math.min(W*0.42,2.6), ov = 0.55, a = Math.atan2(rise+0.05,hw+ov), L = Math.hypot(hw+ov,rise+0.05)+0.1;
+  part(g,boxG,0x8d8579,W+0.2,0.5,D+0.2,x,0.25,z,false);                       // stone base
+  part(g,boxG,wall,W,H,D,x,0.5+H/2,z,false);                                    // walls
+  for(const sx of [-1,1]){ const m = part(g,boxG,roof,L,0.16,D+0.9,x+sx*(hw+ov)/2,top+(rise-0.05)/2+0.04,z,false); m.rotation.z = -sx*a; }   // two roof slopes
+  part(g,boxG,0x3a2f2a,0.3,0.22,D+0.95,x,top+rise+0.06,z,false);              // ridge cap
+  for(const e of [-1,1]) part(g,triG,wall,W/0.866,rise/0.75,0.06,x,top+rise*0.25/0.75*1.0,z+e*D/2,false);   // gable walls
+  part(g,boxG,0x7a6a5a,0.55,1.3,0.55,x+side*hw*0.4,top+rise*0.8,z-D*0.25,false);   // chimney
+  const wx = x-side*(hw+0.03), n = Math.max(2,Math.floor(D/2.4));
+  for(let i=0;i<n;i++){ const wz = z-D/2+D*(i+0.5)/n, door = n>2 && i===Math.floor(n/2);
+    if(door){ part(g,boxG,0x5b3a1f,0.06,1.8,1.0,wx,0.5+0.9,wz,false); continue; }
+    part(g,boxG,0xf8f4e8,0.05,1.1,0.9,wx,0.5+H*0.58,wz,false); part(g,boxG,0x2c3d52,0.07,0.9,0.7,wx-side*0.01,0.5+H*0.58,wz,false);   // window
+    part(g,boxG,0xc8442f,0.2,0.16,0.9,wx-side*0.1,0.5+H*0.58-0.62,wz,false);   // flower box
+  }
+}
+function church(x,z){
+  const g = villageSrc; house(x,z,5.6,9,5.5,0xf1ead8,0x7a3b25,1);
+  part(g,boxG,0xf1ead8,3.4,12,3.4,x,6.2,z-6.0,false);                           // tower
+  part(g,boxG,0x2b2b28,2.2,1.4,0.06,x,9.5,z-6.0+1.72,false); part(g,cylG,0xf8f4e8,1.2,0.05,1.2,x,9.5,z-6.0+1.74,false).rotation.x = Math.PI/2;   // clock
+  part(g,spireG,0x4f8a78,3.9,4.6,3.9,x,14.5,z-6.0,false).rotation.y = Math.PI/4;   // spire
+  part(g,boxG,0xe6b50c,0.12,1.1,0.12,x,17.3,z-6.0,false); part(g,boxG,0xe6b50c,0.6,0.12,0.12,x,17.1,z-6.0,false);   // cross
+}
+[[1,22,6.4,7,3.4,0xf0e6cf,0x8c3f2a],[1,0,5.6,6.5,3.2,0xe8d3a0,0x5b4d44],[1,-24,7,8,3.6,0xf5f1e6,0x8c3f2a],[1,-52,6,7,3.4,0xe7bfae,0x6a3322],[1,-80,6.6,7.5,3.4,0xf0e6cf,0x5b4d44],
+ [-1,12,6,7,3.3,0xe9eef0,0x6a3322],[-1,-12,6.6,7.5,3.5,0xe8d3a0,0x8c3f2a],[-1,-36,5.6,6.5,3.2,0xf0e6cf,0x5b4d44]].forEach(([sd,z,W,D,H,wall,roof])=>house(sd*(7.6+W/2),z,W,D,H,wall,roof,sd));
+church(-(7.6+2.8),-66);
+for(const sd of [-1,1]) for(let z=30;z>-95;z-=5) part(villageSrc,boxG,0x6b4a2b,0.12,0.8,3.8,sd*5.4,0.4,z,false);   // garden fences along the road
+const village = bake(villageSrc); village.visible = false; scene.add(village);
+
 // Almhütten als Etappenziele im Abstieg: Bogen über der Strecke plus Hütte am Rand; wer durchfährt, bekommt Punkte und ein Herz zurück
 const huts = HUT_D.map((_,hi)=>{
   const g = new THREE.Group(); g.visible = false; scene.add(g);
@@ -3431,13 +3540,13 @@ startArch.userData.z = -9;
 // Jedes Bild: Position schicken, Gegner zeichnen, Verbindung überwachen
 function duoFrame(now){
   if(!net.race){
-    if(descending()){ finishArch.position.z = -(DESC_S-s); finishArch.visible = state!=='menu' && finishArch.position.z>-100 && finishArch.position.z<6;
+    if(descending()){ finishArch.position.z = -(DESC_S-s); finishArch.visible = state!=='menu' && finishArch.position.z>-100 && finishArch.position.z<6; village.position.z = finishArch.position.z; village.visible = state!=='menu' && finishArch.position.z>-190 && finishArch.position.z<45;
       huts.forEach((g,i)=>{ g.position.z = -(HUT_D[i]/0.6-s); g.visible = state!=='menu' && g.position.z>-110 && g.position.z<8; }); }
-    else huts.forEach(g=>{ g.visible = false; });
+    else { huts.forEach(g=>{ g.visible = false; }); village.visible = false; }
     return;
   }
   finishArch.position.z = -(FINISH_S-s);
-  finishArch.visible = finishArch.position.z>-100 && finishArch.position.z<6;
+  finishArch.visible = finishArch.position.z>-100 && finishArch.position.z<6; village.position.z = finishArch.position.z; village.visible = finishArch.position.z>-190 && finishArch.position.z<45;
   // zwischen den Meldungen (alle 0,1 s) mit seinem Tempo weiterfahren, Abweichungen sanft ausgleichen
   const o = net.opp, ahead = o.s + (o.v||0)*Math.min(0.3,o.at ? (now-o.at)/1000 : 0);
   const step = Math.min(0.1,(now-(net.drawn||now))/1000); net.drawn = now;

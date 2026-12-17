@@ -174,3 +174,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 16.12. Oberfläche im Wanderwegschild-Look: gelbe Tafeln mit dunkler Schrift, weiß-rot-weiße Markierung am Rang, Schrift Fredoka (fredoka.woff2, SIL Open Font License 1.1, lokal), Sieg-/Sturzkarte mit Kennzahl-Feldern, Meldungen als dunkles Schild, Sammelbuch mit besserem Kontrast
 - 17.12. Sammelbuch überarbeitet (Zähler Tiere/Pflanzen, gesehene Tiere mit Münzstand, NEU-Marke, mehr Tier-Münzen, korrigierte Namen und Fundorte); Graben-Schilder zur Fahrspur gedreht
 - 17.12. Oberfläche Variante D (Creme-Karten mit gelbem Kopf, gelbe Meldungen), HUD als eine Leiste, natürlichere Lenkneigung, neue Hüttendächer (Giebel, Schindelbänder, Schnee), Lighthouse: Barrierefreiheit/Best Practices/SEO 100 (Viewport-Zoom erlaubt, Favicon, Beschreibung)
+- 17.12. Startbildschirm als Wegweiser, Sieg-/Sturzkarte, Wildwechsel-, Kuh- und Gefahrenschilder, Dorf im Ziel, Countdown ohne Scheibe
