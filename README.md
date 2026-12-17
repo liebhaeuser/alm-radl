@@ -175,3 +175,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 - 17.12. Sammelbuch überarbeitet (Zähler Tiere/Pflanzen, gesehene Tiere mit Münzstand, NEU-Marke, mehr Tier-Münzen, korrigierte Namen und Fundorte); Graben-Schilder zur Fahrspur gedreht
 - 17.12. Oberfläche Variante D (Creme-Karten mit gelbem Kopf, gelbe Meldungen), HUD als eine Leiste, natürlichere Lenkneigung, neue Hüttendächer (Giebel, Schindelbänder, Schnee), Lighthouse: Barrierefreiheit/Best Practices/SEO 100 (Viewport-Zoom erlaubt, Favicon, Beschreibung)
 - 17.12. Startbildschirm als Wegweiser, Sieg-/Sturzkarte, Wildwechsel-, Kuh- und Gefahrenschilder, Dorf im Ziel, Countdown ohne Scheibe
+- 17.12. Sammelbuch mit Marken: Briefmarken-Marken mit Bild fuer Tiere und Pflanzen, Briefmarken-Felder und graue Umrisse im Buch, neue Baenke (einfach und rustikal)
