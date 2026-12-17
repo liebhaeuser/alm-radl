@@ -2740,11 +2740,12 @@ function eagleTick(dt){
 function addSeesaw(z,lx){ const th = add('seesaw',lx,z); th.plank.rotation.x = SW_PHI; }   // the end facing the rider starts low
 function addFlock(z,lx,dist){   // ein Hahn mit drei bis sieben Hühnern; später laufen sie auch auf dem Weg
   const roam = dist>100 && rnd()<0.4, v = (rnd()<0.5 ? -1 : 1)*(1+rnd()*0.8), n = 3+Math.floor(rnd()*5);   // 3 to 7 hens
+  const layAt = !roam && rnd()<0.4 ? 1+Math.floor(rnd()*n) : 0;   // now and then one single hen of the flock lays an egg
   for(let i=0;i<=n;i++){
     const th = add(i===0 ? 'rooster' : 'hen',lx+(i===0 ? 0 : (i%2?-1:1)*(0.45+rnd()*0.35+Math.floor((i-1)/2)*0.3)),z+(i===0 ? 0 : (rnd()-0.5)*(2.2+n*0.3)));
     th.g.rotation.y = roam ? (v>0 ? -Math.PI/2 : Math.PI/2) : (rnd()-0.5)*2.4;
     if(roam) th.vz = v*(0.9+rnd()*0.2);
-    else if(i>0 && rnd()<0.4) th.layer = true;   // this hen will lay an egg on the path
+    else if(i===layAt) th.layer = true;   // this hen will lay an egg on the path
   }
 }
 function addTractor(z,lx,dist){
