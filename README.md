@@ -194,3 +194,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 1.2.3: HUD zeigt die aktuelle Stufe (oder Tagesfahrt) in der zweiten Zeile vor den Punkten
 17.12 1.2.4: Siegkarte: Sammelbuch-Knopf mit durchgehendem Rand wie die anderen Papier-Knoepfe, Start-Knopf verdeckt den Knopf darunter nicht mehr
 17.12 1.2.5: Zurueck-Geste (Wisch vom Rand) pausiert waehrend der Fahrt statt das Spiel zu verlassen (Verlaufseintrag bei Start/Weiter); overscroll-behavior:none gegen Ziehen zum Neuladen
+17.12 1.2.6: ein wackelndes Paket faellt auch bei einem Sturz herunter (ausser in Stufe 1); ein noch liegendes Paket geht verloren, wenn ein weiteres faellt

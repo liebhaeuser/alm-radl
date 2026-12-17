@@ -1508,10 +1508,11 @@ function cargoReset(){
 function pkJolt(id){   // a root carpet hit the rack: first it wobbles, the next carpet throws the top parcel off (stage 1: wobble only)
   if(id===lastJoltId || !descending() || net.race || state!=='run' || cargoN<=0) return;
   lastJoltId = id; SFX.clack(); pkWobT = 0.5; navigator.vibrate?.(40);
-  if(!pkWob || tierK()===0){ const again = pkWob; pkWob = true; pop(tierK()===0 ? (again ? '📦 Wackelt! In Stufe 1 fällt noch nichts' : '📦 Wackelt! (Stufe 1: fällt noch nicht)') : '📦 Wackelt! Nächstes Wurzelfeld wirft es ab',1300); return; }
+  if(!pkWob || tierK()===0){ const again = pkWob; pkWob = true; pop(tierK()===0 ? (again ? '📦 Wackelt! In Stufe 1 fällt noch nichts' : '📦 Wackelt! (Stufe 1: fällt noch nicht)') : '📦 Wackelt! Wurzeln oder Sturz werfen es ab',1300); return; }
   pkDrop();
 }
 function pkDrop(){   // the parcel flies ahead into a free lane and can be caught by steering onto it
+  if(pkFall){ scene.remove(pkFall.m); pkFall = null; pkMark.visible = false; }   // an earlier parcel still on the road is lost now
   const top = crates[cargoN-1]; cargoN--; pkLost++; pkWob = false;
   const cur = lanes3.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x) ? b : a), order = lanes3.filter(l=>l!==cur).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x)).concat([cur]);
   const tx = order.find(l=>!powBlocked(l,-17,null) && !powBlocked(l,-10,null) && !powBlocked(l,-4,null)) ?? cur;
@@ -3040,6 +3041,7 @@ function hurt(){
   if(shield>0){ shieldHits--; safe = 1.2; shieldFlash = 0.5; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
   SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race){ lives--; hurtN++; serie = 0; }   // im Rennen kostet ein Sturz nur Zeit
+  if(!net.race && descending() && pkWob && cargoN>0 && tierK()>0 && lives>0) pkDrop();   // a wobbling parcel also comes off in a fall (not in stage 1)
   stopWheelie(false); safe = 1.8;
   $('flash').animate([{opacity:matchMedia('(prefers-reduced-motion: reduce)').matches?0.12:0.45},{opacity:0}],{duration:450});
   // Android vibriert (beim letzten Herz zweimal lang); Safari am iPhone kennt das nicht
