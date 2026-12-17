@@ -1129,11 +1129,11 @@ function flushStatics(wrap,len,tag,alt){
   statics.length = 0;
 }
 // Hütten in drei Bauarten: 0 Almhütte (Steinsockel, Holzwände), 1 Heustadel (Blockbau, Schindeldach, Bank), 2 Sennerhaus (weißer Sockel, Balkon mit Blumen)
-// Pigs in a fenced pen next to the hut, and a rooster on the roof ridge (built from plain parts so the scenery huts can still be baked)
+// Pigs wallow behind the road fence near the huts (fencePigs) and one sometimes crosses the road (makePig); a rooster sits on the roof ridge (built from plain parts so the scenery huts can still be baked)
 function yawPart(h,ox,oz,ry,geo,col,sx,sy,sz,x,y,z,rz=0){
   const c = Math.cos(ry), sn = Math.sin(ry), m = part(h,geo,col,sx,sy,sz,ox+x*c+z*sn,y,oz-x*sn+z*c,false); m.rotation.set(0,ry,rz); return m;
 }
-function pigAt(h,ox,oz,ry,pose,patch){   // pose 0 standing, 1 lying; the pig looks along local +x
+function pigAt(h,ox,oz,ry,pose,patch,noLegs){   // pose 0 standing, 1 lying; the pig looks along local +x
   const Q = (...a)=>yawPart(h,ox,oz,ry,...a), lie = pose===1, by = lie ? 0.3 : 0.5, pink = 0xf2a6b0, dark = 0xe38d9b;
   Q(ballG,pink,1.0,0.62,0.62,0,by,0); Q(ballG,0x8a6e55,0.5,0.3,0.66,0.12,by-0.12,0); Q(ballG,0x8a6e55,0.3,0.22,0.64,-0.35,by+0.02,0);   // mud on the flanks
   Q(ballG,dark,0.5,0.5,0.55,0.3,by-0.03,0);
@@ -1144,14 +1144,7 @@ function pigAt(h,ox,oz,ry,pose,patch){   // pose 0 standing, 1 lying; the pig lo
     Q(ballG,dark,0.2,0.1,0.2,0.5,by+0.34,k*0.2,k*0.5);                             // flopped ears
     Q(ballG,0x14100e,0.04,0.05,0.04,0.72,by+0.2,k*0.15); }                         // eyes
   Q(ballG,dark,0.1,0.1,0.1,-0.52,by+0.1,0); Q(ballG,dark,0.08,0.08,0.08,-0.58,by+0.17,0.04);   // curly tail
-  if(!lie) for(const x of [-0.3,0.32]) for(const z of [-0.2,0.2]) Q(cylG,dark,0.12,0.3,0.12,x,0.15,z);
-}
-function penAt(h,cx,cz,W,D){   // mud floor, fence, feeding trough, three pigs
-  part(h,boxG,0x5e452c,W-0.1,0.03,D-0.1,cx,0.02,cz,false); part(h,ballG,0x4a3522,1.3,0.03,0.9,cx-W*0.12,0.04,cz+D*0.1,false); part(h,ballG,0x4a3522,0.8,0.03,0.6,cx+W*0.25,0.04,cz+D*0.28,false);
-  for(const [x,z] of [[0,0],[0.5,0],[1,0],[0,0.5],[1,0.5],[0,1],[0.5,1],[1,1]]) part(h,boxG,0x6b4a2b,0.11,0.95,0.11,cx-W/2+x*W,0.47,cz-D/2+z*D,false);
-  for(const y of [0.38,0.75]){ for(const z of [-1,1]) part(h,boxG,0x8a5a34,W,0.07,0.05,cx,y,cz+z*D/2,false); for(const x of [-1,1]) part(h,boxG,0x8a5a34,0.05,0.07,D,cx+x*W/2,y,cz,false); }
-  part(h,boxG,0x7a5a36,0.9,0.2,0.32,cx+W*0.28,0.12,cz-D*0.3,false); part(h,boxG,0x5aa0c8,0.78,0.03,0.2,cx+W*0.28,0.23,cz-D*0.3,false);
-  pigAt(h,cx-W*0.18,cz+D*0.12,0.5,0,false); pigAt(h,cx+W*0.15,cz+D*0.24,-2.4,1,true); pigAt(h,cx-W*0.02,cz-D*0.24,3.0,0,false); pigAt(h,cx+W*0.18,cz-D*0.05,-0.6,0,true);
+  if(!lie && !noLegs) for(const x of [-0.3,0.32]) for(const z of [-0.2,0.2]) Q(cylG,dark,0.12,0.3,0.12,x,0.15,z);
 }
 function fencePigs(g,sd,x,z){   // two or three pigs wallowing right behind the road fence near a hut (sd = side of the road they stand on)
   const face = sd>0 ? Math.PI : 0;
@@ -1199,13 +1192,12 @@ function buildHut(h,type,opt={}){
     part(h,boxG,0x4a2f1c,0.7,1.2,0.08,0.6,0.75,1.43,false); part(h,boxG,0xf3d77a,0.6,0.5,0.08,-0.8,1.6,1.43,false); part(h,boxG,0x8b8d86,0.4,1.0,0.4,-1.0,3.3,-0.6);
     part(h,boxG,0x8a5a34,1.6,0.08,0.45,0.2,0.45,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,-0.5,0.22,2.3,false); part(h,boxG,0x6e4528,0.08,0.45,0.4,0.9,0.22,2.3,false);
   }
-  if(opt.pen) penAt(h,opt.pen*4.5,0,3.3,2.7);
   if(opt.rooster) roofRooster(h,0,[3.1,3.2,3.35][type===1?0:type===2?1:2]+0.1,0.3,-Math.PI/2);
 }
 for(let i=0;i<44;i++){
   const g = new THREE.Group(), side = i%2?1:-1;
   if(i%15===7){ // Hütte (Bauart wechselt)
-    const h = new THREE.Group(), ry = -side*0.7, sc = 0.85, cy = Math.cos(ry), sy = Math.sin(ry); buildHut(h,Math.floor(i/15)%3,{pen:side,rooster:i===22});
+    const h = new THREE.Group(), ry = -side*0.7, sc = 0.85, cy = Math.cos(ry), sy = Math.sin(ry); buildHut(h,Math.floor(i/15)%3,{rooster:i===22});
     for(const m of [...h.children]){ const px = m.position.x*sc, pz = m.position.z*sc; m.position.set(px*cy+pz*sy,m.position.y*sc,-px*sy+pz*cy); m.scale.set(m.scale.x*sc,m.scale.y*sc,m.scale.z*sc); m.rotation.y = ry; g.add(m); }   // flattened so the whole hut can be baked
     part(g,cylG,0x4a7834,5,0.02,4.4,0,0.01,0,false);   // ground shadow
     if(i%30===7 || i===22) fencePigs(g,side,-side*4.5,-0.6);   // pigs straight behind the road fence
@@ -1667,6 +1659,10 @@ function makeGoat(g,v=0){   // domestic goat: slim, long legs, horns swept back,
   detach(g,head,[0.5,1.1,0],'head');
   fourLegs(g,dark,0,0.32,0.15,0.6,0.075,0.4,0x1d1a18,0.22,body);
 }
+function makePig(g,v=0){   // walking pig (crosses the road near the huts); the legs swing, the body is the same as the pigs behind the fence
+  pigAt(g,0,0,0,0,v===1,true);
+  fourLegs(g,0xe38d9b,0,0.3,0.2,0.3,0.065,0.5,0x6a4a50,0.2,0xf2a6b0);
+}
 function makeSheep(g,v=0){   // v 0: cream mountain sheep with a pale face and long pink drooping ears, v 1: shaggy brown sheep with dark face and legs
   // v 2: white sheep with a white face and slim pale legs, v 3: Valais blacknose (curly wool, black nose and ears, small horns, black knees and feet)
   const C = [[0xf1e8cf,0xe0d3b0,0xe6cbb6,0xe6a8a0,0xcdb691],[0x6b4a35,0x7f5c42,0x2c2420,0x2c2420,0x241c18],[0xf7f3ea,0xe8e2d4,0xf3e9e1,0xefbfb4,0xf0eadc],[0xf3ecda,0xe4dcc4,0x1d1a19,0x1d1a19,0xe9e1cc]][v%4];
@@ -2067,6 +2063,7 @@ const KINDS = {
   bull:{w:0.85,d:0.6,h:2.2,make(g,v){ makeCow(g,true,v); g.scale.set(1.12,1.12,1.15); }},   // nur mit der Rampe zu überspringen
   sheep:{w:0.55,d:0.4,h:0.9,make:(g,v)=>makeSheep(g,v)},
   goat:{w:0.5,d:0.4,h:0.95,make:makeGoat},
+  pig:{w:0.55,d:0.4,h:0.75,make:makePig},
   hen:{w:0.3,d:0.3,h:0.5,make:(g,v)=>makeChicken(g,false,v)},
   egg:{w:0.14,d:0.14,h:0,make(g){ part(g,ballG,0xf4ecd8,0.26,0.34,0.26,0,0.17,0); part(g,ballG,0xe3d6b8,0.14,0.1,0.14,0.04,0.28,0.04); }},
   bigpuddle:{w:2.5,d:1.2,h:0.15,make(g){ KINDS.puddle.make(g); g.scale.set(2.0,1,1.3); }},
@@ -2172,7 +2169,7 @@ let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, f
 let lastHit = '', sightedRun = false;
 const TIPS = {cow:'Kühe sind schreckhaft – langsam vorbeifahren.',bull:'Bullen nie reizen – viel Abstand halten.',sheep:'Schafherden weichen langsam aus – gib ihnen Zeit.',flock:'Schafherden weichen langsam aus – gib ihnen Zeit.',goat:'Ziegen sind neugierig – lieber Abstand halten.',hiker:'Wanderer haben Vorrang – früh klingeln, langsam fahren.',hikerdog:'Hunde können plötzlich springen – langsam vorbeifahren.',gate:'Tore auf der Alm immer wieder schließen.',ditch:'Graben: früh hoch wischen oder tippen, dann springst du drüber.',log:'Baumstamm: früh springen, dann kommst du drüber.',tree:'Umgestürzter Baum: nach unten wischen, dann duckst du dich drunter.',logbridge:'Auf dem Baumsteg ruhig lenken und geradeaus schauen.',stone:'Auf Schotter und Steinen rutscht das Rad leichter.',rock:'Auf Schotter und Steinen rutscht das Rad leichter.',root:'Wurzeln: früh springen oder ausweichen.',puddle:'Bei Nässe ist der Bremsweg länger – früh bremsen.',tractor:'Traktoren sind breit – auf Almwegen Platz lassen.',trailer:'Traktoren sind breit – auf Almwegen Platz lassen.',milk:'Fahrzeuge auf dem Almweg haben es eilig – Platz lassen.',roe:'Wild wechselt plötzlich den Weg – Tempo raus.',stag:'Wild wechselt plötzlich den Weg – Tempo raus.',game:'Wild wechselt plötzlich den Weg – Tempo raus.',hay:'Heuballen: rechtzeitig springen.',can:'Milchkannen: rechtzeitig ausweichen.'};
 const FACTS = ['Im Herbst holen die Sennerinnen und Senner das Vieh beim Almabtrieb zurück ins Tal.','Murmeltiere pfeifen bei Gefahr und halten monatelang Winterschlaf.','Edelweiß steht unter Naturschutz – nur anschauen und fotografieren!','Mit Helm fährt man sicher – auch am Berg.','Aus der Milch der Almkühe wird Bergkäse gemacht.','Bergab immer früh bremsen – auf Schotter wird der Bremsweg länger.'];
-const HITNAME = {tree:'umgestürzter Baum',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',brook:'Bach',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',game:'Wild',puddle:'Pfütze',log:'Baumstamm',hay:'Heuballen',crate:'Kiste',root:'Wurzel',roller:'Walze',egg:'Ei',bigpuddle:'große Pfütze'};
+const HITNAME = {tree:'umgestürzter Baum',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',pig:'Schwein',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',brook:'Bach',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',game:'Wild',puddle:'Pfütze',log:'Baumstamm',hay:'Heuballen',crate:'Kiste',root:'Wurzel',roller:'Walze',egg:'Ei',bigpuddle:'große Pfütze'};
 let flawN = 0, trailWins = 0, resumeAt = 0; try{ flawN = +localStorage.getItem('almradl-flawless')||0; trailWins = +localStorage.getItem('almradl-trailwins')||0; }catch{}
 let ctlRuns = 0, ctlShow = false; try{ ctlRuns = +localStorage.getItem('almradl-ctlhint')||0; }catch{}
 let loseStreak = 0, helpOn = false, graceUsed = false; try{ loseStreak = +localStorage.getItem('almradl-lose')||0; }catch{}
@@ -2239,7 +2236,7 @@ const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transparent:true,opacity:0.7,depthWrite:false}));   // marks hens on the bridge: they have to be jumped
 const haloMat = bendable(new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false}));   // bent with the world like the apples, otherwise it drifts away from them
-const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
+const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],pig:[1.5,0.9],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
 const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
@@ -2588,7 +2585,7 @@ function addDeck(lx,z,len,narrow){
   figure.children[0].material = see; g.add(figure); g.position.set(lx,0,z); scene.add(g);
   things.push({kind:'deck',g,figure,limbs:[],len,see,narrow,wheels:[]});
 }
-const PACE = {cow:0.9,sheep:1.2,goat:1.3,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1,rooster:0.9,roe:3.4,stag:3.0,chamois:3.7,ibex:2.6,hunter:1.2};   // gemächliches Gehtempo
+const PACE = {cow:0.9,sheep:1.2,goat:1.3,pig:1.1,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1,rooster:0.9,roe:3.4,stag:3.0,chamois:3.7,ibex:2.6,hunter:1.2};   // gemächliches Gehtempo
 
 // ---- Sammelbuch: Tiere und Pflanzen der Alpen, werden beim Fahren entdeckt ----
 const BOOK = [
@@ -2604,7 +2601,7 @@ const BOOK = [
   {id:'f_auerhahn',n:'Auerhahn',e:'🐦',f:'Der größte Hühnervogel der Alpen. Im Frühjahr balzt der Hahn im Bergwald mit gefächertem Schwanz. Er ist sehr scheu und streng geschützt.',w:'Lichte Bergwälder, 1.000–1.800 m'},
   {id:'f_baer',n:'Braunbär',e:'🐻',f:'In den Alpen ist er sehr selten geworden. Er frisst vor allem Beeren, Wurzeln und Gras und hält im Winter Winterruhe.',w:'Bergwälder und Almen'},
   {id:'f_luchs',n:'Luchs',e:'🐈',f:'Die größte Wildkatze Europas erkennst du an den Pinselohren. Er jagt leise in der Dämmerung, Menschen sieht er fast nie.',w:'Felsige Bergwälder'},
-  {id:'f_schwein',n:'Hausschwein',e:'🐖',f:'Auf Almen und Bergbauernhöfen suhlen sich Schweine gern im Schlamm. Das schützt ihre Haut vor Sonne und Insekten.',w:'Eingezäunt bei den Almhütten'},
+  {id:'f_schwein',n:'Hausschwein',e:'🐖',f:'Auf Almen und Bergbauernhöfen suhlen sich Schweine gern im Schlamm. Das schützt ihre Haut vor Sonne und Insekten.',w:'Bei den Almhütten'},
   {id:'edel',n:'Edelweiß',c:'#f4f2e6',f:'Weiße Haare schützen vor Kälte und Wind. Streng geschützt – nur anschauen und fotografieren!',w:'Felsen und Steinrasen, ab 1.800 m',how:'Schwebt als Bonusblume auf der Strecke – fahr hindurch!'},
   {id:'frue',n:'Frühlings-Enzian',c:'#1f5fd6',f:'Leuchtend blau, blüht gleich nach der Schneeschmelze. Geschützt.',w:'Wiesen und Rasen, bis 2.200 m',z:0},
   {id:'aster',n:'Alpen-Aster',c:'#8a55c8',f:'Violette Blüten mit gelber Mitte, wächst auf Matten und Felsen.',w:'Felsen und Matten, 1.800–2.200 m',z:0},
@@ -2773,6 +2770,7 @@ function addGame(z,dist){   // deer dash across the path, a hunter strolls over
 }
 function addWalker(z,dist){
   const pool = ['cow']; if(on('sheep')){ pool.push('sheep'); if(gate('goat')) pool.push('goat'); } if(on('hiker')) pool.push('hiker'); if(on('hikerdog')) pool.push('hikerdog');
+  if(descending() && !net.race && HUT_D.some(d=>curRide>d-160 && curRide<d+60)) pool.push('pig','pig','pig');   // pigs live at the huts: near one they sometimes cross the road
   const dir = rnd()<0.5 ? -1 : 1, pick = rnd(), kind = pick<0.1 && on('bull') ? 'bull' : pool[Math.floor(pick*pool.length)%pool.length];
   const walker = add(kind,-dir*3.2,z);          // wartet am Wegrand, innerhalb vom Zaun
   walker.vx = dir*PACE[kind]*(0.85+rnd()*0.3);
@@ -3821,7 +3819,7 @@ const huts = HUT_D.map((_,hi)=>{
   })})));
   b.position.set(0,6.1,0); g.add(b);
   const h = new THREE.Group(); h.position.set(8.2,0,-3); h.rotation.y = -0.35; g.add(h);   // the hut beside the road
-  buildHut(h,[1,0,2][hi],{pen:1,rooster:hi===2});
+  buildHut(h,[1,0,2][hi],{rooster:hi===2});
   if(hi!==1) fencePigs(g,1,5.7,-3.4);   // pigs straight behind the road fence
   part(h,cylG,0x6b4a2b,0.05,2.6,0.05,1.9,3.0,0,false); part(h,boxG,0xffffff,0.26,1.5,0.03,2.03,3.55,0,false); part(h,boxG,0xd8231c,0.26,1.5,0.03,2.29,3.55,0,false); part(h,ballG,0xd9b24a,0.09,0.09,0.09,1.9,4.34,0,false);   // Tyrolean flag: white and red, hanging from the pole
   return g;
