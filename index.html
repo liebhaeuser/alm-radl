@@ -6,6 +6,10 @@
 <meta name="description" content="Alm-X-Press: Mit dem Mountainbike von der Alm ins Tal – 3D-Spiel fürs Handy. Hindernissen ausweichen, Äpfel sammeln, Tiere und Alpenblumen entdecken.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f5d20c%27/%3E%3Cpath d=%27M4 25l8-14 5 8 3-4 8 10z%27 fill=%27%231c1a10%27/%3E%3C/svg%3E">
 <title>Alm-X-Press</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5d20c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alm-X-Press"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Alm-X-Press ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
@@ -258,6 +262,13 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 .bk small.cr{font-size:12.5px;color:#4a4733}
 .bk small{font-size:13.5px}
 @media (orientation:landscape) and (min-height:380px){#card>#duo,#levels button,#card button{min-height:44px}}
+/* kept from an in-page edit: the book button draws its frame with an inset shadow */
+#bookbtn,#card>#bookbtn{background:var(--paper);color:var(--ink);border:0!important;box-shadow:inset 0 0 0 3px var(--ink),0 4px 0 #0006!important;margin:0 0 6px;box-sizing:border-box;outline:0}
+/* ---- Update notice (PWA) ---- */
+#upd{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:max(10px,env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);white-space:nowrap;box-sizing:border-box;background:var(--ink);color:#fff8d0;border:3px solid var(--sign);border-radius:14px;padding:6px 6px 6px 14px;font:600 15px var(--disp),system-ui,sans-serif;box-shadow:0 6px 18px #0007}
+#upd[hidden]{display:none}
+#upd button{min-height:44px;min-width:44px;border:3px solid var(--ink);border-radius:10px;background:var(--sign);color:var(--ink);font:700 15px var(--disp),system-ui,sans-serif;padding:0 12px;cursor:pointer}
+#upd #updno{background:transparent;color:#fff8d0;border-color:#fff8d055}
 /* ---- Audit fixes: one frame and shadow for paper buttons, slider contrast, focus, touch targets ---- */
 #tilt,#levels button,#bookbtn,#parentbtn,#duo,#back,#px,#bookx{box-shadow:0 3px 0 var(--ink)}
 #card #bookbtn{border:2px solid var(--ink)}
@@ -292,6 +303,7 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
   <div id="ppanel"><label>🔊 Lautstärke <input id="vol" type="range" min="0" max="100" step="5"></label>
     <button id="resetall" class="plain">⟲ Fortschritt löschen</button><a href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a></div>
   <button id="px" class="plain">✕ Schließen</button></div></div>
+<div id="upd" role="status" hidden><span>Neue Version bereit</span><button id="updgo">Aktualisieren</button><button id="updno" aria-label="Später">✕</button></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
@@ -3832,6 +3844,27 @@ renderer.setAnimationLoop(now=>{
   renderer.render(scene,camera);
 });
 window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed}; }};
+</script>
+<script>
+// PWA: offline cache plus update check. A new version is only offered (never forced); the notice appears while the menu is open, not during a ride.
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  let pending = null, dismissed = false, reloading = false, want = false;
+  const box = document.getElementById('upd'), menu = document.getElementById('menu');
+  const show = () => { if(!pending || dismissed){ box.hidden = true; return; } box.hidden = menu.hidden; };
+  setInterval(show,1000);
+  document.getElementById('updgo').onclick = () => { want = true; box.hidden = true; if(pending) pending.postMessage('SKIP_WAITING'); else location.reload(); };
+  document.getElementById('updno').onclick = () => { dismissed = true; box.hidden = true; };
+  navigator.serviceWorker.addEventListener('controllerchange',() => { if(want && !reloading){ reloading = true; location.reload(); } });
+  window.addEventListener('load',() => navigator.serviceWorker.register('sw.js').then(reg => {
+    const offer = w => { pending = w; dismissed = false; show(); };
+    if(reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound',() => { const w = reg.installing; if(w) w.addEventListener('statechange',() => { if(w.state==='installed' && navigator.serviceWorker.controller) offer(w); }); });
+    const check = () => { reg.update().catch(()=>{}); };
+    document.addEventListener('visibilitychange',() => { if(!document.hidden) check(); });
+    setInterval(check,20*60*1000);
+    window.__swCheck = check;
+  }).catch(()=>{}));
+}
 </script>
 </body>
 </html>

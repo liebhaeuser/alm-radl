@@ -183,3 +183,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 Magnet zieht auch vertikal, Murmeltierkopf in Koerperfarbe, 3-7 Huehner, Tiroler Kennzeichen am Tanklaster, Wegweiser nie vor Baenken, Standbild 3,6 s im Ziel, Tiroler Fahne, Tier-Hoehenzonen, Tanklaster-Sprung ohne Schaden
 17.12 Startbildschirm vereinfacht (Aufgaben einklappbar, kurzer Text, ohne Rang/Tricks-Link), Steinbock-Zone ab 1600 m
 17.12 UI-Pruefung: ruhigere Pause/Sturzkarte, Schliessen-Buttons, lesbare Buchschrift, Schweine hinter dem Zaun, Auerhahn/Baer/Luchs/Schwein im Sammelbuch
+17.12 PWA: manifest, Icons, sw.js (Offline + Update-Pruefung, Meldung 'Neue Version bereit'). WICHTIG: VERSION in sw.js bei jeder Auslieferung erhoehen, sonst kommt keine Update-Meldung
