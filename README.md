@@ -185,3 +185,4 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 UI-Pruefung: ruhigere Pause/Sturzkarte, Schliessen-Buttons, lesbare Buchschrift, Schweine hinter dem Zaun, Auerhahn/Baer/Luchs/Schwein im Sammelbuch
 17.12 PWA: manifest, Icons, sw.js (Offline + Update-Pruefung, Meldung 'Neue Version bereit'). WICHTIG: VERSION in sw.js bei jeder Auslieferung erhoehen, sonst kommt keine Update-Meldung
 17.12 Mobile-Optimierung: Speicher -22 MB (Vorlage-Mesh wiederverwendet, RGB-Kopie freigegeben), Einstellung 'Grafik: Sparsam' (81 statt 143 Draw Calls, weniger Pixel); sw.js VERSION 2026-12-17-2
+17.12 Drehungen ohne Speicheranlage (-35 % Muell pro Bild); sw.js VERSION 2026-12-17-3

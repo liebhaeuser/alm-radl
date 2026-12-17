@@ -375,7 +375,7 @@ class Quat{
   mul(a,b){   // a * b
     return [a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y, a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x, a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w, a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z];
   }
-  premultiply(q){ const r = this.mul(q,this); this._set(...r); return this._changed(); }
+  premultiply(q){ const a = q, b = this; this._set(a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y, a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x, a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w, a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z); return this._changed(); }
 }
 const AX = {X:[1,0,0],Y:[0,1,0],Z:[0,0,1]};
 const axisQ = (c,a) => { const s = Math.sin(a/2), v = AX[c]; return {x:v[0]*s,y:v[1]*s,z:v[2]*s,w:Math.cos(a/2)}; };
@@ -395,11 +395,16 @@ class Obj{
     this.rotation = new Euler(()=>{ if(!this._lock) this._eulerToQuat(); });
     this.quaternion = new Quat(()=>{ if(!this._lock) this._quatToEuler(); });
   }
-  _eulerToQuat(){
-    const e = this.rotation, o = e._order, a = {X:e._x,Y:e._y,Z:e._z};
-    const [c1,c2,c3] = o.split('');
-    const q = this.quaternion, q1 = axisQ(c1,a[c1]), q2 = axisQ(c2,a[c2]), q3 = axisQ(c3,a[c3]);
-    const t = q.mul(q1,q2), r = q.mul({x:t[0],y:t[1],z:t[2],w:t[3]},q3); q._set(r[0],r[1],r[2],r[3]);
+  _eulerToQuat(){   // allocation-free: this runs for every rotated object in every frame
+    const e = this.rotation, o = e._order;
+    let ax = 0, ay = 0, az = 0, aw = 1;
+    for(let i=0;i<3;i++){
+      const c = o.charCodeAt(i), ang = c===88 ? e._x : c===89 ? e._y : e._z, sn = Math.sin(ang/2), bw = Math.cos(ang/2);
+      const bx = c===88 ? sn : 0, by = c===89 ? sn : 0, bz = c===90 ? sn : 0;
+      const nx = aw*bx+ax*bw+ay*bz-az*by, ny = aw*by-ax*bz+ay*bw+az*bx, nz = aw*bz+ax*by-ay*bx+az*bw, nw = aw*bw-ax*bx-ay*by-az*bz;
+      ax = nx; ay = ny; az = nz; aw = nw;
+    }
+    this.quaternion._set(ax,ay,az,aw);
   }
   _quatToEuler(){
     const {x,y,z,w} = this.quaternion, e = this.rotation;
