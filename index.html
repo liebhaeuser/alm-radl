@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f5d20c%27/%3E%3Cpath d=%27M4 25l8-14 5 8 3-4 8 10z%27 fill=%27%231c1a10%27/%3E%3C/svg%3E">
 <title>Alm-X-Press</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f5d20c">
+<meta name="theme-color" content="#1c1a10">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alm-X-Press"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Alm-X-Press ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
@@ -115,7 +115,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #ctlhint{border-radius:var(--pl-r);padding:10px 16px;font-weight:500;text-wrap:balance}#ctlhint b{color:var(--pl-acc)}
 #big:not(.cnt){background:var(--pl-bg);color:var(--pl-fg);border:2px solid var(--pl-edge);border-left-width:2px;border-radius:var(--pl-r);box-shadow:var(--pl-sh);padding:8px 18px;font-size:min(20px,5vw);line-height:1.25;font-weight:600;text-wrap:balance;max-width:86%;text-shadow:var(--pl-ts,none)}
 #big.cnt{font-family:var(--disp);font-weight:700;opacity:1;display:block;width:1.6em;height:1.6em;line-height:1.5em;border-radius:50%;background:#1c1a10;color:#f5d20c;border:4px solid #f5d20c;font-size:min(56px,14vw);text-shadow:none;box-shadow:0 4px 14px #0006;margin:0 auto}
-#ppanel{display:grid;gap:12px}
+#ppanel{display:grid;gap:12px}.appver{display:block;text-align:center;font-size:12px;opacity:.6;margin-top:4px;font-variant-numeric:tabular-nums}
 #parentin h2{font-size:24px}
 #parentin a,#parentin #resetall{display:block;text-align:center;font:600 15px var(--disp);color:var(--ink);padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-decoration:none;box-shadow:none}
 #parentin #resetall{color:var(--red);border-color:var(--red)}
@@ -310,9 +310,9 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 <div id="parent" hidden><div id="parentin"><h2>⚙ Einstellungen</h2>
   <div id="ppanel"><label>🔊 Lautstärke <input id="vol" type="range" min="0" max="100" step="5"></label>
     <button id="gfx" class="plain">Grafik: Automatisch</button>
-    <button id="resetall" class="plain">⟲ Fortschritt löschen</button><a href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a></div>
+    <button id="resetall" class="plain">⟲ Fortschritt löschen</button><a href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a><small class="appver"></small></div>
   <button id="px" class="plain">✕ Schließen</button></div></div>
-<div id="upd" role="status" hidden><span>Neue Version bereit</span><button id="updgo">Aktualisieren</button><button id="updno" aria-label="Später">✕</button></div>
+<div id="upd" role="status" hidden><span id="updtxt">Neue Version bereit</span><button id="updgo">Aktualisieren</button><button id="updno" aria-label="Später">✕</button></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
@@ -333,6 +333,7 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
   <button id="bookbtn" class="alt">📖 Sammelbuch</button>
   <button id="parentbtn" class="plain" aria-label="Einstellungen">⚙</button>
   <p id="note"></p>
+  <small class="appver"></small>
   <pre id="log" hidden></pre>
 </div></div>
 <script src="babylon.js"></script>
@@ -1502,7 +1503,7 @@ function cargoReset(){
 function pkJolt(id){   // a root carpet hit the rack: first it wobbles, the next carpet throws the top parcel off (stage 1: wobble only)
   if(id===lastJoltId || !descending() || net.race || state!=='run' || cargoN<=0) return;
   lastJoltId = id; SFX.clack(); pkWobT = 0.5; navigator.vibrate?.(40);
-  if(!pkWob || tierK()===0){ pkWob = true; pop('📦 Wackelt!',900); return; }
+  if(!pkWob || tierK()===0){ const again = pkWob; pkWob = true; pop(tierK()===0 ? (again ? '📦 Wackelt! In Stufe 1 fällt noch nichts' : '📦 Wackelt! (Stufe 1: fällt noch nicht)') : '📦 Wackelt! Nächstes Wurzelfeld wirft es ab',1300); return; }
   pkDrop();
 }
 function pkDrop(){   // the parcel flies ahead into a free lane and can be caught by steering onto it
@@ -1517,7 +1518,7 @@ function pkDeliver(){   // a hut or the village takes the top parcel
   if(cargoN<=0) return false;
   const i = cargoN-1, m = new THREE.Group(); m.position.set(x,y+1.15,0.7); crate(m,1.5); scene.add(m);
   flying.push({m,vx:6,vy:5,vz:-2,sp:5,life:1.0});
-  cargoN--; pkDel++; pkWob = false; points += 100; pop('📦 Zugestellt! ⭐ '+pkDel+' von '+pkMax,1500); return true;
+  cargoN--; pkDel++; points += 100;   // the load stays wobbly: the next parcel on top takes over the wobble pop('📦 Zugestellt! ⭐ '+pkDel+' von '+pkMax,1500); return true;
 }
 function cargoTick(dt){
   const on = descending() && !net.race; cargo.visible = on;
@@ -3918,7 +3919,17 @@ window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed,cargoN
 </script>
 <script>
 // PWA: offline cache plus update check. A new version is only offered (never forced); the notice appears while the menu is open, not during a ride.
+// Version shown in the menu and settings: asked from the service worker that serves this page (= what is really installed)
+function askVersion(w){ return new Promise(res=>{ if(!w) return res(''); const ch = new MessageChannel(); const t = setTimeout(()=>res(''),2000); ch.port1.onmessage = e=>{ clearTimeout(t); res(e.data && e.data.version || ''); }; try{ w.postMessage('VERSION',[ch.port2]); }catch{ res(''); } }); }
+function showVersion(v,note){ for(const el of document.querySelectorAll('.appver')) el.textContent = v ? 'Version '+v+(note ? ' · '+note : '') : ''; }
+async function readVersion(){
+  let v = navigator.serviceWorker && navigator.serviceWorker.controller ? await askVersion(navigator.serviceWorker.controller) : '', note = '';
+  if(!v){ try{ const t = await (await fetch('sw.js',{cache:'no-store'})).text(); v = (t.match(/const VERSION = '([^']+)'/)||[])[1] || ''; note = 'ohne Offline-Speicher'; }catch{} }
+  showVersion(v,note);
+}
+window.addEventListener('load',()=>setTimeout(readVersion,300));
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(readVersion,200));
   let pending = null, dismissed = false, reloading = false, want = false;
   const box = document.getElementById('upd'), menu = document.getElementById('menu');
   const show = () => { if(!pending || dismissed){ box.hidden = true; return; } box.hidden = menu.hidden; };
@@ -3927,7 +3938,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   document.getElementById('updno').onclick = () => { dismissed = true; box.hidden = true; };
   navigator.serviceWorker.addEventListener('controllerchange',() => { if(want && !reloading){ reloading = true; location.reload(); } });
   window.addEventListener('load',() => navigator.serviceWorker.register('sw.js').then(reg => {
-    const offer = w => { pending = w; dismissed = false; show(); };
+    const offer = w => { pending = w; dismissed = false; show(); askVersion(w).then(v=>{ document.getElementById('updtxt').textContent = v ? 'Neue Version '+v+' bereit' : 'Neue Version bereit'; }); };
     if(reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound',() => { const w = reg.installing; if(w) w.addEventListener('statechange',() => { if(w.state==='installed' && navigator.serviceWorker.controller) offer(w); }); });
     const check = () => { reg.update().catch(()=>{}); };

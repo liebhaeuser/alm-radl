@@ -188,3 +188,5 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 Drehungen ohne Speicheranlage (-35 % Muell pro Bild); sw.js VERSION 2026-12-17-3
 17.12 Screen-Pruefung: Meldungen unter dem HUD, Querformat-Menue, Schliessen ohne Unterstrich, Pause ohne Zu-zweit, Lobby nie in Solo-Fahrt; sw.js VERSION 2026-12-17-4
 17.12 Screen-Pruefung in Paket-Fassung uebernommen: Meldungen unter dem HUD, Querformat-Menue, Schliessen ohne Unterstrich, Pause ohne Zu-zweit, Lobby nie in Solo-Fahrt; sw.js VERSION 2026-12-17-pakete-3
+17.12 Versionsnummer: sw.js VERSION jetzt 1.2.0 (Fehlerbehebung +0.0.1, Neues +0.1.0); das Spiel zeigt 'Version x.y.z' unten im Menue und in den Einstellungen, abgefragt beim laufenden Service Worker; die Update-Meldung nennt die neue Nummer
+17.12 1.2.1: Wackeln bleibt nach einer Zustellung erhalten (das naechste Paket wackelt weiter, faellt beim naechsten Wurzelfeld); Hinweis, dass in Stufe 1 nichts faellt; Browser-Leiste dunkel (#1c1a10) statt gelb

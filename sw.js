@@ -1,7 +1,8 @@
 // Alm-X-Press service worker: offline play + update check.
-// Raise VERSION with every release: the browser compares this file byte by byte, so a new VERSION
-// is what makes the game offer "Neue Version bereit".
-const VERSION = '2026-12-17-pakete-3';
+// Raise VERSION with every release (1.2.0 -> 1.2.1 for fixes, 1.3.0 for new features): the browser compares
+// this file byte by byte, so a new VERSION is what makes the game offer "Neue Version bereit".
+// The game shows it in the menu and in the settings, so the phone tells exactly which release it runs.
+const VERSION = '1.2.1';
 const CACHE = 'almx-' + VERSION;
 const ASSETS = ['./', 'index.html', 'babylon.js', 'peerjs.min.js', 'qrcode.js', 'fredoka.woff2', 'tricks.html',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
@@ -15,7 +16,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('almx-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-self.addEventListener('message', e => { if(e.data === 'SKIP_WAITING') self.skipWaiting(); else if(e.data === 'VERSION' && e.source) e.source.postMessage({version: VERSION}); });
+self.addEventListener('message', e => { if(e.data === 'SKIP_WAITING') self.skipWaiting(); else if(e.data === 'VERSION'){ const to = (e.ports && e.ports[0]) || e.source; if(to) to.postMessage({version: VERSION}); } });
 
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
