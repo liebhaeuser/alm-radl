@@ -2876,7 +2876,8 @@ function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop
 function hud(){
   checkUnlock();
   const running = wheelie ? Math.min(60,Math.round(held*6)) : 0;
-  hudSet('trick','textContent',(points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : '');
+  const stg = descending() && !net.race ? (daily ? 'Tagesfahrt' : 'Stufe '+(tierK()+1)) : '';
+  hudSet('trick','textContent',[stg,(points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : ''].filter(Boolean).join(' · '));
   hudSet('pw','innerHTML',(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(serieMult()>1 ? `<span>🔥 Serie ×${serieMult()}</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
