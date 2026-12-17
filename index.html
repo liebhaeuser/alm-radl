@@ -19,6 +19,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
   font-weight:700;font-size:clamp(12px,3.8vw,16px);pointer-events:none}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lives .cg.wob{display:inline-block;animation:pkw .3s ease-in-out infinite alternate}@keyframes pkw{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 #lives{flex:none;white-space:nowrap;font-size:.95em;letter-spacing:-.5px}#lives i{font-style:normal;opacity:.28}#lives .cg{color:#fff8d0;margin-left:12px;padding-left:12px;border-left:2px solid currentColor;font-weight:600;letter-spacing:0;white-space:nowrap}
 #score{font-size:.95em;font-weight:700;padding-left:10px!important;padding-right:10px!important}#lives{padding-left:10px!important;padding-right:10px!important}
 #text{white-space:pre-line}
@@ -174,7 +175,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #hudrow{display:contents}#hud #score{grid-row:1;grid-column:1}#hud #lives{grid-row:1;grid-column:2}#hudrow>.btns{grid-row:1;grid-column:3;justify-self:end}
 #hud #score,#hud #lives,#hud #trick{position:static!important;display:block;background:none;border:0;box-shadow:none;border-radius:0;margin:0;padding:0 12px!important;color:inherit;font:600 16px var(--disp);text-shadow:none;white-space:nowrap;width:auto;max-width:none;transform:none;pointer-events:none}
 #hud #score{padding-left:0!important;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
-#hud #lives{color:#ff7a66;border-left:1.5px solid #f5d20c55;flex:none}
+#hud #lives{color:#ff7a66;border-left:1.5px solid #f5d20c55;flex:none}#hud #lives .cg{font-size:.78em;letter-spacing:-1px;margin-left:8px;padding-left:8px}
 #hud #trick{text-align:left;grid-row:2;grid-column:1;padding:3px 12px 5px 0!important;border-top:1.5px solid #f5d20c33}#hud #trick:empty{display:none}
 #hudrow>.btns{display:flex;gap:0;flex:none}
 #hud #pause,#hud #mute{background:none;border:0;box-shadow:none;color:#fff8d0;min-width:44px;min-height:44px;margin:0;border-radius:12px}
@@ -300,7 +301,7 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 <canvas id="rain"></canvas><div id="hud"><div id="hudrow"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><div id="trick"></div><span class="btns"><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div><div id="pw"></div></div>
 <div id="flash"></div><div id="big" role="status" aria-live="polite"></div>
 <div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">✕ Schließen</button></div><p id="bookcnt"></p><p style="font-size:14px;margin:0 0 6px;line-height:1.35"><b>So füllst du das Buch:</b> Tiere oder Pflanzen erst sehen – dann liegen Marken mit ihrem Bild auf dem Weg. Sammle 3 Marken, und der Eintrag füllt sich. Mit jedem Sieg wachsen mehr Arten.</p><p style="font-size:13px;opacity:.8;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
-<div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2200 m → 700 m<em>3 Kisten</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small><i class="wm" aria-hidden="true"></i></div></div>
+<div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2200 m → 700 m<em>3 Pakete</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small><i class="wm" aria-hidden="true"></i></div></div>
 <div id="ctlhint" hidden></div><div id="confetti"></div><div id="lines"></div><div id="sun"></div><div id="photo"></div>
 <div id="parent" hidden><div id="parentin"><h2>⚙ Einstellungen</h2>
   <div id="ppanel"><label>🔊 Lautstärke <input id="vol" type="range" min="0" max="100" step="5"></label>
@@ -311,7 +312,7 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 <div id="menu"><div id="card">
   <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
-  <p id="text">Bring 3 Kisten ins Tal. Wischen: springen, ducken, lenken.</p>
+  <p id="text">Bring 3 Pakete zu den Hütten und ins Dorf. Wischen: springen, ducken, lenken.</p>
   <div id="lobby" hidden>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="row" id="testrow" hidden><button id="testA" class="plain">Test: Gerät A</button><button id="testB" class="plain">Test: Gerät B</button></div>
@@ -1483,22 +1484,57 @@ const cargo = new THREE.Group(); bike.add(cargo);
 part(cargo,boxG,0x4a4a4a,0.34,0.03,0.38,0,0.93,0.68,false);
 const crate = (g,sc=1)=>{ part(g,boxG,0xb98a52,0.15*sc,0.15*sc,0.15*sc,0,0,0,false); part(g,boxG,0x8b6234,0.16*sc,0.03*sc,0.16*sc,0,0.05*sc,0,false); part(g,boxG,0xf3efe4,0.06*sc,0.06*sc,0.152*sc,0,0,0,false); };
 const crates = [[-0.09,1.03,0.7],[0.09,1.03,0.7],[0,1.18,0.7]].map(([cx,cy,cz])=>{ const g = new THREE.Group(); g.position.set(cx,cy,cz); cargo.add(g); crate(g,1.5); return g; });
-const flying = []; let cargoN = 3;
-function cargoReset(){ cargoN = 3; crates.forEach(c=>{ c.visible = true; }); for(const f of flying) scene.remove(f.m); flying.length = 0; cargo.visible = descending(); }
+const flying = []; let cargoN = 3, pkMax = 3, pkDel = 0, pkWob = false, pkLost = 0, pkFall = null, pkWobT = 0, nextCarpet = 0, carpetId = 0, lastJoltId = 0;
+// Parcels (test-pakete): only falls cost hearts, only root carpets cost parcels. Delivered at the huts at 500 and 1500 m and in the village.
+const PK_STATIONS = [500,1500,2000], PK_CARPETS = [220,420,700,1250,1650,1880], pkCarpets = [];
+const pkMark = new THREE.Group(); part(pkMark,boxG,0xf5d20c,1.3,0.03,1.3,0,0.04,0,false); scene.add(pkMark); pkMark.visible = false;
+function cargoReset(){
+  pkMax = PK_STATIONS.filter(d=>d>startAt).length; cargoN = pkMax; pkDel = pkLost = 0; pkWob = false; pkWobT = 0; lastJoltId = 0; pkCarpets.length = 0;
+  if(pkFall){ scene.remove(pkFall.m); pkFall = null; } pkMark.visible = false;
+  nextCarpet = PK_CARPETS.findIndex(d=>d>startAt+40); if(nextCarpet<0) nextCarpet = PK_CARPETS.length;
+  crates.forEach((c,i)=>{ c.visible = i<cargoN; c.rotation.z = 0; });
+  for(const f of flying) scene.remove(f.m); flying.length = 0; cargo.visible = descending() && !net.race;
+}
+function pkJolt(id){   // a root carpet hit the rack: first it wobbles, the next carpet throws the top parcel off (stage 1: wobble only)
+  if(id===lastJoltId || !descending() || net.race || state!=='run' || cargoN<=0) return;
+  lastJoltId = id; SFX.clack(); pkWobT = 0.5; navigator.vibrate?.(40);
+  if(!pkWob || tierK()===0){ pkWob = true; pop('📦 Wackelt!',900); return; }
+  pkDrop();
+}
+function pkDrop(){   // the parcel flies ahead into a free lane and can be caught by steering onto it
+  const top = crates[cargoN-1]; cargoN--; pkLost++; pkWob = false;
+  const cur = lanes3.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x) ? b : a), order = lanes3.filter(l=>l!==cur).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x)).concat([cur]);
+  const tx = order.find(l=>!powBlocked(l,-17,null) && !powBlocked(l,-10,null) && !powBlocked(l,-4,null)) ?? cur;
+  const m = new THREE.Group(); crate(m,4); scene.add(m);
+  pkFall = {m,x0:x,y0:y+1.2,tx,tz:-15,t:0,T:0.9,landed:false};
+  SFX.drop(); navigator.vibrate?.([60,40,60]); pop('📦 Paket runter – fang es!',1300);
+}
+function pkDeliver(){   // a hut or the village takes the top parcel
+  if(cargoN<=0) return false;
+  const i = cargoN-1, m = new THREE.Group(); m.position.set(x,y+1.15,0.7); crate(m,1.5); scene.add(m);
+  flying.push({m,vx:6,vy:5,vz:-2,sp:5,life:1.0});
+  cargoN--; pkDel++; pkWob = false; points += 100; pop('📦 Zugestellt! ⭐ '+pkDel+' von '+pkMax,1500); return true;
+}
 function cargoTick(dt){
-  const on = descending(); cargo.visible = on;
-  const n = Math.max(0,Math.min(3,lives));
-  if(state==='run' && on && n<cargoN) for(let i=n;i<cargoN;i++){
-    const m = new THREE.Group(); m.position.set(x+(i-1)*0.09,y+1.05+(i===2?0.15:0),0.7); crate(m); scene.add(m);
-    flying.push({m,vx:(Math.random()-0.5)*3,vy:3.5+Math.random()*2,vz:speed*0.95+Math.random()*2-1,sp:3+Math.random()*4,life:1.6});
-  }
-  cargoN = n;
-  crates.forEach((c,i)=>{ c.visible = n>i; });
+  const on = descending() && !net.race; cargo.visible = on;
+  pkWobT = Math.max(0,pkWobT-dt);
+  crates.forEach((c,i)=>{ c.visible = i<cargoN; c.rotation.z = (i===cargoN-1 && pkWob ? 0.18*Math.sin(time*16) : 0) + pkWobT*0.5*Math.sin(time*42+i); });
   for(let i=flying.length-1;i>=0;i--){
     const f = flying[i]; f.life -= dt; f.vy -= 14*dt;
     f.m.position.x += f.vx*dt; f.m.position.y = Math.max(0.08,f.m.position.y+f.vy*dt); f.m.position.z += f.vz*dt; f.m.rotation.x += f.sp*dt; f.m.rotation.z += f.sp*0.6*dt;
     if(f.life<=0){ scene.remove(f.m); flying.splice(i,1); }
   }
+  if(state==='run' && on) for(const c of pkCarpets) if(!c.warned && c.t.g.position.z>-speed*1.6){ c.warned = true; if(cargoN>0){ pop('🌳 Wurzeln! ⬆ oder ausweichen',1100); SFX.clack(); } }
+  const f = pkFall; if(!f) return;
+  if(state!=='run'){ return; }
+  if(!f.landed){
+    f.t += dt; const k = Math.min(1,f.t/f.T);
+    f.m.position.set(f.x0+(f.tx-f.x0)*k, f.y0+(0.4-f.y0)*k+3*Math.sin(Math.PI*k), 0.7+(f.tz-0.7)*k); f.m.rotation.x += 7*dt;
+    if(k>=1){ f.landed = true; f.m.rotation.set(0,0.35,0); }
+  } else f.m.position.z += speed*dt;
+  pkMark.visible = true; pkMark.position.set(f.tx,0,f.landed ? f.m.position.z : f.tz); { const k = 1+0.15*Math.sin(time*12); pkMark.scale.set(k,1,k); }
+  if(f.landed && Math.abs(f.m.position.z)<1.1 && Math.abs(f.tx-x)<1.25 && y<1.6){ scene.remove(f.m); pkFall = null; pkMark.visible = false; cargoN++; pkLost--; SFX.apple(); tone(880,0.12,{type:'triangle',vol:0.08,delay:0.08}); pop('📦 Gefangen!',900); }
+  else if(f.m.position.z>3){ scene.remove(f.m); pkFall = null; pkMark.visible = false; }
 }
 var standK = 0;   // 0..1: rider stands up out of the saddle (track stand)
 function pedal(angle){
@@ -2418,6 +2454,7 @@ function spawnRow0(z,at){
     for(const lx of lanes) if(lx!==deckLane && lx!==lanes[free] && rnd()<0.5) add((trailLevel ? ['rock','log','puddle','root'] : ['cow','sheep',gate('goat') ? 'goat' : 'cow','hay','log','puddle'])[Math.floor(rnd()*(trailLevel?4:6))],lx,z);
     return;
   }
+  if(descending() && !net.race && nextCarpet<PK_CARPETS.length && at*0.6>=PK_CARPETS[nextCarpet]){ nextCarpet++; return addRootCarpet(z,free); }
   if(skip>0){ skip--; return; }   // freier Platz zum Landen
   if(!trailLevel && dist>8 && rnd()<0.03) addAmbient(z);
   if(!trailLevel && !net.race && dist>8 && Math.random()<0.022) addPerch(z,descending() ? at*0.6 : 0);
@@ -2430,7 +2467,7 @@ function spawnRow0(z,at){
     const sec = secAt(at*0.6), q = rnd();
     if(sec===3 && q<0.06) return addRollers(z,lanes[free],0);
     if(sec===0 && q<0.05) return addRollers(z,lanes[free],1);
-    if(sec===0 && q>=0.05 && q<0.10) return addRootCarpet(z);
+    // root carpets now come at fixed distances (PK_CARPETS)
     if(sec===1 && q<0.07) return addRockGarden(z,free);
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
@@ -2487,8 +2524,9 @@ function addRollers(z,lx,v){   // four humps in a row with apples on the crests
   for(let k=0;k<4;k++){ add('roller',0,z-k*4.2,0,v); add('apple',lx,z-k*4.2,RH+0.9); }
   skip = 1;
 }
-function addRootCarpet(z){   // a strip of roots over the whole width: shakes, never hurts
-  for(let k=0;k<3;k++) for(const lx of lanes3) add('root',lx,z-k*1.8);
+function addRootCarpet(z,fl){   // roots on two of the three lanes with apples on them; the third lane stays smooth. Hurts no heart, only shakes the parcels
+  const id = ++carpetId; if(fl===undefined) fl = Math.floor(rnd()*3);
+  lanes3.forEach((lx,i)=>{ if(i===fl) return; for(let k=0;k<3;k++){ const th = add('root',lx,z-k*1.8); th.carpet = id; if(k===0 && i===(fl+1)%3) pkCarpets.push({t:th,warned:false}); add('apple',lx,z+0.9-k*1.8,0.9); } });
   skip = 1;
 }
 function addRockGarden(z,free){   // rocks in two of three lanes, the open lane drifts by at most one lane per row
@@ -2841,7 +2879,7 @@ function hud(){
   } else {
     if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<i>❤</i>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg">📦'+cargoN+'</b>' : ''));
+    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<i>❤</i>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'⭐'.repeat(pkDel)+'📦'.repeat(cargoN)+'<i>📦</i>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+'</b>' : ''));
   }
 }
 let popTimer = 0;
@@ -2940,6 +2978,8 @@ const SFX = {
   moo(bull){ const b = bull?105:150; tone(b,0.85,{to:b*0.8,type:'sawtooth',vol:0.05,attack:0.12,lp:520,verb:0.25,detune:6}); },
   crow(){ [0,0.2,0.4].forEach((d,i)=>tone(i===2?700:560+i*60,i===2?0.45:0.16,{to:i===2?400:800,type:'sawtooth',vol:0.035,delay:d,lp:2600,attack:0.01})); },
   boost(){ noise(0.6,{vol:0.16,freq:400,to:4200,type:'bandpass',q:1.1,verb:0.2}); tone(260,0.5,{to:900,type:'sawtooth',vol:0.05,lp:2200,attack:0.05,detune:8}); tone(1175,0.18,{type:'triangle',vol:0.07,delay:0.3}); },
+  clack(){ tone(330,0.05,{type:'square',to:170,vol:0.07}); noise(0.06,{vol:0.13,freq:1800,to:600}); tone(290,0.05,{type:'square',to:150,vol:0.06,delay:0.08}); },
+  drop(){ tone(560,0.28,{type:'triangle',to:190,vol:0.11}); noise(0.1,{vol:0.1,freq:1200,to:400,delay:0.05}); },
   hut(){ [0,4,7,12].forEach((st,i)=>bell(659*Math.pow(2,st/12),0.07,i*0.09,1.1)); },
   win(){   // brass-like fanfare in C major with bells on top
     [[0,0],[4,0.14],[7,0.28],[12,0.46]].forEach(([s,d],i)=>{ const f = 392*Math.pow(2,s/12); tone(f,i===3?0.9:0.26,{type:'sawtooth',vol:0.06,delay:d,lp:1700,attack:0.02,detune:7,verb:0.3}); });
@@ -3232,7 +3272,7 @@ function update(dt){
   if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
   fxOn('lines',state==='run' && (boostT>0 || sprintOn));
   if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
-  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6; pop(heart ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(heart) lives++; SFX.hut(); jodel(); cowbells(); sparks(34); }
+  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6; pop(heart ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(heart) lives++; if(PK_STATIONS.includes(HUT_D[i])) pkDeliver(); SFX.hut(); jodel(); cowbells(); sparks(34); }
   ambTick(dt,under,descending() ? 1-Math.min(1,dist/DESC) : 0.5,state==='run',y<=floorY+0.05);
   eagleTick(dt);
   if(state==='run'){   // collection book: animals that come into view, plant zones that are ridden through
@@ -3343,7 +3383,7 @@ function update(dt){
       }
       if(t.kind==='root' && !t.hit && p.z>-0.3){   // roots only jolt, they never hurt
         t.hit = true;
-        if(Math.abs(p.x-x)<1.7 && y<0.3){ if(y<=floorY+0.001) vy = 1.8; dustAt(x,0,2,0.4); }
+        if(Math.abs(p.x-x)<(t.carpet ? 1.2 : 1.7) && y<0.3){ if(y<=floorY+0.001) vy = 1.8; dustAt(x,0,2,0.4); if(t.carpet) pkJolt(t.carpet); }
       }
       if(t.kind==='hay' && t.fall===undefined && Math.abs(p.z)<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && y>=eh-0.1){   // drübergesprungen: der Stapel kippt um
         t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10;
@@ -3384,7 +3424,7 @@ function update(dt){
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
   else if(descending() && dist>=DESC){
     stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
-    const heil = lives; points += heil*50;
+    pkDeliver(); const heil = lives; points += heil*50;
     const part = startAt>0 || daily, flawless = hurtN===0 && !part;
     const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
     const record = !part && (!bt || time<bt), hadBt = bt>0;
@@ -3403,8 +3443,8 @@ function update(dt){
     showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
       badge: flawless ? `Sieg ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
       lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als Sieg.') : `Sieg ${wins} · Stufe ${played} von ${MAXTIER+1}`,
-      chips: [['⏱',clock(time),part ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['📦',heil+'/3','Kisten'],['🏠',hutsGot+'/3','Hütten']],
-      subs: [dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
+      chips: [['⏱',clock(time),part ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['⭐',pkDel+'/'+pkMax,'Pakete'],['❤',heil+'/3','Herzen']],
+      subs: [pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
       tip: FACTS[wins%FACTS.length]}));
     { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
   }
@@ -3420,7 +3460,7 @@ function update(dt){
     const nh = [500,1000,1500].find(h=>h>m);
     showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : 'Gestürzt!') : record && m>=500 ? 'Neuer Rekord!' : 'Gestürzt!','',resultHtml({
       lead: lastHit ? 'Gestürzt über: '+(HITNAME[lastHit]||lastHit) : '',
-      chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte']],
+      chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte']].concat(descending() ? [['📦',pkDel+'/'+pkMax,'zugestellt']] : []),
       goal: descending() ? (nh ? `Nächste Almhütte in ${nh-m} m (gibt ein Herz zurück)` : `Nur noch ${DESC-m} m bis ins Tal!`) : trailLevel ? `Ziel bei ${TRAIL_D} m – noch ${Math.max(0,TRAIL_D-m)} m` : `Schaffst du mehr als ${best} m?`,
       subs: [nextTrick().trim()],
       tip: TIPS[lastHit] || FACTS[(played0+wins)%FACTS.length]}));
@@ -3867,7 +3907,7 @@ renderer.setAnimationLoop(now=>{
   if(sp){ camera.fov = innerWidth<innerHeight ? 66 : 42; camera.updateProjectionMatrix?.(); camera.position.set(0.7,1.5,6.6); camera.lookAt(0,1.45,0); }
   renderer.render(scene,camera);
 });
-window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed}; }};
+window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed,cargoN,pkDel,pkLost,pkWob,fall:!!pkFall}; }};
 </script>
 <script>
 // PWA: offline cache plus update check. A new version is only offered (never forced); the notice appears while the menu is open, not during a ride.

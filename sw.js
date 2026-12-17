@@ -1,7 +1,7 @@
 // Alm-X-Press service worker: offline play + update check.
 // Raise VERSION with every release: the browser compares this file byte by byte, so a new VERSION
 // is what makes the game offer "Neue Version bereit".
-const VERSION = '2026-12-17-3';
+const VERSION = '2026-12-17-pakete-1';
 const CACHE = 'almx-' + VERSION;
 const ASSETS = ['./', 'index.html', 'babylon.js', 'peerjs.min.js', 'qrcode.js', 'fredoka.woff2', 'tricks.html',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
