@@ -310,7 +310,7 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 <body>
 <canvas id="rain"></canvas><div id="hud"><div id="hudrow"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><div id="trick"></div><span class="btns"><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div><div id="pw"></div></div>
 <div id="flash"></div><div id="big" role="status" aria-live="polite"></div>
-<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">✕ Schließen</button></div><p id="bookcnt"></p><p style="font-size:14px;margin:0 0 6px;line-height:1.35"><b>So füllst du das Buch:</b> Tiere oder Pflanzen erst sehen – dann liegen Marken mit ihrem Bild auf dem Weg. Sammle 3 Marken, und der Eintrag füllt sich. Mit jedem Sieg wachsen mehr Arten.</p><p style="font-size:13px;opacity:.8;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
+<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">✕ Schließen</button></div><p id="bookcnt"></p><p style="font-size:14px;margin:0 0 6px;line-height:1.35"><b>So füllst du das Buch:</b> Tiere oder Pflanzen erst sehen – dann liegen Marken mit ihrem Bild auf dem Weg. Sammle 3 Marken, und der Eintrag füllt sich. Mit jeder geschafften Fahrt wachsen mehr Arten.</p><p style="font-size:13px;opacity:.8;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
 <div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2200 m → 700 m<em>3 Pakete</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small><i class="wm" aria-hidden="true"></i></div></div>
 <div id="ctlhint" hidden></div><div id="confetti"></div><div id="lines"></div><div id="sun"></div><div id="photo"></div>
 <div id="parent" hidden><div id="parentin"><h2>⚙ Einstellungen</h2>
@@ -2206,7 +2206,7 @@ function trickDone(){   // several tricks in one jump earn a combo bonus
   comboN++;
 }
 function spinTrick(dir){ if(highUp() && !didSpin && unlocked('spin')){ didSpin = true; spinT = 0; spinDir = dir; return true; } return false; }
-function dailyDone(win){   // Tagesfahrt: Serie zählt jeden Tag mit mindestens 500 m, Bonus nur für den Sieg
+function dailyDone(win){   // Tagesfahrt: Serie zählt jeden Tag mit mindestens 500 m, Bonus nur fürs Ziel
   let d = {}; try{ d = JSON.parse(localStorage.getItem('almradl-daily')||'{}')||{}; }catch{}
   let out = '';
   if(d.last!==dayKey){ const y = new Date(); y.setDate(y.getDate()-1); const yk = y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate(); d.streak = d.last===yk ? (d.streak||0)+1 : 1; d.last = dayKey; }
@@ -2690,7 +2690,7 @@ function bookRender(){
     if(seenB && !got){   // in progress: stamp slots show the picture of every mark collected so far, the missing ones are grey outlines
       const slots = '<span class="slots">'+[0,1,2].map(i=>'<span class="mk'+(i<stn ? ' on' : '')+'"><img src="'+iconSrc(b.id)+'" alt=""></span>').join('')+'</span>';
       return '<div class="bk part"><span class="ic">'+ic+'</span><span><b>'+b.n+nu+' <span class="st">'+'★'.repeat(stn)+'<i>'+'★'.repeat(3-stn)+'</i></span></b>'+slots+'<small>'+(an ? 'Gesehen! Fahre durch die Marken mit dem Bild von '+b.n+' – 3 füllen den Eintrag ('+stn+'/3).' : 'Gesehen! Die Marken liegen in der Zone „'+BOOKZONE[b.z]+'“ – 3 füllen den Eintrag ('+stn+'/3).')+'</small></span></div>'; }
-    if(!got){ const hint = an ? (b.req && b.req>wins ? 'Noch nicht gesehen – taucht ab Sieg '+b.req+' auf.' : 'Noch nicht gesehen – fahr weiter!') : (b.how || 'Wächst in der Zone „'+BOOKZONE[b.z]+'“ – fahr beim Runterfahren hindurch.');
+    if(!got){ const hint = an ? (b.req && b.req>wins ? 'Noch nicht gesehen – taucht nach '+b.req+(b.req===1 ? ' erreichtem Ziel' : ' erreichten Zielen')+' auf.' : 'Noch nicht gesehen – fahr weiter!') : (b.how || 'Wächst in der Zone „'+BOOKZONE[b.z]+'“ – fahr beim Runterfahren hindurch.');
       return '<div class="bk lock"><span class="ic">'+ic.replace('class="mi"','class="mi sil"')+'</span><span><b>???</b><small>'+hint+'</small></span></div>'; }
     const im = BOOKIMG[b.id], file = im && im[0];
     const photo = im ? '<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width=240" alt="'+esc(b.n)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
@@ -3122,7 +3122,7 @@ function rankLine(){   // rank from total points + stamp card of finished delive
   let st = 0; try{ st = Math.min(5,+localStorage.getItem('almradl-stamps')||0); }catch{}
   const next = RANKS[i+1] ? ` · noch ${RANKS[i+1][0]-saved} bis ${RANKS[i+1][1]}` : '';
   let dd = {}; try{ dd = JSON.parse(localStorage.getItem('almradl-daily')||'{}')||{}; }catch{}
-  return `Rang: ${RANKS[i][1]}${next} · Stempel: ${'📦'.repeat(st)}${'○'.repeat(5-st)} · Stufe ${Math.min(MAXTIER,tier)+1} · Siege ${wins}${flawN ? ' · 🏅 '+flawN : ''}${dd.streak>0 && dd.last>=dayKey-1 ? ' · 🔥 '+dd.streak : ''}`;
+  return `Rang: ${RANKS[i][1]}${next} · Stempel: ${'📦'.repeat(st)}${'○'.repeat(5-st)} · Stufe ${Math.min(MAXTIER,tier)+1} · Ziele ${wins}${flawN ? ' · 🏅 '+flawN : ''}${dd.streak>0 && dd.last>=dayKey-1 ? ' · 🔥 '+dd.streak : ''}`;
 }
 $('rank').textContent = rankLine();
 function resultHtml(o){
@@ -3147,7 +3147,7 @@ function setLevel(n){
   level = n; try{ localStorage.setItem('almradl-level',n); }catch{}
   $('lvl0').classList.toggle('on',n===0 && !variant); $('lvl1').classList.toggle('on',n===1); $('lvl0').setAttribute('aria-pressed',n===0 && !variant); $('lvl1').setAttribute('aria-pressed',n===1); loadBest();
 }
-const VNOTE = {daily:'📅 Tagesfahrt: Heute ist die Strecke für alle gleich. Bonus +200 beim Sieg.',short:'⏱ Kurzfahrt: nur die letzten 1000 m, ein Teilstück zählt nicht als Sieg.'};
+const VNOTE = {daily:'📅 Tagesfahrt: Heute ist die Strecke für alle gleich. Bonus +200 bei Ziel erreicht.',short:'⏱ Kurzfahrt: nur die letzten 1000 m, ein Teilstück zählt nicht als erreichtes Ziel.'};
 function setVariant(v){
   if(state==='pause' && v!==variant) lvlDirty = true;
   variant = v; try{ localStorage.setItem('almradl-variant',v); }catch{}
@@ -3468,8 +3468,8 @@ function update(dt){
     }
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
     showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
-      badge: flawless ? `Sieg ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
-      lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als Sieg.') : `Sieg ${wins} · Stufe ${played} von ${MAXTIER+1}`,
+      badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
+      lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
       chips: [['⏱',clock(time),part ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
       subs: ['🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
       tip: FACTS[wins%FACTS.length]}));
@@ -3500,8 +3500,8 @@ function update(dt){
     const rp = runPoints(); bank(); trailWins++; try{ localStorage.setItem('almradl-trailwins',trailWins); }catch{}
     if(TRAIL_D>best){ best = TRAIL_D; try{ localStorage.setItem(bestKey(),TRAIL_D); }catch{} }
     showMenu(flawless ? '🏅 Makelloser Trail!' : 'Trail geschafft!','',resultHtml({
-      badge: flawless ? `Sieg ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
-      lead: `${TRAIL_D} m geschafft · Trail-Sieg ${trailWins}`,
+      badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
+      lead: `${TRAIL_D} m geschafft · Trail-Ziel ${trailWins}`,
       chips: [['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
       subs: [`gesamt ${saved} Punkte`],
       tip: FACTS[(trailWins+wins)%FACTS.length]}));
