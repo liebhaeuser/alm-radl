@@ -1896,12 +1896,20 @@ function makeSeesaw(g){   // natural version: a flat stone slab balanced on a bo
   for(const [x,z,w] of [[-0.5,-1.4,0.5],[0.45,-0.3,0.35],[-0.3,0.9,0.45],[0.5,1.6,0.4]]) part(pl,boxG,0x6a9a3a,w,0.03,0.4,x,0.03,z,false);   // moss
   const m = bake(pl); m.position.set(0,SW_H,0); m.userData = {plank:true}; (g.userData.extra ||= []).push(m);
 }
-function makeRoot(g){   // roots crossing the path
-  for(const [z,a] of [[-0.4,0.05],[0.4,-0.05]]){   // two thin separate roots with a gap, so they do not read as one log
-    tube(g,0x5e4026,[-1.9,0.06,z],[-0.6,0.2,z+a],0.15);
-    tube(g,0x6b4a2b,[-0.6,0.2,z+a],[0.7,0.18,z-a*0.5],0.14);
-    tube(g,0x5e4026,[0.7,0.18,z-a*0.5],[1.9,0.05,z+0.1],0.15);
-    for(const sx of [-1.95,1.95]) part(g,ballG,0x4a3220,0.4,0.24,0.38,sx,0.08,z,false);
+function makeRoot(g,v=0){   // roots crossing the path, four different shapes so a carpet never looks like a stamped pattern
+  const S = [
+    {st:[[-0.4,0.05],[0.4,-0.05]], r:1, h:1, xs:1},                 // two thin roots with a gap
+    {st:[[-0.75,0.14],[0.0,-0.1],[0.62,0.05]], r:0.75, h:1.25, xs:0.92},   // three thin, arched roots
+    {st:[[0.05,0]], r:1.55, h:1.3, xs:1, fork:1},                    // one thick root with a side branch
+    {st:[[-0.5,0.35],[0.45,-0.35]], r:1, h:0.9, xs:1.08},            // two slanted roots
+  ][v%4];
+  for(const [z,a] of S.st){
+    const r = S.r, x = 1.9*S.xs, hh = S.h;
+    tube(g,0x5e4026,[-x,0.06,z],[-0.6,0.2*hh,z+a],0.15*r);
+    tube(g,0x6b4a2b,[-0.6,0.2*hh,z+a],[0.7,0.18*hh,z-a*0.5],0.14*r);
+    tube(g,0x5e4026,[0.7,0.18*hh,z-a*0.5],[x,0.05,z+0.1],0.15*r);
+    for(const sx of [-x-0.05,x+0.05]) part(g,ballG,0x4a3220,0.4,0.24,0.38,sx,0.08,z,false);
+    if(S.fork) tube(g,0x5e4026,[0.5,0.17*hh,z],[1.3,0.06,z+0.7],0.09);
   }
 }
 const LOGH = 0.7, LOGLEN = 12;   // a log lying along the path over a stream: you ride across it
@@ -2000,7 +2008,7 @@ const KINDS = {
   gate:{w:3.85,d:0.6,h:0.3,make:makeGate},
   logbridge:{w:1.7,d:LOGLEN/2,h:0,make:makeLogBridge},
   brook:{w:0.1,d:1.0,h:0,make:makeBrook},
-  root:{w:1.9,d:0.7,h:0,make:makeRoot},
+  root:{w:2.0,d:0.9,h:0,make:makeRoot},
   roller:{w:3.9,d:0.1,h:0,make(g,v=0){   // low rhythm hump across the whole path; the rider rolls over it (see RL/RH)
     const N = 10, sg = RL/N;
     for(let i=0;i<N;i++){ const z = -RL/2+(i+0.5)*sg, h = Math.max(0.03,RH*Math.pow(Math.cos(Math.PI*z/RL),2));
@@ -2539,7 +2547,10 @@ function addRollers(z,lx,v){   // four humps in a row with apples on the crests
 }
 function addRootCarpet(z,fl){   // roots on two of the three lanes with apples on them; the third lane stays smooth. Hurts no heart, only shakes the parcels
   const id = ++carpetId; if(fl===undefined) fl = Math.floor(rnd()*3);
-  lanes3.forEach((lx,i)=>{ if(i===fl) return; for(let k=0;k<3;k++){ const th = add('root',lx,z-k*1.8); th.carpet = id; if(k===0 && i===(fl+1)%3) pkCarpets.push({t:th,warned:false}); add('apple',lx,z+0.9-k*1.8,0.9); } });
+  lanes3.forEach((lx,i)=>{ if(i===fl) return;
+    let zz = z-rnd()*2.4; const n = 2+Math.floor(rnd()*3);   // 2 to 4 roots per lane, each lane starts a bit differently
+    for(let k=0;k<n;k++){ const th = add('root',lx+(rnd()-0.5)*0.4,zz,undefined,Math.floor(rnd()*4)); th.carpet = id;
+      th.g.rotation.y = (rnd()-0.5)*0.5; th.g.scale.x = 0.85+rnd()*0.35; if(k===0 && i===(fl+1)%3) pkCarpets.push({t:th,warned:false}); add('apple',lx,zz+0.9,0.9); zz -= 1.2+rnd()*1.7; } });
   skip = 1;
 }
 function addRockGarden(z,free){   // rocks in two of three lanes, the open lane drifts by at most one lane per row
@@ -2557,12 +2568,13 @@ function addLogBridge(z){
 function addRamp(z,lx,at){
   const ramp = add('ramp',lx,z,0,descending() ? [1,2,3,0][[1,3,0,2].indexOf(secAt(at*0.6))] : 0); skip = 2;
   // Äpfel entlang der Flugbahn
-  for(const t of [0.25,0.52,0.8]) Object.assign(add('apple',lx,z-1-(net.race?racePace():speed)*t,1.5+12*t-11*t*t),{ramp,at:t});
+  const rampApples = [0.25,0.52,0.8].map(t=>Object.assign(add('apple',lx,z-1-(net.race?racePace():speed)*t,1.5+12*t-11*t*t),{ramp,at:t}));
   // Jede zweite Rampe führt auf einen Holzsteg (im Rennen nicht kurz vor dem Ziel)
   if(at*0.6>50 && rnd()<0.5 && !((net.race || descending()) && at>(net.race ? FINISH_S : DESC_S)-140)){
     const v = net.race ? Math.min(26,12+at*0.01) : pace();
     const len = Math.ceil((v*0.86+25)/4)*4, start = 9.84;   // Absprung bei 0.84, Steg beginnt 9 danach
-    addDeck(lx,z-start,len,on('narrow') && rnd()<0.4);   // später auch schmale Stege: nur 1 m breit
+    const dk = addDeck(lx,z-start,len,on('narrow') && rnd()<0.4);   // später auch schmale Stege: nur 1 m breit
+    for(const a of rampApples) a.deckRef = dk;   // their blob shadow falls on the deck when they fly above it
     for(let d=v*0.86+4; d<len+6; d+=3.5) { const ap = add('apple',lx,z-0.84-d,DECK_H+0.9); ap.high = true; ap.g.userData.blob.position.y = 0.03-0.9; }
     if(on('flock')) for(let e=v*0.86+9; e<len-5; e+=13+rnd()*6){ if(rnd()<0.7){ const h = add(rnd()<0.25 ? 'rooster' : 'hen',lx,z-start-e,DECK_H); h.base = DECK_H; h.amb = true; h.g.scale.setScalar(1.3); { const pm = new THREE.Mesh(ballG,henRingMat); pm.scale.set(1.5,0.03,1.5); pm.position.y = 0.05; pm.renderOrder = 0; h.g.add(pm); } } }   // hens up on the deck: jump them
     deckLane = lx; deckEnd = at+start+len+16; skip = 0;
@@ -2586,7 +2598,7 @@ function addDeck(lx,z,len,narrow){
   // eigenes Material: wird durchsichtig, wenn man darunter fährt
   const see = bendable(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true}));
   figure.children[0].material = see; g.add(figure); g.position.set(lx,0,z); scene.add(g);
-  things.push({kind:'deck',g,figure,limbs:[],len,see,narrow,wheels:[]});
+  const dk = {kind:'deck',g,figure,limbs:[],len,see,narrow,wheels:[]}; things.push(dk); return dk;
 }
 const PACE = {cow:0.9,sheep:1.2,goat:1.3,pig:1.1,hiker:1.25,hikerdog:1.15,bull:0.8,hen:1,rooster:0.9,roe:3.4,stag:3.0,chamois:3.7,ibex:2.6,hunter:1.2};   // gemächliches Gehtempo
 
@@ -3341,6 +3353,7 @@ function update(dt){
     let gone = p.z>10;
     if(t.kind==='apple'){
       t.g.rotation.y += dt*3;
+      if(t.deckRef && t.g.userData.blob){ const d = t.deckRef, dz = d.g.position.z; t.g.userData.blob.position.y = ((p.z<=dz && p.z>=dz-d.len && Math.abs(p.x-d.g.position.x)<1.3 && p.y>DECK_H) ? DECK_H+0.04 : 0.03)-p.y; }   // shadow on the deck, not on the ground below it
       if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<-8;   // von unten stünden sie riesig vor der Kamera
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
       magnetPull(t,p,dt);
