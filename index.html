@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alm-X-Press"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="Alm-X-Press ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
-<style>
+<style>@font-face{font-family:bi;src:url(icons.woff2) format('woff2');font-display:block}.bi::before{display:inline-block;font-family:bi!important;font-style:normal;font-weight:400!important;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased}.bi{font-style:normal}.bi-arrow-down-circle-fill::before{content:"\f118"}.bi-arrow-right::before{content:"\f138"}.bi-arrow-up-circle-fill::before{content:"\f139"}.bi-award-fill::before{content:"\f153"}.bi-book-fill::before{content:"\f192"}.bi-box-seam-fill::before{content:"\f7d3"}.bi-calendar3::before{content:"\f214"}.bi-check-circle-fill::before{content:"\f26a"}.bi-chevron-double-up::before{content:"\f281"}.bi-cloud-fog2-fill::before{content:"\f2a1"}.bi-cloud-rain-fill::before{content:"\f2b3"}.bi-cup-straw::before{content:"\f2df"}.bi-exclamation-triangle-fill::before{content:"\f33a"}.bi-eye-fill::before{content:"\f33e"}.bi-fire::before{content:"\f7f6"}.bi-flag-fill::before{content:"\f3cb"}.bi-flower1::before{content:"\f3cd"}.bi-gear-fill::before{content:"\f3e2"}.bi-hand-index-thumb-fill::before{content:"\f401"}.bi-heart-fill::before{content:"\f415"}.bi-house-fill::before{content:"\f424"}.bi-leaf-fill::before{content:"\f90b"}.bi-lightbulb-fill::before{content:"\f468"}.bi-list::before{content:"\f479"}.bi-magnet-fill::before{content:"\f778"}.bi-rulers::before{content:"\f523"}.bi-shield-fill::before{content:"\f536"}.bi-slash-circle-fill::before{content:"\f566"}.bi-snow::before{content:"\f56d"}.bi-star-fill::before{content:"\f586"}.bi-stars::before{content:"\f589"}.bi-stopwatch-fill::before{content:"\f596"}.bi-sun-fill::before{content:"\f5a1"}.bi-tree-fill::before{content:"\f5e1"}.bi-trophy-fill::before{content:"\f5e6"}.bi-volume-up-fill::before{content:"\f610"}.bi-wind::before{content:"\f61d"}.bi-x-lg::before{content:"\f659"}.d{opacity:.28}#ppanel label .bi{font-size:1.35em;margin-right:4px}#text .chip .ic .bi{font-size:1.1em}
+
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{display:block;width:100%;height:100%;outline:none}
@@ -21,7 +22,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
 #hud>span:last-child{display:flex;gap:4px;flex:none}
 #score{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lives .cg.wob{display:inline-block;animation:pkw .3s ease-in-out infinite alternate}@keyframes pkw{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-#lives{flex:none;white-space:nowrap;font-size:.95em;letter-spacing:-.5px}#lives i{font-style:normal;opacity:.28}#lives .cg{color:#fff8d0;margin-left:12px;padding-left:12px;border-left:2px solid currentColor;font-weight:600;letter-spacing:0;white-space:nowrap}
+#lives{flex:none;white-space:nowrap;font-size:.95em;letter-spacing:-.5px}#lives .d{opacity:.28}#lives .cg{color:#fff8d0;margin-left:12px;padding-left:12px;border-left:2px solid currentColor;font-weight:600;letter-spacing:0;white-space:nowrap}
 #score{font-size:.95em;font-weight:700;padding-left:10px!important;padding-right:10px!important}#lives{padding-left:10px!important;padding-right:10px!important}
 #text{white-space:pre-line}
 #rank{margin:0 0 6px;font-size:14px;color:#456;font-weight:600}
@@ -2904,6 +2905,18 @@ function reset(seed){
   hud();
 }
 const hudC = {};
+const ICO = {'📦':['box-seam-fill','#b07a45'],'❤':['heart-fill',null],'⭐':['star-fill','#f2b705'],'⬆':['arrow-up-circle-fill',null],'⬇':['arrow-down-circle-fill',null],'🏅':['award-fill','#e8a710'],'📖':['book-fill',null],'🔥':['fire','#f26b21'],'✕':['x-lg',null],'🌼':['flower1','#e8a710'],'☰':['list',null],'🛡':['shield-fill','#4fb8e8'],'📅':['calendar3',null],'⏱':['stopwatch-fill',null],'🏠':['house-fill',null],'⚙':['gear-fill',null],'🧲':['magnet-fill','#d62f2f'],'🦘':['chevron-double-up','#f2c53d'],'💨':['wind','#8fd3f4'],'✅':['check-circle-fill','#3a9a4f'],'👀':['eye-fill',null],'☀':['sun-fill','#f2b705'],'⚠':['exclamation-triangle-fill','#e8a710'],'🎉':['stars','#f2b705'],'👆':['hand-index-thumb-fill',null],'🏁':['flag-fill',null],'🌟':['stars','#f2b705'],'🔊':['volume-up-fill',null],'🌳':['tree-fill','#3a8a4f'],'❄':['snow','#9fd8ff'],'🌧':['cloud-rain-fill','#8fb4d8'],'🌫':['cloud-fog2-fill','#b8c4cc'],'🍃':['leaf-fill','#3a9a4f'],'⛔':['slash-circle-fill','#d33'],'💡':['lightbulb-fill','#f2b705'],'🥛':['cup-straw',null],'📏':['rulers',null],'🏆':['trophy-fill','#e8a710'],'→':['arrow-right',null]};
+const ICORE = new RegExp('('+Object.keys(ICO).join('|')+')\\ufe0f?','g');   // Bootstrap Icons (MIT) instead of emoji: every text node that gets an emoji from the table is turned into an icon
+function icoText(t){
+  const re = ICORE; re.lastIndex = 0; if(!re.test(t.data)) return;
+  const p = t.parentNode; if(!p || p.closest?.('.bk .ic,script,style,textarea,title')) return;
+  const f = document.createDocumentFragment(); let last = 0, m; re.lastIndex = 0;
+  while((m = re.exec(t.data))){ if(m.index>last) f.append(t.data.slice(last,m.index)); const [n,c] = ICO[m[1]], i = document.createElement('i'); i.className = 'bi bi-'+n; i.setAttribute('aria-hidden','true'); if(c) i.style.color = c; f.append(i); last = re.lastIndex; }
+  if(last<t.data.length) f.append(t.data.slice(last)); t.replaceWith(f);
+}
+function icoScan(n){ if(n.nodeType===3) return icoText(n); if(n.nodeType!==1) return; const w = document.createTreeWalker(n,4), L = []; while(w.nextNode()) L.push(w.currentNode); L.forEach(icoText); }
+icoScan(document.body);
+new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='characterData') icoText(m.target); else m.addedNodes.forEach(icoScan); } }).observe(document.body,{childList:true,subtree:true,characterData:true});
 function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop] = v; } }   // only touch the DOM when something changed
 function hud(){
   checkUnlock();
@@ -2918,7 +2931,7 @@ function hud(){
   } else {
     if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<i>❤</i>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'⭐'.repeat(pkDel)+'📦'.repeat(cargoN)+'<i>📦</i>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+'</b>' : ''));
+    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<span class="d">❤</span>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'⭐'.repeat(pkDel)+'📦'.repeat(cargoN)+'<span class="d">📦</span>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+'</b>' : ''));
   }
 }
 let popTimer = 0;
