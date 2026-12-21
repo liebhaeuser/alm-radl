@@ -252,31 +252,6 @@ class PerspectiveCamera{
   updateProjectionMatrix(){}
 }
 
-// Block mode (settings): round shapes become boxes, so the world looks built from blocks; switching reloads the page
-const BLOCK = (()=>{ try{ return localStorage.getItem('almx-block')==='1'; }catch{ return false; } })();
 const THREE = {Vector3:V3,Quaternion:class extends Quat{},Group:Obj,Mesh:MeshObj,Color:Col,MeshLambertMaterial:class extends Mat{ constructor(p={}){ super(p,false); } },
   MeshBasicMaterial:class extends Mat{ constructor(p={}){ super(p,true); } },Fog,CanvasTexture,RepeatWrapping,DoubleSide,SRGBColorSpace,
   BoxGeometry,PlaneGeometry,SphereGeometry,CylinderGeometry,ConeGeometry,TorusGeometry,IcosahedronGeometry,BufferGeometry,Float32BufferAttribute,PerspectiveCamera};
-if(BLOCK){
-  const merge = list => { const g = new Geo(); let n = 0; for(const b of list){ g.pos.push(...b.pos); g.nor.push(...b.nor); g.uv.push(...b.uv); for(const i of b.idx) g.idx.push(i+n); n += b.pos.length/3; } return g.fin(); };
-  const place = (b,cx,cy,cz) => { for(let i=0;i<b.pos.length;i+=3){ b.pos[i] += cx; b.pos[i+1] += cy; b.pos[i+2] += cz; } return b; };
-  const box = (g,keep) => {   // the bounding box of the original shape, as one block
-    const p = g.pos; let x0 = 1e9,x1 = -1e9,y0 = 1e9,y1 = -1e9,z0 = 1e9,z1 = -1e9;
-    for(let i=0;i<p.length;i+=3){ x0 = Math.min(x0,p[i]); x1 = Math.max(x1,p[i]); y0 = Math.min(y0,p[i+1]); y1 = Math.max(y1,p[i+1]); z0 = Math.min(z0,p[i+2]); z1 = Math.max(z1,p[i+2]); }
-    return place(BoxGeometry(x1-x0,y1-y0,z1-z0),(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
-  };
-  const Sph = THREE.SphereGeometry, Cyl = THREE.CylinderGeometry, Tor = THREE.TorusGeometry, Ico = THREE.IcosahedronGeometry;
-  THREE.SphereGeometry = function(...a){ return box(Sph(...a)); };   // plain functions: the game calls them with new
-  THREE.TorusGeometry = function(...a){ return box(Tor(...a)); };   // plain functions: the game calls them with new
-  THREE.IcosahedronGeometry = function(...a){ return box(Ico(...a)); };   // plain functions: the game calls them with new
-  THREE.CylinderGeometry = function(rt,rb,h,rs=8){
-    if(rs<=4 && rt===rb) return Cyl(rt,rb,h,rs);   // triangular prisms (roofs) and 4-sided posts stay as they are
-    if(rt===0 || rb===0){   // cone: three steps get narrower, like a pine in blocks
-      const r = Math.max(rt,rb), up = rt===0, st = [];
-      for(let i=0;i<3;i++){ const k = up ? 1-i/3 : (i+1)/3; st.push(place(BoxGeometry(2*r*k,h/3,2*r*k),0,-h/2+h/6+i*h/3,0)); }
-      return merge(st);
-    }
-    return box(Cyl(rt,rb,h,rs));
-  };
-  THREE.ConeGeometry = function(r,h,rs){ return THREE.CylinderGeometry(0,r,h,rs); };
-}

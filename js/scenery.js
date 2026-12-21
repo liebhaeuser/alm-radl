@@ -46,7 +46,7 @@ function snowCap(g,w,d,x,y,z,shade=false){
 const baked = bendable(new THREE.MeshLambertMaterial({vertexColors:true}));
 const _v = new THREE.Vector3(), _n = new THREE.Vector3();
 function bake(group){
-  let pos = [], nor = [], col = [], shade = false;
+  const pos = [], nor = [], col = []; let shade = false;
   for(const m of group.children){
     const g = m.geometry, c = m.material.color, q = m.quaternion, sc = m.scale, p = m.position, I = g.idx, P = g.pos, N = g.nor;
     const n = I ? I.length : P.length/3;
@@ -58,50 +58,12 @@ function bake(group){
     }
     shade ||= m.castShadow;
   }
-  let idx = null;
-  if(BLOCK && pos.length){ const vx = voxelize(pos,col); pos = vx.pos; nor = vx.nor; col = vx.col; idx = vx.idx; }
   const geo = new THREE.BufferGeometry();
   [['position',pos],['normal',nor],['color',col]].forEach(([n,a])=>geo.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));
-  if(idx) geo.idx = idx;   // blocks share their corners: four vertices per face
   const mesh = new THREE.Mesh(geo,baked); mesh.castShadow = shade; mesh.frustumCulled = false; return mesh;
-}
-// Block mode, step 2: a baked model is rebuilt from cubes. Every triangle is sampled into a voxel grid (the grid is
-// anchored at the model's origin, so the parts of one animal line up); only the faces that look outwards are kept.
-const VOX_DIRS = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
-function voxelize(pos,col){
-  let x0 = 1e9,y0 = 1e9,z0 = 1e9,x1 = -1e9,y1 = -1e9,z1 = -1e9;
-  for(let i=0;i<pos.length;i+=3){ x0 = Math.min(x0,pos[i]); x1 = Math.max(x1,pos[i]); y0 = Math.min(y0,pos[i+1]); y1 = Math.max(y1,pos[i+1]); z0 = Math.min(z0,pos[i+2]); z1 = Math.max(z1,pos[i+2]); }
-  const ext = Math.max(x1-x0,y1-y0,z1-z0), vs = Math.max(0.1,ext/48), K = 2048, off = 1024, vox = new Map();
-  const put = (x,y,z,r,g,b) => {
-    const k = (Math.floor(x/vs)+off)+(Math.floor(y/vs)+off)*K+(Math.floor(z/vs)+off)*K*K, v = vox.get(k);
-    if(v){ v[0] += r; v[1] += g; v[2] += b; v[3]++; } else vox.set(k,[r,g,b,1]);
-  };
-  for(let t=0;t<pos.length;t+=9){
-    const ax = pos[t],ay = pos[t+1],az = pos[t+2], bx = pos[t+3],by = pos[t+4],bz = pos[t+5], cx = pos[t+6],cy = pos[t+7],cz = pos[t+8];
-    const e = Math.max(Math.hypot(bx-ax,by-ay,bz-az),Math.hypot(cx-ax,cy-ay,cz-az),Math.hypot(cx-bx,cy-by,cz-bz)), n = Math.max(1,Math.ceil(e/(vs*0.5)));
-    const r = col[t],g = col[t+1],b = col[t+2];
-    for(let i=0;i<=n;i++) for(let j=0;j<=n-i;j++){ const u = i/n, v = j/n, w = 1-u-v; put(w*ax+u*bx+v*cx,w*ay+u*by+v*cy,w*az+u*bz+v*cz,r,g,b); }
-  }
-  const P = [],N = [],C = [],I = [], solid = (ix,iy,iz) => vox.has(ix+iy*K+iz*K*K);
-  for(const [k,v] of vox){
-    const ix = k%K, iy = Math.floor(k/K)%K, iz = Math.floor(k/(K*K)), hs = (Math.sin(ix*12.9898+iy*78.233+iz*37.719)*43758.5453)%1, j = 0.93+0.14*Math.abs(hs);   // slight brightness noise per block, like pixel texture
-    const r = v[0]/v[3]*j, g = v[1]/v[3]*j, b = v[2]/v[3]*j, X = (ix-off)*vs, Y = (iy-off)*vs, Z = (iz-off)*vs;
-    for(const [dx,dy,dz] of VOX_DIRS){
-      if(solid(ix+dx,iy+dy,iz+dz)) continue;
-      // the face's two edge vectors, counter-clockwise seen from outside
-      const u = dx ? [0,vs,0] : dy ? [0,0,vs] : [vs,0,0], w = dx ? [0,0,vs] : dy ? [vs,0,0] : [0,vs,0], s = dx+dy+dz;
-      const ox = X+(dx>0 ? vs : 0), oy = Y+(dy>0 ? vs : 0), oz = Z+(dz>0 ? vs : 0);
-      const q = [[0,0],[1,0],[1,1],[0,1]].map(([a,c])=>[ox+u[0]*a+w[0]*c,oy+u[1]*a+w[1]*c,oz+u[2]*a+w[2]*c]);
-      const base = P.length/3;
-      for(const c of q){ P.push(...c); N.push(dx,dy,dz); C.push(r,g,b); }
-      I.push(...(s>0 ? [0,1,2,0,2,3] : [0,2,1,0,3,2]).map(i=>base+i));
-    }
-  }
-  return {pos:P,nor:N,col:C,idx:I};
 }
 let baseFov = 65;
 function resize(){
-  if(BLOCK){ scaleLevel = blockLevel(); engine.setHardwareScalingLevel(scaleLevel); }
   engine.resize();
   camera.aspect = innerWidth/innerHeight;
   baseFov = camera.fov = camera.aspect>1 ? Math.max(52,65-(camera.aspect-1)*12) : 65;   // quer: Fahrerin nicht winzig
@@ -155,7 +117,6 @@ scene.background = paint(4,256,g=>{
   const v = g.createLinearGradient(0,0,0,256);
   v.addColorStop(0,'#3f8fd8'); v.addColorStop(0.42,'#cfeaf8'); v.addColorStop(1,'#cfeaf8');
   g.fillStyle = v; g.fillRect(0,0,4,256);
-  if(BLOCK){ const d = g.getImageData(0,0,4,256); for(let y=0;y<256;y+=32){ const o = (y+16)*16; g.fillStyle = `rgb(${d.data[o]},${d.data[o+1]},${d.data[o+2]})`; g.fillRect(0,y,4,32); } }   // sky in steps
 });
 scene.fog = new THREE.Fog(0xa9c7cf,55,105);
 
@@ -174,8 +135,6 @@ function texture(base,dots,w,count=900,size=2,extra){
     }
     g.globalAlpha = 1;
   });
-  if(BLOCK){ const c = t.image, f = 6, s = document.createElement('canvas'); s.width = c.width/f; s.height = c.height/f; s.getContext('2d').drawImage(c,0,0,s.width,s.height);   // chunky ground pixels
-    const cg = c.getContext('2d'); cg.imageSmoothingEnabled = false; cg.drawImage(s,0,0,c.width,c.height); }
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
