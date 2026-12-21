@@ -64,6 +64,7 @@ function bake(group){
 }
 let baseFov = 65;
 function resize(){
+  if(BLOCK){ scaleLevel = blockLevel(); engine.setHardwareScalingLevel(scaleLevel); }
   engine.resize();
   camera.aspect = innerWidth/innerHeight;
   baseFov = camera.fov = camera.aspect>1 ? Math.max(52,65-(camera.aspect-1)*12) : 65;   // quer: Fahrerin nicht winzig
@@ -117,6 +118,7 @@ scene.background = paint(4,256,g=>{
   const v = g.createLinearGradient(0,0,0,256);
   v.addColorStop(0,'#3f8fd8'); v.addColorStop(0.42,'#cfeaf8'); v.addColorStop(1,'#cfeaf8');
   g.fillStyle = v; g.fillRect(0,0,4,256);
+  if(BLOCK){ const d = g.getImageData(0,0,4,256); for(let y=0;y<256;y+=32){ const o = (y+16)*16; g.fillStyle = `rgb(${d.data[o]},${d.data[o+1]},${d.data[o+2]})`; g.fillRect(0,y,4,32); } }   // sky in steps
 });
 scene.fog = new THREE.Fog(0xa9c7cf,55,105);
 
@@ -135,6 +137,8 @@ function texture(base,dots,w,count=900,size=2,extra){
     }
     g.globalAlpha = 1;
   });
+  if(BLOCK){ const c = t.image, f = 6, s = document.createElement('canvas'); s.width = c.width/f; s.height = c.height/f; s.getContext('2d').drawImage(c,0,0,s.width,s.height);   // chunky ground pixels
+    const cg = c.getContext('2d'); cg.imageSmoothingEnabled = false; cg.drawImage(s,0,0,c.width,c.height); }
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }

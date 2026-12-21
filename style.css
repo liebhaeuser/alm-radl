@@ -254,7 +254,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 @media (orientation:landscape) and (min-height:380px){#card>#duo,#levels button,#card button{min-height:44px}}
 /* kept from an in-page edit: the book button draws its frame with an inset shadow */
 #bookbtn,#card>#bookbtn{background:var(--paper);color:var(--ink);border:0!important;box-shadow:inset 0 0 0 3px var(--ink),0 4px 0 #0006!important;margin:0 0 6px;box-sizing:border-box;outline:0}
-#parentin #gfx{display:block;text-align:center;font:600 15px var(--disp);color:var(--ink);padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-decoration:none;box-shadow:0 3px 0 var(--ink)}
+#parentin #gfx,#parentin #blockmode{display:block;text-align:center;font:600 15px var(--disp);color:var(--ink);padding:11px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-decoration:none;box-shadow:0 3px 0 var(--ink)}
 /* wide screens: keep the sign tower together at the pole in the middle instead of pushing the boards to the corners */
 @media (min-width:600px) and (min-height:421px){#splash .sp-top{width:min(600px,94vw);margin:0 auto}}
 /* ---- Screen review fixes ---- */

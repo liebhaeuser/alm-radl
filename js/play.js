@@ -122,6 +122,8 @@ setLevel(level); if(level===0) setVariant(variant); else setVariant('');
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
 if(/[?&]debug/.test(location.search)) $('testrow').hidden = false;
 $('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; try{ localStorage.setItem('almx-gfx',gfxMode); }catch{} applyGfx(); };
+$('blockmode').textContent = BLOCK ? 'Block-Modus: An' : 'Block-Modus: Aus';
+$('blockmode').onclick = ()=>{ try{ localStorage.setItem('almx-block',BLOCK ? '0' : '1'); }catch{} location.reload(); };   // the shapes are built at start, so the page starts again
 $('parentbtn').onclick = ()=>{ $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
 $('px').onclick = ()=>{ $('parent').hidden = true; };
 $('vol').oninput = ()=>{ volume = $('vol').value/100; try{ localStorage.setItem('almradl-vol',volume); }catch{} if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };

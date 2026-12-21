@@ -49,7 +49,7 @@ function model(kind,v=0){
 // Weicher Kontaktschatten: dunkler Fleck mit verlaufendem Rand direkt am Boden
 const blobMat = bendable(new THREE.MeshBasicMaterial({color:0x1d2416,transparent:true,depthWrite:false,opacity:0.72,
   alphaMap:paint(64,64,g=>{ const r = g.createRadialGradient(32,32,2,32,32,31);
-    r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); }),
+    r.addColorStop(0,'#fff'); r.addColorStop(0.55,'#bbb'); r.addColorStop(1,'#000'); g.fillStyle = r; g.fillRect(0,0,64,64); if(BLOCK){ g.fillStyle = '#bbb'; g.fillRect(0,0,64,64); } }),
   polygonOffset:true,polygonOffsetFactor:-2}));
 const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transparent:true,opacity:0.7,depthWrite:false}));   // marks hens on the bridge: they have to be jumped

@@ -5,7 +5,7 @@
 // Babylon: Engine, Licht, Schatten, Weltkrümmung
 // ---------------------------------------------------------------
 const canvas = document.createElement('canvas'); document.body.prepend(canvas);
-const engine = new B.Engine(canvas,devicePixelRatio<2,{stencil:false,powerPreference:'high-performance'}); canvas.tabIndex = 0;   // bei hoher Pixeldichte braucht es kein Antialiasing
+const engine = new B.Engine(canvas,devicePixelRatio<2 && !BLOCK,{stencil:false,powerPreference:'high-performance'}); canvas.tabIndex = 0;   // bei hoher Pixeldichte braucht es kein Antialiasing
 engine.setHardwareScalingLevel(1/Math.min(devicePixelRatio,2));
 const bs = new B.Scene(engine); window.__bs = bs; window.__engine = engine;
 bs.useRightHandedSystem = true;
@@ -68,7 +68,7 @@ function texOf(t){
     const c = t.image, dt = new B.DynamicTexture('tex',{width:c.width,height:c.height},bs,true);
     dt.getContext().drawImage(c,0,0); dt.update(true);
     dt.wrapU = dt.wrapV = t.wrapS===RepeatWrapping ? B.Texture.WRAP_ADDRESSMODE : B.Texture.CLAMP_ADDRESSMODE;
-    dt.anisotropicFilteringLevel = t.anisotropy || 1; t.bt = dt; textures.push(t);
+    dt.anisotropicFilteringLevel = BLOCK ? 1 : (t.anisotropy || 1); if(BLOCK) dt.updateSamplingMode(B.Texture.NEAREST_SAMPLINGMODE); t.bt = dt; textures.push(t);
   }
   return t.bt;
 }
@@ -151,9 +151,11 @@ window.__sync = () => syncScene();
 // graphics quality: 0 automatic (adaptive resolution), 1 economical (no shadows, coarser pixels); saves battery and helps older phones
 let gfxMode = 0; try{ gfxMode = localStorage.getItem('almx-gfx')==='1' ? 1 : 0; }catch{}
 let scaleLevel = 1/Math.min(devicePixelRatio,2);
+const blockLevel = () => Math.max(2,Math.min(innerWidth,innerHeight)/190);   // block mode: about 190 big pixels on the short side
+if(BLOCK) canvas.style.imageRendering = 'pixelated';
 function applyGfx(){
   bs.shadowsEnabled = gfxMode!==1;
-  scaleLevel = gfxMode===1 ? Math.max(scaleLevel,1/1.5) : Math.min(scaleLevel,1/Math.min(devicePixelRatio,2));
+  scaleLevel = BLOCK ? blockLevel() : gfxMode===1 ? Math.max(scaleLevel,1/1.5) : Math.min(scaleLevel,1/Math.min(devicePixelRatio,2));
   engine.setHardwareScalingLevel(scaleLevel); engine.resize();
   const b = document.getElementById('gfx'); if(b) b.textContent = gfxMode===1 ? 'Grafik: Sparsam (Akku schonen)' : 'Grafik: Automatisch';
 }
@@ -169,7 +171,7 @@ const renderer = {
       acc += engine.getDeltaTime(); if(++cnt===45){
         const avg = acc/cnt; acc = 0; cnt = 0;
         if(perfBox) perfBox.textContent = `${Math.round(1000/avg)} fps · ${avg.toFixed(1)} ms\n${bs.getActiveMeshes().length} Meshes · ${Math.round(bs.getActiveIndices()/3000)}k Dreiecke\n${engine.getRenderWidth()}×${engine.getRenderHeight()} (Skala ${scaleLevel.toFixed(2)})`;
-        if(avg>24 && scaleLevel<1.75){ scaleLevel = Math.min(1.75,scaleLevel+0.25); engine.setHardwareScalingLevel(scaleLevel); engine.resize(); }
+        if(!BLOCK && avg>24 && scaleLevel<1.75){ scaleLevel = Math.min(1.75,scaleLevel+0.25); engine.setHardwareScalingLevel(scaleLevel); engine.resize(); }
       }
       cb(performance.now());
     });
