@@ -1943,6 +1943,8 @@ function makeLogBridge(g,v){
   const so = sx>0 ? 1 : -1; for(const [dx,dz,k] of [[0.9,0.9,1],[1.7,-0.6,1],[1.2,1.4,1]]) tube(g,0x5a3d22,[sx+so*dx,0.08,sz+dz],[sx+so*(dx+k*0.9),0.2,sz+dz+0.5],0.07);   // branches lie outside the fence   // branches on the grass
 }
 const RL = 3.2, RH = 0.32;   // rollers: length and height of one hump
+const BM_L = 7, BM_H = 0.55, BM_X0 = 0.5, BM_W = 1.0, bmEnv = z => Math.abs(z)<BM_L/2 ? Math.pow(Math.cos(Math.PI*z/BM_L),2) : 0;   // berm: banked wall beside the trail line, rises from lane edge x=0.5 to 1.5
+const DR_H = 0.9, DR_UP = 3.2, DR_FLAT = 3.0, DR_L = DR_UP+DR_FLAT, drH = z => { const u = z+DR_L/2; return u<0||u>DR_L ? 0 : u<DR_UP ? DR_H*u/DR_UP : DR_H; };   // drop: ramp up, short flat, then the ground is simply gone
 const BR_L = 3.6, BR_H = 0.6, brH = z => Math.abs(z)<BR_L/2 ? BR_H*Math.pow(Math.cos(Math.PI*z/BR_L),2) : 0;   // hump of the brook bridge
 function makeBrook(g,v){   // a brook across the whole field with an arched wooden bridge as wide as the road
   const bw = v===4 ? 4.8 : 8.3, W = 84;
@@ -2017,6 +2019,19 @@ const KINDS = {
     const N = 10, sg = RL/N;
     for(let i=0;i<N;i++){ const z = -RL/2+(i+0.5)*sg, h = Math.max(0.03,RH*Math.pow(Math.cos(Math.PI*z/RL),2));
       part(g,boxG,v ? 0x5e432b : 0x558338,7.8,h,sg*1.02,0,h/2,z,false); part(g,boxG,v ? 0xb48a58 : 0x9bd06a,7.8,0.035,sg*1.02,0,h+0.012,z,false); }   // darker body, light crest: readable from the rider's view
+  }},
+  berm:{w:3.9,d:0.1,h:0,make(g,v=0){   // banked turn (trail only): v=1 wall on the right, v=0 on the left; the rider climbs the bank and comes out faster
+    const side = v ? 1 : -1, N = 14, sg = BM_L/N;
+    for(let i=0;i<N;i++){ const z = -BM_L/2+(i+0.5)*sg, e = Math.max(0.02,bmEnv(z)), h = BM_H*e, a = Math.atan2(h,BM_W);
+      const slab = part(g,boxG,0x6b4c30,Math.hypot(BM_W,h)*1.0+0.02,0.07,sg*1.02,side*(BM_X0+BM_W/2),h/2,z,false); slab.rotation.z = side*a;
+      part(g,boxG,0x8a6a44,0.9,h+0.55,sg*1.02,side*2.0,(h+0.55)/2,z,false);   // outer wall, so the bank has a rim
+      const cr = part(g,boxG,0xc79d62,0.18,0.05,sg*1.02,side*(BM_X0+BM_W),h+0.03,z,false); }
+  }},
+  drop:{w:2.6,d:0.1,h:0,make(g,v=0){   // drop (trail only): ramp up to a ledge, then the ground ends and the rider falls down
+    const N = 16, sg = DR_L/N;
+    for(let i=0;i<N;i++){ const z = -DR_L/2+(i+0.5)*sg, h = Math.max(0.03,drH(z));
+      part(g,boxG,0x6b4c30,4.4,h,sg*1.02,0,h/2,z,false); part(g,boxG,0xc79d62,4.4,0.04,sg*1.02,0,h+0.015,z,false); }
+    part(g,boxG,0xffffff,4.4,0.05,0.18,0,DR_H+0.05,DR_L/2-0.12,false); part(g,boxG,0xff9f1a,4.4,0.05,0.18,0,DR_H+0.05,DR_L/2-0.3,false);   // white and orange stripes at the edge
   }},
   landmark:{w:0.3,d:0.3,h:0,make(g){   // landing zone of a jump: three pale chevron bars on the ground
     for(let i=0;i<3;i++){ part(g,boxG,i%2 ? 0xffffff : 0xff9f1a,1.5-i*0.3,0.025,0.2,0,0.025,-i*0.6,false); }
@@ -2253,7 +2268,7 @@ const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transpar
 const haloMat = bendable(new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false}));   // bent with the world like the apples, otherwise it drifts away from them
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],pig:[1.5,0.9],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
-const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root']);
+const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root','berm','drop']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
@@ -2300,7 +2315,7 @@ let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.rand
 function magnetPull(t,p,dt){   // the magnet pulls apples, marks and edelweiss in from the side, from above and from below
   if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5 && Math.abs(p.y-(y+0.9))<3.6){ const k = Math.min(1,dt*7); p.x += (x-p.x)*k; p.y += (y+0.9-p.y)*k; t.mag = true; }
 }
-let slowT = 0, boostT = 0, boostK = 0, magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
+let bermK = 0, bermSide = 1, bermLean = 0, slowT = 0, boostT = 0, boostK = 0, magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
 const canJump = () => y<=floorY+0.001 || (vy<=0 && time-lastGround<0.14 && y<floorY+1.2);   // coyote time: a jump still works a moment after leaving a ramp or edge
 const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
 const shieldMesh = new THREE.Mesh(ballG,new THREE.MeshBasicMaterial({color:0x6fc3ff,transparent:true,opacity:0.26,depthWrite:false}));
@@ -2404,7 +2419,7 @@ function add(kind,px,pz,py,variant){
   if(BLOB[kind]){
     const b = new THREE.Mesh(blobG,blobMat); b.scale.set(BLOB[kind][0],1,BLOB[kind][1]); b.position.y = 0.03-(py||0); b.renderOrder = 1; g.add(b); g.userData.blob = b;
   }
-  g.position.set(px,py||0,pz); scene.add(g); const thing = {kind,g,figure,limbs:figure.children.filter(c=>'offset' in c.userData),walked:0,phase:Math.random()*6.3,
+  g.position.set(px,py||0,pz); scene.add(g); const thing = {kind,v:variant,g,figure,limbs:figure.children.filter(c=>'offset' in c.userData),walked:0,phase:Math.random()*6.3,
     wheels:figure.children.filter(c=>c.userData.spin),plank:figure.children.find(c=>c.userData.plank),head:figure.children.find(c=>c.userData.role==='head'),tail:figure.children.find(c=>c.userData.role==='tail')}; things.push(thing); return thing;
 }
 const lanes3 = [-2.5,0,2.5];
@@ -2414,6 +2429,8 @@ function spawnTrail(z,at,lanes,free,dist){
   if(dist>15 && r<0.22) return addRamp(z,lanes[free],at);
   if(enabled.game && dist>50 && rnd()<0.08) return addGame(z,dist);
   if(enabled.brook && dist>20 && rnd()<0.07) return addBrook(z,lanes,true);
+  if(dist>25 && rnd()<0.07) return addDrop(z);
+  if(dist>20 && rnd()<0.09) return addBerm(z);
   let near = 0;
   if(r<0.38) add('root',0,z);
   else if(r<0.52){ add('log',0,z); near = 1; }
@@ -2552,6 +2569,16 @@ function addBrook(z,lanes,trail,at=0){
 function addStone(lx,z){   // lies at the edge of the path and rolls across it when the rider gets close; side comes from the lane (same on both phones)
   const side = lx>0 ? -1 : lx<0 ? 1 : (Math.floor(Math.abs(z))%2 ? 1 : -1);
   const th = add('stone',side*5.3,z,0.58); th.rd = -side; th.tx = lx; th.x0 = side*5.3; return th;
+}
+function addBerm(z){   // trail only: a banked turn on one side; apples on the bank reward riding the wall
+  const side = rnd()<0.5 ? -1 : 1, th = add('berm',0,z,0,side>0 ? 1 : 0);
+  for(let k=0;k<5;k++){ const zz = z-BM_L/2+1+k*1.25, e = bmEnv(zz-z); add('apple',side*(BM_X0+BM_W*0.55),zz,BM_H*e*0.55+0.9); }
+  skip = 1;
+}
+function addDrop(z){   // trail only: ramp up, ledge, fall; apples float over the edge
+  add('drop',0,z);
+  for(let k=0;k<4;k++) add('apple',0,z+DR_L/2-0.5+k*1.3,DR_H+1.1-k*0.15);
+  skip = 1;
 }
 function addRollers(z,lx,v){   // four humps in a row with apples on the crests
   for(let k=0;k<4;k++){ add('roller',0,z-k*4.2,0,v); add('apple',lx,z-k*4.2,RH+0.9); }
@@ -3248,7 +3275,7 @@ addEventListener('keyup',e=>keys[e.key]=false);
 function update(dt){
   // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
   time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
@@ -3285,6 +3312,9 @@ function update(dt){
   let bump = 0;
   for(const t of things) if(t.kind==='brook'){ const bz = t.g.position.z*BR_L/(t.bl||BR_L); if(Math.abs(bz)<BR_L/2) bump = Math.max(bump,brH(bz)); }
   for(const t of things) if(t.kind==='roller'){ const bz = t.g.position.z; if(Math.abs(bz)<RL/2) bump = Math.max(bump,RH*Math.pow(Math.cos(Math.PI*bz/RL),2)); }
+  bermK = 0; for(const t of things){
+    if(t.kind==='drop'){ const bz = t.g.position.z; if(Math.abs(bz)<DR_L/2 && Math.abs(t.g.position.x-x)<2.2) bump = Math.max(bump,drH(bz)); }
+    else if(t.kind==='berm'){ const bz = t.g.position.z, side = t.v ? 1 : -1; if(Math.abs(bz)<BM_L/2){ const e = bmEnv(bz), k = clamp((x*side-BM_X0)/BM_W,0,1); bump = Math.max(bump,BM_H*e*k); if(k>0.3){ bermK = Math.max(bermK,k*e); bermSide = side; } } } }
   for(const t of things) if(t.kind==='seesaw'){
     const p = t.g.position;
     if(Math.abs(p.x-x)<0.95 && Math.abs(p.z)<SW_L/2){
@@ -3484,7 +3514,8 @@ function update(dt){
   { const vx = dx/Math.max(dt,0.004);   // lateral speed in m/s (independent of the frame rate); the bike leans into it with some inertia, the handlebar turns first, the whole bike follows
     leanS += (clamp(-vx*0.032,-0.45,0.45)-leanS)*Math.min(1,dt*7.5);
     steerYaw += (-clamp(Math.atan2(vx,speed*3),-0.3,0.3)-steerYaw)*Math.min(1,dt*9); }
-  bike.rotation.z = leanS - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
+  bermLean += (-bermSide*bermK*0.35-bermLean)*Math.min(1,dt*6);
+  bike.rotation.z = leanS + bermLean - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = safe===0 || Math.floor(safe*10)%2===0;
   hud();
