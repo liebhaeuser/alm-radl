@@ -296,7 +296,7 @@ function update(dt){
     if(t.kind==='apple'){
       t.g.rotation.y += dt*3;
       if(t.deckRef && t.g.userData.blob){ const d = t.deckRef, dz = d.g.position.z; t.g.userData.blob.position.y = ((p.z<=dz && p.z>=dz-d.len && Math.abs(p.x-d.g.position.x)<1.3 && p.y>DECK_H) ? DECK_H+0.04 : 0.03)-p.y; }   // shadow on the deck, not on the ground below it
-      if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<-8 || Math.abs(p.x-x)>2.4;   // from below they would loom in front of the camera; riding past the deck sideways they stay visible
+      if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<2.5 || Math.abs(p.x-x)>2.4;   // riding under the deck the apples on it stay visible until they reach the camera (camera z 6.5); only then are they hidden
       if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
       magnetPull(t,p,dt);
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
