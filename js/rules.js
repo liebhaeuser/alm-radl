@@ -56,7 +56,7 @@ const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transpar
 const haloMat = bendable(new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false}));   // bent with the world like the apples, otherwise it drifts away from them
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],pig:[1.5,0.9],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
-const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','root','berm','drop']);
+const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','pump','root','berm','drop']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
@@ -103,6 +103,7 @@ let fogLevel = 0, fogTarget = 0, nextFog = 120, fogUntil = 0, fogRnd = Math.rand
 function magnetPull(t,p,dt){   // the magnet pulls apples, marks and edelweiss in from the side, from above and from below
   if(magnetT>0 && p.z>-10 && p.z<1.5 && Math.abs(p.x-x)<5 && Math.abs(p.y-(y+0.9))<3.6){ const k = Math.min(1,dt*7); p.x += (x-p.x)*k; p.y += (y+0.9-p.y)*k; t.mag = true; }
 }
+let pumpK = 0, pumpHints = 0;   // pump track: speed bonus after good jumps (decays), how often the hint was shown
 let bermK = 0, bermSide = 1, bermLean = 0, slowT = 0, boostT = 0, boostK = 0, magnetT = 0, shoesT = 0, shield = 0, shieldHits = 0, shieldFlash = 0, lastGround = -9;
 const canJump = () => y<=floorY+0.001 || (vy<=0 && time-lastGround<0.14 && y<floorY+1.2);   // coyote time: a jump still works a moment after leaving a ramp or edge
 const jv = () => shoesT>0 ? 11 : 8.5;   // jump speed (higher with the spring shoes)
@@ -288,6 +289,7 @@ function spawnRow0(z,at){
   { const slow = i => things.some(t=>t.vz<0 && (t.kind==='tractor'||t.kind==='trailer'||t.kind==='milk') && t.g.position.z>z && t.g.position.z<z+60 && Math.abs(t.g.position.x-lanes[i])<1.3);   // a slow vehicle ahead of this row would trap the bike in its lane
     if(slow(free)) for(const k of [1,2]){ const f2 = (free+k)%3; if(!slow(f2)){ free = f2; break; } } }
   const act = activeKinds(), roomFor = k => act.size<5 || act.has(k), onx = (f,k) => on(f) && roomFor(k);
+  if(at<deckEnd && deckLane===99) return;   // pump track: nothing else on the waves
   if(at<deckEnd){   // neben dem Steg liegt unten nur Unbewegliches, darunter bleibt frei
     for(const lx of lanes) if(lx!==deckLane && lx!==lanes[free] && rnd()<0.5) add((trailLevel ? ['rock','log','puddle','root'] : ['cow','sheep',gate('goat') ? 'goat' : 'cow','hay','log','puddle'])[Math.floor(rnd()*(trailLevel?4:6))],lx,z);
     return;
@@ -368,6 +370,15 @@ function addDrop(z){   // trail only: ramp up, ledge, fall; apples float over th
   for(let k=0;k<4;k++) add('apple',0,z+DR_L/2-0.5+k*1.3,DR_H+1.1-k*0.15);
   skip = 1;
 }
+function addPumpTrack(z,at,v){   // trail only: six waves in a row (apples on the crests, alternating sides), a banked turn at the end
+  const n = 6;
+  for(let k=0;k<n;k++){
+    const th = add('pump',0,z-PL/2-k*PL); th.pk = {hit:0,n}; th.last = k===n-1; th.first = k===0;
+    add('apple',k%2 ? 0.7 : -0.7,z-PL/2-k*PL,PH+0.9);
+  }
+  addBerm(z-n*PL-BM_L/2-1);
+  deckLane = 99; deckEnd = at+(0.84+v*0.86+6)+n*PL+BM_L+14; skip = 0;
+}
 function addRollers(z,lx,v){   // four humps in a row with apples on the crests
   for(let k=0;k<4;k++){ add('roller',0,z-k*4.2,0,v); add('apple',lx,z-k*4.2,RH+0.9); }
   skip = 1;
@@ -399,6 +410,7 @@ function addRamp(z,lx,at){
   // Jede zweite Rampe führt auf einen Holzsteg (im Rennen nicht kurz vor dem Ziel)
   if(at*0.6>50 && rnd()<0.5 && !((net.race || descending()) && at>(net.race ? FINISH_S : DESC_S)-140)){
     const v = net.race ? Math.min(26,12+at*0.01) : pace();
+    if(trailLevel) return addPumpTrack(z-0.84-v*0.86-6,at,v);   // in the trail the jump leads to a pump track instead of the plank deck
     const len = Math.ceil((v*0.86+25)/4)*4, start = 9.84;   // Absprung bei 0.84, Steg beginnt 9 danach
     const dk = addDeck(lx,z-start,len,on('narrow') && rnd()<0.4);   // später auch schmale Stege: nur 1 m breit
     for(const a of rampApples) a.deckRef = dk;   // their blob shadow falls on the deck when they fly above it

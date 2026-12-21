@@ -165,7 +165,7 @@ addEventListener('keyup',e=>keys[e.key]=false);
 function update(dt){
   // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
   time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK)*(1+0.12*pumpK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
@@ -201,6 +201,8 @@ function update(dt){
   wasNarrow = onNarrow;
   let bump = 0;
   for(const t of things) if(t.kind==='brook'){ const bz = t.g.position.z*BR_L/(t.bl||BR_L); if(Math.abs(bz)<BR_L/2) bump = Math.max(bump,brH(bz)); }
+  pumpK = Math.max(0,pumpK-dt*0.3);
+  for(const t of things) if(t.kind==='pump'){ const bz = t.g.position.z; if(Math.abs(bz)<PL/2) bump = Math.max(bump,pumpH(bz)); }
   for(const t of things) if(t.kind==='roller'){ const bz = t.g.position.z; if(Math.abs(bz)<RL/2) bump = Math.max(bump,RH*Math.pow(Math.cos(Math.PI*bz/RL),2)); }
   bermK = 0; for(const t of things){
     if(t.kind==='drop'){ const bz = t.g.position.z; if(Math.abs(bz)<DR_L/2 && Math.abs(t.g.position.x-x)<2.2) bump = Math.max(bump,drH(bz)); }
@@ -225,8 +227,17 @@ function update(dt){
       if(ph>=0 && ph<1){ r.visible = true; const k = 0.1+ph*(t.rt!==undefined ? 0.95 : 0.55); r.scale.set(k*(i?0.8:1)*1.5,0.05,k*(i?0.8:1)*1.1); r.position.x = (t.rt!==undefined ? 0 : 0.4*Math.sin(i*5+p.z)); r.position.z = (t.rt!==undefined ? 0 : 0.3*Math.cos(i*3+p.x)); } else r.visible = false; }
   }
   if(bump>floorY && y<bump+0.35) floorY = bump;
+  const gr0 = y<=floorY+0.02;   // on the ground before this frame's physics step (a jump sets vy between two frames)
+  for(const t of things) if(t.kind==='pump'){   // hint at the first wave; the bonus after the last one
+    const bz = t.g.position.z;
+    if(t.first && !t.hinted && bz>-speed*1.8){ t.hinted = true; if(pumpHints<2){ pumpHints++; pop('Pump Track! Spring von den Kuppen',2000); } }
+    if(t.last && !t.done && bz>PL/2){ t.done = true; const k = t.pk.hit; if(k>=3){ points += 20*k; SFX.trick(); pop('Pump Track '+k+'/'+t.pk.n+' · +'+20*k,1500); } }
+  }
   if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,shoesT>0?14:8,shoesT>0?1.0:0.7); if(shoesT>0) shake = Math.max(shake,0.1); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
+  if(gr0 && vy>3) for(const t of things) if(t.kind==='pump' && Math.abs(t.g.position.z)<PL*0.3){   // takeoff on a crest (the middle 60 % of the wave): pumped
+    t.pk.hit++; pumpK = Math.min(1,pumpK+0.3); points += 10; speed += 0.8; SFX.trick(); pop('Pump! +10',500); break;
+  }
   if(onMilk && floorY<MILK_CAB-0.05 && y<=floorY+0.02 && vy<=0 && onMilk.g.position.z>-0.9 && onMilk.g.position.z<2.2){   // end of the tank: the cab is ahead, so the bike is launched over it
     { const rel = Math.max(1,speed+(onMilk.vz||0)), want = 3.4-onMilk.g.position.z; let best = 11, bd = 1e9;   // hop so that the landing is on the cab roof (if the speed allows it), otherwise just over it
       for(let v=5.6; v<=11.01; v+=0.2){ const h = v*v/44, T = v/22+Math.sqrt(2*Math.max(0,h-0.65)/22), d = Math.abs(rel*T-want); if(d<bd){ bd = d; best = v; } }

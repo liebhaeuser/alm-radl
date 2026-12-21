@@ -545,6 +545,7 @@ function makeLogBridge(g,v){
   for(let i=0;i<5;i++){ const a = i*1.26, rx = Math.cos(a), rz = Math.sin(a); tube(g,0x5a3d22,[sx+rx*0.35,0.35,sz+rz*0.35],[sx+rx*1.15,0.04,sz+rz*1.15],0.1); }   // roots
   const so = sx>0 ? 1 : -1; for(const [dx,dz,k] of [[0.9,0.9,1],[1.7,-0.6,1],[1.2,1.4,1]]) tube(g,0x5a3d22,[sx+so*dx,0.08,sz+dz],[sx+so*(dx+k*0.9),0.2,sz+dz+0.5],0.07);   // branches lie outside the fence   // branches on the grass
 }
+const PL = 7, PH = 0.6, pumpH = z => Math.abs(z)<PL/2 ? PH*Math.pow(Math.cos(Math.PI*z/PL),2) : 0;   // pump track (trail): one wave is PL long and PH high; jumping off the crest pumps
 const RL = 3.2, RH = 0.32;   // rollers: length and height of one hump
 const BM_L = 7, BM_H = 0.55, BM_X0 = 0.5, BM_W = 1.0, bmEnv = z => Math.abs(z)<BM_L/2 ? Math.pow(Math.cos(Math.PI*z/BM_L),2) : 0;   // berm: banked wall beside the trail line, rises from lane edge x=0.5 to 1.5
 const DR_H = 0.9, DR_UP = 3.2, DR_FLAT = 3.0, DR_L = DR_UP+DR_FLAT, drH = z => { const u = z+DR_L/2; return u<0||u>DR_L ? 0 : u<DR_UP ? DR_H*u/DR_UP : DR_H; };   // drop: ramp up, short flat, then the ground is simply gone
@@ -622,6 +623,12 @@ const KINDS = {
     const N = 10, sg = RL/N;
     for(let i=0;i<N;i++){ const z = -RL/2+(i+0.5)*sg, h = Math.max(0.03,RH*Math.pow(Math.cos(Math.PI*z/RL),2));
       part(g,boxG,v ? 0x5e432b : 0x558338,7.8,h,sg*1.02,0,h/2,z,false); part(g,boxG,v ? 0xb48a58 : 0x9bd06a,7.8,0.035,sg*1.02,0,h+0.012,z,false); }   // darker body, light crest: readable from the rider's view
+  }},
+  pump:{w:3.9,d:0.1,h:0,make(g){   // one wave of the pump track: dark earth body, light crest, across the whole path
+    const N = 40, sg = PL/N;   // thin slices, so the wave looks smooth
+    for(let i=0;i<N;i++){ const z = -PL/2+(i+0.5)*sg, h = Math.max(0.03,pumpH(z));
+      part(g,boxG,0x573d27,7.8,h,sg*1.02,0,h/2,z,false); part(g,boxG,0x6f5236,7.8,0.04,sg*1.02,0,h+0.015,z,false); }
+    part(g,boxG,0xffffff,0.3,0.04,PL*0.5,-1.8,PH+0.02,0,false); part(g,boxG,0xffffff,0.3,0.04,PL*0.5,1.8,PH+0.02,0,false);   // two pale crest lines show where to jump
   }},
   berm:{w:3.9,d:0.1,h:0,make(g,v=0){   // banked turn (trail only): v=1 wall on the right, v=0 on the left; the rider climbs the bank and comes out faster
     const side = v ? 1 : -1, N = 14, sg = BM_L/N;

@@ -170,6 +170,7 @@ function reset(seed){
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
   lastTokenAt = -9999; tokenN = 0; sightedRun = false; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
+  pumpK = pumpHints = 0;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = leanS = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
   shown = runBase = TRICKS.filter(t=>saved>=t[2]).length;
