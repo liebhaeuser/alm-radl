@@ -196,3 +196,6 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 1.2.5: Zurueck-Geste (Wisch vom Rand) pausiert waehrend der Fahrt statt das Spiel zu verlassen (Verlaufseintrag bei Start/Weiter); overscroll-behavior:none gegen Ziehen zum Neuladen
 17.12 1.2.6: ein wackelndes Paket faellt auch bei einem Sturz herunter (ausser in Stufe 1); ein noch liegendes Paket geht verloren, wenn ein weiteres faellt
 17.12 1.2.7: neuer Knopf "Menue" auf Sieg- und Sturzkarte und "Fahrt beenden" in der Pause (mit Nachfrage) fuehrt zurueck ins Hauptmenue
+
+### Leistung messen
+Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.
