@@ -199,3 +199,10 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 
 ### Leistung messen
 Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.
+
+## Aufbau des Codes
+- `index.html`: nur das Gerüst (Menüs, Anzeige), lädt die Dateien unten der Reihe nach.
+- `style.css`: alle Stile des Spiels (Bootstrap liegt extra in `bootstrap.min.css`).
+- `js/*.js`: klassische Skripte, die sich einen Namensraum teilen. **Die Reihenfolge in `index.html` zählt.**
+  `icon-data` (Sammelbuch-Bilder) · `scene` (Szenen-Schicht) · `engine` (Babylon.js) · `scenery` (Landschaft) · `models` (Rad, Tiere, Hindernisse) · `rules` (Regeln, Power-ups, Trail, Spawnen) · `book` (Sammelbuch) · `life` (Adler, Wild, Strecke, Tempo) · `audio` · `play` (Steuerung, Tricks, Menü) · `net` (Zu zweit) · `loop` (Hauptschleife) · `pwa` (Offline und Update).
+- `sw.js`: Offline-Speicher. Neue Dateien dort in `ASSETS` eintragen und `VERSION` erhöhen.
