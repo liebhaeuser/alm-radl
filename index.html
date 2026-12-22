@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1c1a10">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Alm-X-Press"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="claude:search" content="Alm-X-Press ist ein 3D-Radlspiel fürs Handy mit three.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
+<meta name="claude:search" content="Alm-X-Press ist ein 3D-Radlspiel fürs Handy mit Babylon.js. Man lenkt, springt über Hindernisse, weicht Kühen aus und sammelt Äpfel. Ein Endlosrennen im Stil eines Endless Runners.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -31,16 +31,21 @@
   <p id="rank"></p>
   <p id="text">Bring 3 Pakete zu den Hütten und ins Dorf. Wischen: springen, ducken, lenken.</p>
   <div id="lobby" hidden>
+    <div id="modes"><button id="mRound">Reihum auf einem Handy</button><button id="mDuo">Zwei Handys gleichzeitig</button><button id="mLink">Herausfordern per Link</button>
+      <label class="lead"><input type="checkbox" id="leadon" checked> Wer verliert, startet nächstes Mal früher</label></div>
+    <div id="players"><div id="plist"></div><div class="hrow"><button id="pless" class="plain">− Person</button><button id="pmore" class="plain">+ Person</button></div></div>
+    <div id="nickbox"><input id="nick" maxlength="12" placeholder="Dein Name (freiwillig)" aria-label="Dein Name (freiwillig)" autocomplete="off"></div>
     <div id="joinbox"><button id="host">Rennen eröffnen</button>
       <div class="hrow" id="testrow" hidden><button id="testA" class="plain">Test: Gerät A</button><button id="testB" class="plain">Test: Gerät B</button></div>
       <div class="hrow"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
     <div id="invite"><div id="qr"></div><div id="codeshow"></div><button id="share" class="alt">Link teilen</button></div>
   </div>
   <div id="levels"><button id="lvl0" aria-pressed="true">Alm · breit</button><button id="lvl1" aria-pressed="false">Trail · schmal</button><button id="vdaily" aria-pressed="false" aria-label="Tagesfahrt: jeden Tag dieselbe Strecke">📅 Tag</button><button id="vshort" aria-pressed="false" aria-label="Kurzfahrt: nur die letzten 1000 Meter">⏱ Kurz</button></div>
+  <button id="chalshare" class="duo" hidden>Herausforderung schicken</button>
   <button id="touch" class="alt">Start</button>
   <button id="resume" class="alt">⛰ Ab Hütte weiter</button>
   <button id="menubtn" class="plain" hidden>☰ Menü</button>
-  <button id="duo" class="duo">Zu zweit spielen</button>
+  <button id="duo" class="duo">Gegeneinander</button>
   <button id="back" class="plain" hidden>Zurück</button>
   <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
@@ -64,6 +69,7 @@
 <script src="js/audio.js"></script>
 <script src="js/play.js"></script>
 <script src="js/net.js"></script>
+<script src="js/duel.js"></script>
 <script src="js/loop.js"></script>
 <script src="js/pwa.js"></script>
 </body>

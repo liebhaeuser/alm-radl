@@ -204,7 +204,8 @@ function hud(){
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     hudSet('score','innerHTML',`${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`);
-    hudSet('lives','textContent',ahead>0 ? `Gegner ${ahead} m vorn` : `Du ${-ahead} m vorn`);
+    if(net.local) hudSet('lives','textContent',!net.replay ? net.who : ahead>0 ? `Geist ${ahead} m vorn` : `Du ${-ahead} m vorn`);
+    else hudSet('lives','textContent',ahead>0 ? `Gegner ${ahead} m vorn` : `Du ${-ahead} m vorn`);
   } else {
     if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);

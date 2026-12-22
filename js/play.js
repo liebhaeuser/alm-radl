@@ -59,6 +59,7 @@ function tip(o,a,px,py){
 
 async function start(){
   if(state==='count' || state==='run') return;
+  if(goAct && state!=='pause') return goAct();   // a screen of js/duel.js is open
   if(!linked() && !$('lobby').hidden) view('main');   // never carry the race lobby into a solo ride   // a double tap on Weiter must not restart
   sound(); keepAwake();
   $('note').textContent = '';
@@ -92,7 +93,7 @@ function showMenu(title,text,html){
   if(holdMenu){ holdMenu = false; const args = [title,text,html]; setTimeout(()=>{ if(state==='over') showMenu(...args); },3600); return; }
   fxOn('lines',false);
   $('rank').textContent = rankLine();
-  $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menubtn').hidden = !!net.race; $('menubtn').textContent = state==='pause' ? '☰ Fahrt beenden' : '☰ Menü'; menuArm = 0; $('menu').classList.toggle('over',state==='over'); $('menu').classList.toggle('pausing',state==='pause'); { const win = state==='over' && /^(🏅 )?(Makell|Im Tal|Tagesfahrt|Kurzfahrt|Trail geschafft|Neue Bestzeit|Neuer Rekord)/.test(title); $('menu').classList.toggle('win',win); $('menu').classList.toggle('lose',state==='over' && !win); } renderMissions();
+  $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menubtn').hidden = !!net.race && !net.local; $('menubtn').textContent = state==='pause' ? '☰ Fahrt beenden' : '☰ Menü'; menuArm = 0; $('menu').classList.toggle('over',state==='over'); $('menu').classList.toggle('pausing',state==='pause'); { const win = state==='over' && /^(🏅 )?(Makell|Im Tal|Tagesfahrt|Kurzfahrt|Trail geschafft|Neue Bestzeit|Neuer Rekord)/.test(title); $('menu').classList.toggle('win',win); $('menu').classList.toggle('lose',state==='over' && !win); } renderMissions();
 }
 let menuArm = 0;   // pause: first tap on 'Fahrt beenden' only asks
 let lvlDirty = false;   // course changed while paused: the next start must build a fresh run
@@ -127,13 +128,13 @@ $('px').onclick = ()=>{ $('parent').hidden = true; };
 $('vol').oninput = ()=>{ volume = $('vol').value/100; try{ localStorage.setItem('almradl-vol',volume); }catch{} if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
 let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = '⟲ Fortschritt löschen'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('touch').onclick = ()=>start();
-function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren tippen.'); labels('Weiter'); } }
-$('pause').onclick = ()=> net.race ? leave() : pause();
+function pause(){ if((!net.race || net.local) && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren tippen.'); labels('Weiter'); } }
+$('pause').onclick = ()=> net.race && !net.local ? leave() : pause();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ pause(); ambStop(); } else if(state==='run') keepAwake(); });
 // Android back gesture (swipe in from the edge): it cannot be switched off, but during a ride it only pauses.
 // Each start or resume (a tap, so the browser keeps the entry) adds one history entry that the gesture uses up.
 let backTrap = false;
-function armBack(){ if(backTrap || net.race) return; try{ history.pushState({almx:1},''); backTrap = true; }catch{} }
+function armBack(){ if(backTrap || (net.race && !net.local)) return; try{ history.pushState({almx:1},''); backTrap = true; }catch{} }
 addEventListener('popstate',()=>{ if(!backTrap) return; backTrap = false; if(state==='run' || state==='count'){ pause(); } });
 function keepAwake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch{} }   // screen stays on while riding
 
@@ -169,6 +170,7 @@ function update(dt){
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
+  if(net.rec) recTick();
   smax += ((trailLevel ? 1.5 : 2.9)-smax)*Math.min(1,dt*4);
   terrain(move,dt); weather(dt);
   steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));

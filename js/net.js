@@ -1,5 +1,5 @@
 'use strict';
-// Alm-X-Press · Zu zweit: Rennen gegen ein anderes Handy
+// Alm-X-Press · Zwei Handys: Rennen gegen ein anderes Handy
 // Gehört zu einem Programm: alle js/*.js teilen sich einen Namensraum (klassische Skripte, Reihenfolge in index.html).
 // ---------- Zu zweit: Rennen gegen ein anderes Handy ----------
 let FINISH = 600, FINISH_S = FINISH/0.6;   // Meter und dasselbe als Streckenposition (im Testmodus kürzer)
@@ -12,15 +12,16 @@ const send = msg => { if(linked()) net.conn.send(msg); };
 const note = text => $('note').textContent = text;
 
 function view(name){
-  $('lobby').hidden = name!=='lobby' && name!=='host';
+  $('lobby').hidden = !['lobby','host','modes','players','link'].includes(name);
+  $('modes').hidden = name!=='modes'; $('players').hidden = name!=='players'; $('nickbox').hidden = name!=='link'; $('chalshare').hidden = true;
   $('joinbox').hidden = name!=='lobby';
   $('invite').hidden = name!=='host';
-  const buttons = name==='main' || name==='ready';
+  const buttons = ['main','ready','card','players','link'].includes(name);
   $('touch').hidden = !buttons;
   $('duo').hidden = name!=='main';
   $('back').hidden = name==='main';
   $('tricks').hidden = name!=='main'; $('levels').hidden = name!=='main';
-  $('menu').hidden = false;
+  $('menu').hidden = false; $('menu').classList.toggle('sub',name!=='main');
 }
 function labels(prefix){ $('touch').textContent = prefix; }
 function screenText(title,text){ $('title').textContent = title; $('text').textContent = text; $('rank').textContent = title==='Alm-X-Press' ? rankLine() : ''; }
@@ -97,14 +98,14 @@ async function route(conn){
 const NO_LINK = 'Keine Verbindung möglich. Prüfe das Internet, am besten beide Handys ins selbe WLAN.';
 
 function leave(){
-  const old = net; net = {}; autoDrive = false; setFinish(600);
+  const old = net; net = {}; goAct = null; round = chal = null; autoDrive = false; setFinish(600);
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
   state = 'menu'; reset(); lvlDirty = false; pendingStart = 0; $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
   screenText('Alm-X-Press',''); $('text').innerHTML = INTRO; labels('Start'); note(''); view('main');
 }
 function lobby(){
-  screenText('Zu zweit',`Wer zuerst ${FINISH} m schafft, gewinnt. Ein Handy eröffnet das Rennen, das andere tritt bei.`);
+  goAct = null; screenText('Zwei Handys',`Wer zuerst ${FINISH} m schafft, gewinnt. Ein Handy eröffnet das Rennen, das andere tritt bei.`);
   note(''); view('lobby');
 }
 async function host(tries=0,test=false){
@@ -121,7 +122,7 @@ async function host(tries=0,test=false){
       clearTimeout(me.timer);
       me.url = `${location.origin}${location.pathname}?r=${code}${DEBUG?'&debug':''}`;
       log(`Rennen ${code} eröffnet, warte auf Mitspieler`);
-      screenText('Dein Rennen','Mit der Kamera des zweiten Handys scannen oder dort „Zu zweit“ wählen und den Code eingeben:');
+      screenText('Dein Rennen','Mit der Kamera des zweiten Handys scannen oder dort „Gegeneinander“, „Zwei Handys“ wählen und den Code eingeben:');
       $('codeshow').textContent = code; $('qr').textContent = ''; view('host'); note('Warte auf den Mitspieler …');
       load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(()=>{
         const qr = window.qrcode(0,'M'); qr.addData(me.url); qr.make();
@@ -173,7 +174,7 @@ function bind(conn){
 }
 // Fingerprint of the code that builds the course and sets the race pace: two phones with different game versions would ride different courses.
 // Made from the source text, so nobody has to remember to raise a number.
-const COURSE = (()=>{ let h = 7; const src = [seeded,newCast,activeKinds,coursePace,racePace,fill,powBlocked,on,gate,spawnRow,spawnRow0,add,addSeesaw,addFlock,addTractor,addMilk,addGame,addWalker,addBrook,addStone,addLogBridge,addRamp,addDeck,JSON.stringify([FEATS,MOVERS,LOGLEN])].join('\n');
+const COURSE = (()=>{ let h = 7; const src = [seeded,newCast,activeKinds,coursePace,racePace,fill,powBlocked,on,gate,spawnRow,spawnRow0,add,addSeesaw,addFlock,addTractor,addMilk,addGame,addWalker,addBrook,addStone,addLogBridge,addRamp,addDeck,JSON.stringify([FEATS,MOVERS,LOGLEN,'race protocol 2'])].join('\n');
   for(let i=0;i<src.length;i++) h = Math.imul(h^src.charCodeAt(i),16777619); return h>>>0; })();
 function versionClash(){
   const me = net; if(me.clash) return; me.clash = true; $('touch').hidden = true;
@@ -199,7 +200,7 @@ function receive(m){
   net.heard = performance.now();
   if(net.clash || (['hi','ready','start'].includes(m?.t) && m.c!==COURSE)) return versionClash();
   if(m?.t==='ready'){ net.otherReady = true; if(!net.ready) note('Dein Mitspieler ist bereit.'); maybeStart(); }
-  else if(m?.t==='start' && !net.host) beginRace(m.seed|0,!!m.girl,m.fin===TEST_FINISH ? TEST_FINISH : 600);
+  else if(m?.t==='start' && !net.host) { net.leadOn = !!m.lead; net.lead = clamp(+m.h||0,-3,3); beginRace(m.seed|0,!!m.girl,m.fin===TEST_FINISH ? TEST_FINISH : 600); }
   else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,v:+m.v||0,at:performance.now(),d:!!m.d,w:!!m.w};
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
@@ -213,21 +214,24 @@ function maybeStart(){
   const seed = Math.floor(Math.random()*1e9);
   const me = Math.random()<0.5;   // der Mitspieler fährt immer als das andere
   const fin = net.test ? TEST_FINISH : 600;
-  send({t:'start',c:COURSE,seed,girl:!me,fin}); beginRace(seed,me,fin);
+  net.leadOn = leadOn(); if(!net.leadOn) net.lead = 0;
+  send({t:'start',c:COURSE,seed,girl:!me,fin,lead:net.leadOn,h:-(net.lead||0)}); beginRace(seed,me,fin);
 }
 function beginRace(seed,isGirl,fin=600){
   setFinish(fin);
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
-  ctlShow = ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
-  state = 'count'; count = 2.4; $('menu').hidden = true; $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
+  ctlShow = !!net.hint; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
+  if(!net.local && net.lead){ ctlShow = true; $('ctlhint').innerHTML = net.lead>0 ? `Du startest <b>${seconds(net.lead)}</b> früher` : `Dein Mitspieler startet <b>${seconds(-net.lead)}</b> früher`; }
+  state = 'count'; count = 2.4+(net.local ? 0 : Math.max(0,-(net.lead||0))); $('menu').hidden = true; if(net.local) $('pause').innerHTML = SVG_PAUSE; else $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
 function finish(){
   popQ.length = 0; $('big').textContent = '';
   state = 'over'; SFX.win(); bank();
-  net.myTime = time;   // game time, so slow phones are not punished twice
+  if(net.local){ bike.visible = true; return localFinish(); }
+  net.myTime = time-Math.max(0,net.lead||0);   // game time, so slow phones are not punished twice; minus the own head start
   send({t:'finish',time:net.myTime});
   bike.visible = true; $('big').textContent = '';
   if(net.otherTime) return result();
@@ -237,7 +241,9 @@ function result(){
   const a = net.myTime, b = net.otherTime, tie = Math.abs(a-b)<0.05;
   if(a<b){ SFX.win(); SFX.cheer(); }
   screenText(tie?'Unentschieden!':a<b?'Gewonnen! 🏆':'Knapp daneben',`Du: ${seconds(a)} · Mitspieler: ${seconds(b)} · 🍎 ${apples}`);
-  note(net.otherReady?'Dein Mitspieler will eine Revanche.':''); labels('Revanche'); view('ready'); if(net.gone) goneNote();
+  if(net.leadOn && !tie) net.lead = clamp((net.lead||0)+(a<b ? -0.5 : 0.5),-3,3);   // both phones work it out from the same two times; the host's value counts
+  const next = net.leadOn && net.lead ? (net.lead>0 ? `Bei der Revanche startest du ${seconds(net.lead)} früher.` : `Bei der Revanche startet dein Mitspieler ${seconds(-net.lead)} früher.`) : '';
+  note((net.otherReady?'Dein Mitspieler will eine Revanche. ':'')+next); labels('Revanche'); view('ready'); if(net.gone) goneNote();
 }
 
 // Gegner: halb durchsichtiges Radl
@@ -358,6 +364,7 @@ function duoFrame(now){
   }
   finishArch.position.z = -(FINISH_S-s);
   finishArch.visible = finishArch.position.z>-100 && finishArch.position.z<6; village.position.z = finishArch.position.z; village.visible = finishArch.position.z>-190 && finishArch.position.z<45;
+  if(net.replay) replayTick();
   // zwischen den Meldungen (alle 0,1 s) mit seinem Tempo weiterfahren, Abweichungen sanft ausgleichen
   const o = net.opp, ahead = o.s + (o.v||0)*Math.min(0.3,o.at ? (now-o.at)/1000 : 0);
   const step = Math.min(0.1,(now-(net.drawn||now))/1000); net.drawn = now;
@@ -365,7 +372,7 @@ function duoFrame(now){
   net.shownS += (o.v||0)*step; net.shownS += (ahead-net.shownS)*Math.min(1,step*8);
   net.shownY = (net.shownY??o.y) + (o.y-(net.shownY??o.y))*Math.min(1,step*15);
   const gz = -(net.shownS-s);
-  ghost.visible = linked() && gz>-80 && gz<4.5;
+  ghost.visible = (linked() || !!net.replay) && gz>-80 && gz<4.5;
   const a = ghost.rotation.x += ((o.w?0.8:0)-ghost.rotation.x)*Math.min(1,step*12), gx = (net.shownX??o.x)+(o.x-(net.shownX??o.x))*Math.min(1,step*12); net.shownX = gx;
   ghost.rotation.order = 'YXZ'; ghost.rotation.y = a*0.85;
   tip(ghost,a,gx,net.shownY); ghost.position.z += gz;
@@ -378,7 +385,6 @@ setInterval(()=>{
 },100);
 
 const INTRO = $('text').innerHTML;
-$('duo').onclick = lobby;
 $('back').onclick = leave;
 $('host').onclick = ()=>host();
 $('join').onclick = ()=>join($('code').value.trim());

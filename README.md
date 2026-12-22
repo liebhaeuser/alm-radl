@@ -26,9 +26,13 @@ Trickpunkte beeinflussen das Rennen zu zweit nicht.
 ## Rampen und Holzstege
 Kurz vor der Rampenkante nach oben wischen (oder tippen), sonst gibt es nur einen kleinen Hopser. Mit dem hohen Sprung landet man bei manchen Rampen auf einem Holzsteg.
 
-## Zu zweit
-1. Auf einem Handy „Zu zweit spielen“ > „Rennen eröffnen“.
-2. Mit dem zweiten Handy den QR-Code scannen oder dort „Zu zweit spielen“ wählen und den Code eingeben.
+## Gegeneinander
+- **Reihum auf einem Handy:** 2 bis 6 Personen fahren nacheinander dieselben 300 m, jeder gegen den Geist des Schnellsten. 3 Runden, Punkte 3/2/1.
+- **Herausfordern per Link:** 600 m fahren und den Link schicken. Der andere fährt dieselbe Strecke gegen den Geist, ohne Verbindung zueinander. Beide brauchen dieselbe Spielversion.
+- **Vorsprung:** Wer verliert, startet beim nächsten Mal 0,5 s früher (höchstens 3 s, abschaltbar).
+- **Zwei Handys gleichzeitig:**
+1. Auf einem Handy „Gegeneinander“ > „Zwei Handys gleichzeitig“ > „Rennen eröffnen“.
+2. Mit dem zweiten Handy den QR-Code scannen oder dort „Zwei Handys gleichzeitig“ wählen und den Code eingeben.
 3. Beide tippen auf „Bereit“. Wer zuerst 600 m schafft, gewinnt. Stürze kosten nur Zeit.
 
 Die Verbindung läuft über den kostenlosen Dienst PeerJS (WebRTC). Beide Handys brauchen Internet; manche Netze blockieren die Verbindung, dann hilft ein gemeinsames WLAN.

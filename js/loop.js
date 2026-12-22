@@ -8,8 +8,8 @@ renderer.setAnimationLoop(now=>{
   const real = Math.min(net.race?0.25:0.05,(now-last)/1000), dt = Math.min(0.05,real); last = now;
   if(state==='count'){   // 3, 2, 1: Zeit, das Handy ruhig zu halten
     count -= real;
-    const shown = count>0 ? Math.ceil(count/0.8) : '';
-    if(shown!==$('big').textContent){ if(shown) SFX.beep(false); else SFX.beep(true); }
+    const shown = count>2.4 ? '…' : count>0 ? Math.ceil(count/0.8) : '';
+    if(shown!==$('big').textContent){ if(shown==='…') ; else if(shown) SFX.beep(false); else SFX.beep(true); }
     $('big').classList.add('cnt'); $('big').textContent = shown;
     $('ctlhint').hidden = !ctlShow;
     if(count<=0){ state = 'run'; runStarted = true; resuming = false; net.t0 = now; pop('Los!',600); $('big').classList.add('cnt'); }
