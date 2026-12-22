@@ -294,3 +294,5 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 #bookbtn,#card>#bookbtn,#card #bookbtn{border:2px solid var(--ink)!important;box-shadow:0 3px 0 var(--ink)!important}
 #menu.over #card>#touch{box-shadow:0 3px 0 #173a25,0 -10px 0 3px var(--paper)!important}
 #card>#touch{box-shadow:0 3px 0 #173a25}
+
+#hud #pw .pls{color:#ffd86b;animation:pls .25s ease-out}@keyframes pls{from{transform:scale(1.25)}to{transform:none}}@media (prefers-reduced-motion:reduce){#hud #pw .pls{animation:none}}

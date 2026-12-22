@@ -118,8 +118,16 @@ function hurt(){
   if(shield>0){ shieldHits--; safe = 1.2; shieldFlash = 0.5; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
   SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race){ lives--; hurtN++; serie = 0; }   // im Rennen kostet ein Sturz nur Zeit
+  if(lives===0 && rescueOn()){   // stages 1-3: the ride does not end, the bike is repaired and goes on
+    helps++; lives = 2; safe = 4; stumble = 1.8; stopWheelie(false); pop('🔧 Panne geflickt – weiter geht’s!',1700); bell(1047,0.06,0.25,0.7); bell(1319,0.05,0.4,0.8);
+    if(pkWob && cargoN>0 && tierK()>0) pkDrop();
+    hurtFx(); return;
+  }
   if(!net.race && descending() && pkWob && cargoN>0 && tierK()>0 && lives>0) pkDrop();   // a wobbling parcel also comes off in a fall (not in stage 1)
   stopWheelie(false); safe = stumble = 1.8;   // safe: cannot be hit; stumble: slow and blinking, only after a real fall
+  hurtFx();
+}
+function hurtFx(){
   $('flash').animate([{opacity:matchMedia('(prefers-reduced-motion: reduce)').matches?0.12:0.45},{opacity:0}],{duration:450});
   // Android vibriert (beim letzten Herz zweimal lang); Safari am iPhone kennt das nicht
   navigator.vibrate?.(lives ? 180 : [250,100,250]);

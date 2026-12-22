@@ -122,12 +122,12 @@ function pkDrop(){   // the parcel flies ahead into a free lane and can be caugh
   pkFall = {m,x0:x,y0:y+1.2,tx,tz:-15,t:0,T:0.9,landed:false};
   SFX.drop(); navigator.vibrate?.([60,40,60]); pop('📦 Paket runter – fang es!',1300);
 }
-function pkDeliver(){   // a hut or the village takes the top parcel
+function pkDeliver(quiet){   // a hut or the village takes the top parcel
   if(cargoN<=0) return false;
   const i = cargoN-1, m = new THREE.Group(); m.position.set(x,y+1.15,0.7); crate(m,1.5); scene.add(m);
   flying.push({m,vx:6,vy:5,vz:-2,sp:5,life:1.0});
   cargoN--; pkDel++; points += 100;   // the load stays wobbly: the next parcel on top takes over the wobble
-  pop('📦 Zugestellt! ⭐ '+pkDel+' von '+pkMax,1500); return true;
+  if(!quiet) pop('📦 Zugestellt! ⭐ '+pkDel+' von '+pkMax,1500); return true;
 }
 function cargoTick(dt){
   const on = descending() && !net.race; cargo.visible = on;
@@ -814,6 +814,7 @@ const FACTS = ['Im Herbst holen die Sennerinnen und Senner das Vieh beim Almabtr
 const HITNAME = {tree:'umgestürzter Baum',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',pig:'Schwein',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',brook:'Bach',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',narrow:'schmaler Holzsteg',game:'Wild',puddle:'Pfütze',log:'Baumstamm',hay:'Heuballen',crate:'Kiste',root:'Wurzel',roller:'Walze',egg:'Ei',bigpuddle:'große Pfütze'};
 let flawN = 0, trailWins = 0, resumeAt = 0; try{ flawN = +localStorage.getItem('almradl-flawless')||0; trailWins = +localStorage.getItem('almradl-trailwins')||0; }catch{}
 let ctlRuns = 0, ctlShow = false; try{ ctlRuns = +localStorage.getItem('almradl-ctlhint')||0; }catch{}
+let helps = 0;   // breakdowns repaired in this ride (stages 1-3)
 let loseStreak = 0, helpOn = false, graceUsed = false; try{ loseStreak = +localStorage.getItem('almradl-lose')||0; }catch{}
 let ditchHints = 0; try{ ditchHints = +localStorage.getItem('almradl-ditchhint')||0; }catch{}
 let duckHints = 0; try{ duckHints = +localStorage.getItem('almradl-duckhint')||0; }catch{}

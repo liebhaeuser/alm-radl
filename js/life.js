@@ -162,7 +162,7 @@ function reset(seed){
   setRider(Math.random()<0.5);
   time = 0; s = 0; nextAt = 30; finishArch.visible = false; village.visible = false;
   daily = !net.race && level===0 && variant==='daily'; startAt = !net.race && level===0 ? (daily ? 0 : pendingStart || (variant==='short' ? 1000 : 0)) : 0; pendingStart = 0; serie = applePts = hurtN = 0; sprintOn = trailGoalShown = false;
-  helpOn = !net.race && !daily && level===0 && wins===0 && loseStreak>=2 && !startAt; graceUsed = !net.race && level===0 && tier>=8;
+  helpOn = !net.race && !daily && level===0 && (wins===0 || tier<=2) && loseStreak>=2 && !startAt; graceUsed = !net.race && level===0 && tier>=8;
   if(helpOn) setTimeout(()=>{ if(state==='run') pop('🍃 Almhilfe: Rückenwind – du schaffst das!',2400); },3000);
   things?.forEach(t=>{ scene.remove(t.g); t.see?.dispose(); }); courseLog.length = 0;
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
@@ -170,7 +170,7 @@ function reset(seed){
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
   lastTokenAt = -9999; tokenN = 0; sightedRun = false; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && !daily && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
-  lastHit = ''; dist = apples = x = y = vy = safe = stumble = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
+  helps = 0; pulseTxt = ''; popFree = 0; popCur = null; lastHit = ''; dist = apples = x = y = vy = safe = stumble = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
   pumpK = pumpHints = 0;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = leanS = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
@@ -200,7 +200,7 @@ function hud(){
   const running = wheelie ? Math.min(60,Math.round(held*6)) : 0;
   const stg = descending() && !net.race ? (daily ? 'Tagesfahrt' : 'Stufe '+(tierK()+1)) : '';
   hudSet('trick','textContent',[stg,(points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : ''].filter(Boolean).join(' · '));
-  hudSet('pw','innerHTML',(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(serieMult()>1 ? `<span>🔥 Serie ×${serieMult()}</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
+  hudSet('pw','innerHTML',(pulseTxt && time<pulseEnd ? `<span class="pls">${pulseTxt}</span>` : '')+(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(serieMult()>1 ? `<span>🔥 Serie ×${serieMult()}</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     hudSet('score','innerHTML',`${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`);
@@ -230,18 +230,23 @@ function confetti(n=40,cols){
   box.appendChild(fr); setTimeout(()=>{ while(box.childNodes.length>0 && box.childNodes.length>=n) box.removeChild(box.firstChild); },4200);
 }
 const fxOn = (id,on) => { if(fxOn[id]!==on){ fxOn[id] = on; $(id).classList.toggle('on',on); } };
-function sunRay(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; $('sun').animate([{opacity:0},{opacity:0.9,offset:0.3},{opacity:0}],{duration:4200,easing:'ease-in-out'}); pop('☀ Die Sonne kommt raus',1600); tone(880,0.5,{type:'triangle',vol:0.03,to:1175,verb:0.4}); }
+function sunRay(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; $('sun').animate([{opacity:0},{opacity:0.9,offset:0.3},{opacity:0}],{duration:4200,easing:'ease-in-out'}); tone(880,0.5,{type:'triangle',vol:0.03,to:1175,verb:0.4}); }
 function photoFlash(){ $('photo').animate([{opacity:0.75},{opacity:0}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 420}); tone(2600,0.03,{type:'square',vol:0.04,verb:0}); tone(1700,0.06,{type:'square',vol:0.04,delay:0.06,verb:0}); }
 function cowbells(){ [0,0.17,0.34].forEach(d=>{ tone(587,0.12,{type:'square',vol:0.028,delay:d,verb:0.2}); tone(880,0.1,{type:'square',vol:0.022,delay:d,verb:0.2}); }); }   // hut: three cowbell clangs
 function jodel(){ tone(523,0.2,{type:'triangle',vol:0.06}); tone(659,0.2,{type:'triangle',vol:0.06,delay:0.13}); tone(784,0.34,{type:'triangle',vol:0.07,delay:0.26}); try{ if(!muted && navigator.vibrate) navigator.vibrate([30,40,60]); }catch{} }
-function pop(text,ms=900){   // longer messages wait for each other, short trick feedback shows at once (a long message in progress resumes afterwards)
-  const now = performance.now(), trickMsg = /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Umgeworfen|Punkte weg)/.test(text);
-  if(trickMsg && popCur && popCur.ms>=1500 && popBusyUntil-now>1000) popQ.unshift([popCur.text,Math.round(popBusyUntil-now)]);
-  else if(!trickMsg && now<popBusyUntil-250){ if(ms>=1500 && popQ.length<2) popQ.push([text,ms]); return; }
+// Two kinds of messages: signs in the view only for danger, parcels, huts, new tricks and the collection book, with a pause between
+// them; everything small (points, near misses, power-ups, series) is a short flash in the HUD row and never covers the road.
+const SMALL = /^(Salto|Rückwärtssalto|Freihändig|Drehung|Sauber|Wheelie|Kombi|Balanciert|Wippe|Punkte weg|Knapp|Drüber|Pump!|Pump Track \d|🔥|🥛|🛡|\+ ❤|🧲|🦘|💨|<svg|\S+ .+ [★☆]{3} \+)/, URGENT = /^(⬆|⬇|🌳|📦|🔧|Los!)/;
+const POP_GAP = 2500; let popFree = 0, pulseTxt = '', pulseEnd = 0;
+function pop(text,ms=900){
+  if(SMALL.test(text)){ pulseTxt = text; pulseEnd = time+1.2; return; }
+  const now = performance.now();
+  if(!URGENT.test(text) && now<popFree){ if(ms>=1500 && popQ.length<2) popQ.push([text,ms]); return; }
+  if(popCur && now<popBusyUntil-700 && !URGENT.test(popCur.text)) popQ.unshift([popCur.text,popCur.ms]);   // danger and parcels interrupt, the other sign comes back later
   showPop(text,ms);
 }
 function showPop(text,ms){
-  popCur = {text,ms}; $('big').className = /^(⬆|⚠|⛔|Achtung|Graben|Umgeworfen|Punkte weg)/.test(text) ? 'warn' : /^(📖|🎉|👀|🏠|☀|🏅|🏁)/.test(text) ? 'good' : /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Knapp|Drüber)/.test(text) ? 'trk' : '';
-  if(text.startsWith('<svg')) $('big').innerHTML = text; else $('big').textContent = text; clearTimeout(popTimer); popBusyUntil = performance.now()+ms;
-  popTimer = setTimeout(()=>{ $('big').textContent=''; $('big').classList.remove('cnt'); const n = popQ.shift(); if(n) showPop(n[0],n[1]); },ms);
+  popCur = {text,ms}; $('big').className = /^(⬆|⬇|🌳)/.test(text) ? 'warn' : /^(📖|🎉|👀|🏠|🏅|🏁|🔧)/.test(text) ? 'good' : '';
+  $('big').textContent = text; clearTimeout(popTimer); popBusyUntil = performance.now()+ms; popFree = popBusyUntil+POP_GAP;
+  popTimer = setTimeout(()=>{ $('big').textContent=''; $('big').classList.remove('cnt'); popTimer = setTimeout(()=>{ const n = popQ.shift(); if(n && state==='run') showPop(n[0],n[1]); },POP_GAP); },ms);
 }

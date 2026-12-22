@@ -29,7 +29,7 @@ function autoSteer(dt){
   autoJump -= dt;
   if(look(autoLane)<=7 && autoJump<=0 && y<=0.05){ autoJump = 0.8; jump(); }
 }
-function jump(){
+function jump(tap){   // tap: a tap only ever jumps, a wheelie needs two swipes
   if(state!=='run') return;
   const ramp = rampAhead();
   if(ramp){ ramp.boost = true; stopWheelie(true); if(ramp.used) leap(); return; }
@@ -37,9 +37,9 @@ function jump(){
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
   if(wheelie){ stopWheelie(true); lastJump = -9; if(canJump()){ vy = jv(); duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
-  if(time-lastJump<0.45 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
-  if(canJump()){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; } }   // from the deck tricks are possible
-  else jumpBuf = performance.now();   // tapped a moment too early: jump as soon as we land
+  if(!tap && time-lastJump<0.45 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
+  if(canJump()){ vy = jv(); duck = 0; lastJump = tap ? -9 : time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; } }   // from the deck tricks are possible
+  else { jumpBuf = performance.now(); bufTap = !!tap; }   // tapped a moment too early: jump as soon as we land
 }
 function crouch(){
   if(state!=='run') return;
@@ -137,7 +137,7 @@ function armBack(){ if(backTrap || net.race) return; try{ history.pushState({alm
 addEventListener('popstate',()=>{ if(!backTrap) return; backTrap = false; if(state==='run' || state==='count'){ pause(); } });
 function keepAwake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch{} }   // screen stays on while riding
 
-let down = null;
+let down = null, bufTap = false;
 const el = renderer.domElement;
 el.addEventListener('pointerdown',e=>{ down = {x:e.clientX,y:e.clientY,last:e.clientX,t:performance.now(),jumped:false,acc:0}; el.setPointerCapture(e.pointerId); });
 el.addEventListener('pointermove',e=>{
@@ -145,6 +145,7 @@ el.addEventListener('pointermove',e=>{
   if(mode==='touch' && state==='run' && !down.nosteer){ const d = (e.clientX-down.last)*9/innerWidth; down.acc += d; steer = Math.max(-smax,Math.min(smax,steer+d)); }
   down.last = e.clientX;
   const up = down.y-e.clientY;
+  if(wheelie && !down.jumped && state==='run' && Math.abs(e.clientX-down.x)>30 && Math.abs(e.clientX-down.x)>Math.abs(up)){ stopWheelie(true); lastJump = -9; steer = x; }   // pulling sideways sets the front wheel down and steers at once
   if(!down.jumped && state==='run' && highUp() && unlocked('spin') && Math.abs(e.clientX-down.x)>45 && Math.abs(e.clientX-down.x)>Math.abs(up)){
     if(mode==='touch'){ steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0; }
     spinTrick(Math.sign(e.clientX-down.x)); down.jumped = down.nosteer = true; return;
@@ -152,7 +153,8 @@ el.addEventListener('pointermove',e=>{
   if(!down.jumped && Math.abs(up)>35 && Math.abs(up)>Math.abs(e.clientX-down.x)){ if(mode==='touch' && state==='run'){ steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0; } up>0 ? jump() : crouch(); down.jumped = true; down.acc = 0; }   // a jump swipe must not move the lane, but steering goes on with the same finger afterwards (e.g. during a wheelie)
 });
 el.addEventListener('pointerup',e=>{
-  if(down && !down.jumped && !(wheelie && mode==='touch') && Math.hypot(e.clientX-down.x,e.clientY-down.y)<20 && performance.now()-down.t<350) jump();   // during a wheelie a short steering touch must not end it; a swipe up still does
+  if(down && !down.jumped){ const d = Math.hypot(e.clientX-down.x,e.clientY-down.y), t = performance.now()-down.t;
+    if((d<12 && t<600) || (d<24 && t<350 && !wheelie)) jump(true); }   // slow fingers count too, as long as they stay in place; a short steering touch is not a tap
   down = null;
 });
 el.addEventListener('pointercancel',()=>down=null);
@@ -231,7 +233,7 @@ function update(dt){
     if(t.first && !t.hinted && bz>-speed*1.8){ t.hinted = true; if(pumpHints<2){ pumpHints++; pop('Pump Track! Spring von den Kuppen',2000); } }
     if(t.last && !t.done && bz>PL/2){ t.done = true; const k = t.pk.hit; if(k>=3){ points += 20*k; SFX.trick(); pop('Pump Track '+k+'/'+t.pk.n+' · +'+20*k,1500); } }
   }
-  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,shoesT>0?14:8,shoesT>0?1.0:0.7); if(shoesT>0) shake = Math.max(shake,0.1); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = time; SFX.jump(); } jumpBuf = 0; } }
+  if(y>floorY || vy>0){ vy -= 22*dt; y += vy*dt; if(vy<=0 && y<=floorY){ if(vy<-6){ SFX.land(); dustAt(x,y,shoesT>0?14:8,shoesT>0?1.0:0.7); if(shoesT>0) shake = Math.max(shake,0.1); } y = floorY; vy = 0; if(jumpBuf && performance.now()-jumpBuf<450){ vy = jv(); duck = 0; lastJump = bufTap ? -9 : time; SFX.jump(); } jumpBuf = 0; } }
   else if(y<floorY){ y = floorY; vy = 0; }
   if(gr0 && vy>3) for(const t of things) if(t.kind==='pump' && Math.abs(t.g.position.z)<PL*0.3){   // takeoff on a crest (the middle 60 % of the wave): pumped
     t.pk.hit++; pumpK = Math.min(1,pumpK+0.3); points += 10; speed += 0.8; SFX.trick(); pop('Pump! +10',500); break;
@@ -267,7 +269,7 @@ function update(dt){
   if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
   fxOn('lines',state==='run' && (boostT>0 || sprintOn));
   if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
-  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6; pop(heart ? '🏠 Almhütte! +40 und ein Herz' : '🏠 Almhütte! +40',1800); if(heart) lives++; if(PK_STATIONS.includes(HUT_D[i])) pkDeliver(); SFX.hut(); jodel(); cowbells(); sparks(34); }
+  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6, got = PK_STATIONS.includes(HUT_D[i]) && pkDeliver(true); if(heart) lives = rescueOn() ? 3 : lives+1; popQ.length = 0; popFree = 0; pop('🏠 Almhütte! '+(got ? '📦 Zugestellt ⭐ '+pkDel+' von '+pkMax : '+40')+(heart ? (rescueOn() ? ' · alle ❤' : ' · + ❤') : ''),2000); SFX.hut(); jodel(); cowbells(); sparks(34); }
   ambTick(dt,under,descending() ? 1-Math.min(1,dist/DESC) : 0.5,state==='run',y<=floorY+0.05);
   eagleTick(dt);
   if(state==='run'){   // collection book: animals that come into view, plant zones that are ridden through
@@ -312,7 +314,7 @@ function update(dt){
       magnetPull(t,p,dt);
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
         const a0 = apples; applePts += 2*serieMult()*(boostT>0 ? 2 : 1); apples += boostT>0 ? 2 : 1; mp('apples',boostT>0 ? 2 : 1); gone = true; SFX.apple();
-        if(Math.floor(apples/40)>Math.floor(a0/40) && lives<3){ lives++; pop('+ ❤'); }
+        const ah = rescueOn() ? 20 : 40; if(Math.floor(apples/ah)>Math.floor(a0/ah) && lives<3){ lives++; pop('+ ❤'); }
       }
     } else if(t.kind==='power'){
       t.g.rotation.y += dt*2.5; p.y = 1.0;
@@ -361,7 +363,7 @@ function update(dt){
         if(Math.abs(p.x-x)<1.1){ t.flew = true; if(t.boost) leap(); else { vy = 1.5; duck = 0; } }
       }
       // bei den ersten zwei Rampen zeigt ein Pfeil, wann man wischen muss
-      if(!t.used && !t.hinted && hints<3 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; pop('⬆',900); }
+      if(!t.used && !t.hinted && hints<3 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; if(ctlShow || net.race) pop('⬆',900); }
     } else if(t.kind==='logbridge'){
       gone = p.z-(t.len||LOGLEN)>10;
     } else if(t.kind==='deck'){
@@ -423,24 +425,24 @@ function update(dt){
     pkDeliver(); const heil = lives; points += heil*50;
     const part = startAt>0 || daily, flawless = hurtN===0 && !part;
     const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
-    const record = !part && (!bt || time<bt), hadBt = bt>0;
+    const record = !part && !helps && (!bt || time<bt), hadBt = bt>0;
     if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
     if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} confetti(80,['#f5d20c','#ffd86b','#e8a710','#fff3b0']); }
     const dl = daily ? dailyDone(true) : '';
     const rp = runPoints(); bank();
     if(!part){
       try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
-      tier = Math.min(MAXTIER,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
+      if(helps<=1) tier = Math.min(MAXTIER,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
       wins++; try{ localStorage.setItem('almradl-wins',wins); }catch{}
-      loseStreak = 0; try{ localStorage.setItem('almradl-lose',0); }catch{}
+      loseStreak = helps>=3 ? 2 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{}   // many breakdowns: the next ride gets the alpine help (fewer obstacles, lower top speed)
       if(DESC>best){ best = DESC; try{ localStorage.setItem(bestKey(),DESC); }catch{} }
     }
     const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
     showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
       badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
       lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
-      chips: [['⏱',clock(time),part ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
-      subs: ['🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
+      chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
+      subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
       tip: FACTS[wins%FACTS.length]}));
     { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
   }

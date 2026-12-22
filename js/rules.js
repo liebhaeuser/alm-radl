@@ -72,6 +72,7 @@ const floraOn = n => { if(!descending()) return n===1; const d = dist/DESC, B = 
 const altDecor = m => { if(!m.alt) return; m.o.visible = m.alt[0]==='f' ? floraOn(+m.alt[1]) : m.alt==='trees' ? treesUp() : !treesUp(); };
 let tier = 0; try{ tier = Math.min(9,+localStorage.getItem('almradl-tier')||0); }catch{}   // every arrival in the valley makes the next descent harder (faster, more obstacles)
 const tierK = () => descending() ? (daily ? 2 : tier) : 0;   // the daily ride is the same for everyone: always stage 3
+const rescueOn = () => descending() && !daily && tierK()<=2;   // breakdown help: everybody reaches the valley on stages 1-3
 const secAt = d => { const f = d/DESC; return f<0.22 ? 1 : f<0.55 ? 3 : f<0.8 ? 0 : 2; };   // gravel, meadow path, dirt, asphalt
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FULLW = new Set(['ditch','gate','brook','tree','narrow']);
@@ -167,7 +168,7 @@ let rainLevel = 0, rainTarget = 0, nextRain = 100, rainUntil = 0, rainRnd = Math
 const rainCv = document.getElementById('rain'), rainCx = rainCv.getContext('2d'), DROPS = Array.from({length:80},()=>({x:Math.random(),y:Math.random(),v:0.9+Math.random()*0.6,l:0.5+Math.random()*0.6})), FLAKES = Array.from({length:190},()=>({x:Math.random(),y:Math.random(),v:0.5+Math.random()*0.7,s:0.5+Math.random()*1.0,p:Math.random()*6.3}));
 function rain(dt){   // rain like the fog comes by distance from a seeded generator (look only, no effect on the track)
   snowNow = descending() && !net.race && altNow(dist)>SNOW_LINE;
-  if(rainTarget===0 && dist>nextRain){ rainTarget = 1; rainUntil = dist+80+rainRnd()*80; if(!(descending() && dist>DESC-110)) pop(snowNow ? '❄ Es beginnt zu schneien' : '🌧 Es beginnt zu regnen',1600); }
+  if(rainTarget===0 && dist>nextRain){ rainTarget = 1; rainUntil = dist+80+rainRnd()*80; }
   else if(rainTarget===1 && dist>rainUntil){ if(fogTarget===0 && state==='run') sunRay(); rainTarget = 0; nextRain = dist+(snowNow ? 90+rainRnd()*150 : 180+rainRnd()*220); }
   rainLevel += (rainTarget-rainLevel)*Math.min(1,dt*0.5);
   if(rainLevel<0.01){ if(rainDrawn){ rainCx.clearRect(0,0,rainCv.width,rainCv.height); rainDrawn = false; } return; }
@@ -188,7 +189,7 @@ function rain(dt){   // rain like the fog comes by distance from a seeded genera
 }
 function weather(dt){
   rain(dt); powerTick(dt); mp('dist',dist-startAt);
-  if(fogTarget===0 && dist>nextFog){ fogTarget = 1; fogUntil = dist+70+fogRnd()*70; if(!(descending() && dist>DESC-110)) pop('🌫 Nebel zieht auf',1600); }
+  if(fogTarget===0 && dist>nextFog){ fogTarget = 1; fogUntil = dist+70+fogRnd()*70; }
   else if(fogTarget===1 && dist>fogUntil){ if(rainTarget===0 && state==='run') sunRay(); fogTarget = 0; nextFog = dist+150+fogRnd()*200; }
   fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
   const f = scene.fog; f.near = Math.max(16,55-44*fogLevel-14*rainLevel); f.far = Math.max(52,105-58*fogLevel-24*rainLevel);
