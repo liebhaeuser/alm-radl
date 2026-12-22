@@ -252,5 +252,10 @@ function pop(text,ms=900){
 function showPop(text,ms){
   popCur = {text,ms}; $('big').className = /^(⬆|⬇|🌳)/.test(text) ? 'warn' : /^(📖|🎉|👀|🏠|🏅|🏁|🔧)/.test(text) ? 'good' : '';
   $('big').textContent = text; clearTimeout(popTimer); popBusyUntil = performance.now()+ms; popFree = popBusyUntil+POP_GAP;
-  popTimer = setTimeout(()=>{ $('big').textContent=''; $('big').classList.remove('cnt'); popTimer = setTimeout(()=>{ const n = popQ.shift(); if(n && state==='run') showPop(n[0],n[1]); },POP_GAP); },ms);
+  popTimer = setTimeout(()=>{ if(state!=='count'){ $('big').textContent=''; $('big').classList.remove('cnt'); } popTimer = setTimeout(popNext,POP_GAP); },ms);
+}
+function popNext(){   // a waiting sign survives a pause
+  if(!popQ.length) return;
+  if(state==='pause' || state==='count'){ popTimer = setTimeout(popNext,500); return; }
+  const n = popQ.shift(); if(state==='run') showPop(n[0],n[1]);
 }

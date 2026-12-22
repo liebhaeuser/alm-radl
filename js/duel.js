@@ -32,13 +32,19 @@ function localFinish(){
 }
 function card(title,html,button,act){
   $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; $('resume').classList.remove('show');
-  screenText(title,''); $('text').innerHTML = html; note(''); labels(button); view('card'); goAct = act;
+  screenText(title,''); $('text').innerHTML = html; note(''); labels(button); view('card'); goAct = act; backReset();
 }
 const newSeed = () => Math.floor(Math.random()*1e9);
 const leadOn = () => $('leadon').checked;
 { let on = true; try{ on = localStorage.getItem('almradl-lead')!=='0'; }catch{} $('leadon').checked = on; }
 $('leadon').onchange = ()=>{ try{ localStorage.setItem('almradl-lead',leadOn() ? '1' : '0'); }catch{} };
 
+let backArm = 0;   // leaving a round in the middle throws away everybody's points: ask first
+$('back').onclick = ()=>{
+  if(round && round.leg<ROUND_LEGS && (round.leg>0 || round.runs.length) && !backArm){ $('back').textContent = 'Runde abbrechen? Nochmal tippen'; backArm = setTimeout(backReset,3000); return; }
+  backReset(); leave();
+};
+function backReset(){ clearTimeout(backArm); backArm = 0; $('back').textContent = 'Zurück'; }
 function modes(){ goAct = null; screenText('Gegeneinander','Wie wollt ihr fahren?'); note(''); view('modes'); }
 $('duo').onclick = modes; $('mDuo').onclick = lobby; $('mRound').onclick = players; $('mLink').onclick = linkStart;
 
@@ -71,7 +77,7 @@ function roundPass(before){
 function roundEnd(){
   const r = round, runs = r.runs.slice().sort((a,b)=>a.total-b.total);
   runs.forEach((q,k)=>{ q.p = [3,2,1][k]||1; r.pts[q.i] += q.p; });
-  r.lead[runs[0].i] = Math.max(0,r.lead[runs[0].i]-0.5); { const l = runs[runs.length-1].i; r.lead[l] = Math.min(3,r.lead[l]+0.5); }   // the last one starts half a second earlier next time
+  if(leadOn()){ r.lead[runs[0].i] = Math.max(0,r.lead[runs[0].i]-0.5); { const l = runs[runs.length-1].i; r.lead[l] = Math.min(3,r.lead[l]+0.5); } }   // the last one starts half a second earlier next time
   r.leg++;
   const end = r.leg>=ROUND_LEGS, top = Math.max(...r.pts), winners = r.names.filter((_,i)=>r.pts[i]===top);
   const rows = (end ? runs.slice().sort((a,b)=>r.pts[b.i]-r.pts[a.i]) : runs).map((q,k)=>`<tr><td>${k+1}.</td><td>${esc(q.name)}</td><td>${seconds(q.total)}</td><td>+${q.p}</td><td><b>${r.pts[q.i]}</b></td></tr>`).join('');

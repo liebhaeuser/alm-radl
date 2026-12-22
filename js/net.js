@@ -98,6 +98,7 @@ async function route(conn){
 const NO_LINK = 'Keine Verbindung möglich. Prüfe das Internet, am besten beide Handys ins selbe WLAN.';
 
 function leave(){
+  backReset();
   const old = net; net = {}; goAct = null; round = chal = null; autoDrive = false; setFinish(600);
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
@@ -174,7 +175,7 @@ function bind(conn){
 }
 // Fingerprint of the code that builds the course and sets the race pace: two phones with different game versions would ride different courses.
 // Made from the source text, so nobody has to remember to raise a number.
-const COURSE = (()=>{ let h = 7; const src = [seeded,newCast,activeKinds,coursePace,racePace,fill,powBlocked,on,gate,spawnRow,spawnRow0,add,addSeesaw,addFlock,addTractor,addMilk,addGame,addWalker,addBrook,addStone,addLogBridge,addRamp,addDeck,JSON.stringify([FEATS,MOVERS,LOGLEN,'race protocol 2'])].join('\n');
+const COURSE = (()=>{ let h = 7; const src = [seeded,newCast,activeKinds,coursePace,racePace,rowGap,fill,powBlocked,on,gate,spawnRow,spawnRow0,add,addSeesaw,addFlock,addTractor,addMilk,addGame,addWalker,addBrook,addStone,addLogBridge,addRamp,addDeck,JSON.stringify([FEATS,MOVERS,LOGLEN,'race protocol 2'])].join('\n');
   for(let i=0;i<src.length;i++) h = Math.imul(h^src.charCodeAt(i),16777619); return h>>>0; })();
 function versionClash(){
   const me = net; if(me.clash) return; me.clash = true; $('touch').hidden = true;
@@ -222,7 +223,7 @@ function beginRace(seed,isGirl,fin=600){
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
-  ctlShow = !!net.hint; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
+  ctlShow = !!net.hint; if(ctlShow){ $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   if(!net.local && net.lead){ ctlShow = true; $('ctlhint').innerHTML = net.lead>0 ? `Du startest <b>${seconds(net.lead)}</b> früher` : `Dein Mitspieler startet <b>${seconds(-net.lead)}</b> früher`; }
   state = 'count'; count = 2.4+(net.local ? 0 : Math.max(0,-(net.lead||0))); $('menu').hidden = true; if(net.local) $('pause').innerHTML = SVG_PAUSE; else $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
@@ -385,7 +386,6 @@ setInterval(()=>{
 },100);
 
 const INTRO = $('text').innerHTML;
-$('back').onclick = leave;
 $('host').onclick = ()=>host();
 $('join').onclick = ()=>join($('code').value.trim());
 $('testA').onclick = ()=>host(0,true);
