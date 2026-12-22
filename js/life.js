@@ -15,7 +15,7 @@ const eagle = (() => {
 })();
 let eagleAtk = null, eagleNext = 14, eagleLast = null, eagleYaw = 0;   // the eagle always faces the way it is actually flying (never backwards)
 function eagleTick(dt){
-  const vis = gate('eagle') && state==='run' && rainLevel<0.3 && (time%100)<45 && (!descending() || dist/DESC<0.85);
+  const vis = (net.race || wins>=WINREQ.eagle) && state==='run' && rainLevel<0.3 && (time%100)<45 && (!descending() || dist/DESC<0.85);
   eagle.visible = vis; if(!vis){ eagleAtk = null; eagleLast = null; return; }
   const a = time*0.22, f = 0.2+0.3*Math.sin(time*2.4);
   if(!eagleAtk) eagle.position.set(x*0.5+Math.sin(a)*26,24+3*Math.sin(a*1.7),-62+Math.cos(a)*18);
@@ -130,7 +130,7 @@ function walk(t,dt){
 function fill(){
   while(nextAt-s<=90){
     if((!net.race && !descending()) || nextAt<(net.race ? FINISH_S : DESC_S)-25) spawnRow(-(nextAt-s),nextAt);
-    nextAt += (trailLevel ? 0.75 : 1)*Math.max(15,(net.race ? Math.min(26,12+nextAt*0.01) : pace())*0.95)*(descending() && tierK()>=7 ? 0.88 : 1);
+    nextAt += (trailLevel ? 0.75 : 1)*Math.max(15,coursePace(nextAt)*0.95)*(descending() && tierK()>=7 ? 0.88 : 1);
   }
 }
 // Immer wieder ein neuer Abschnitt: Kurve, Anstieg, Gefälle oder gerade
@@ -157,18 +157,19 @@ function terrain(move,dt){
 // Grundtempo wächst mit der Spielzeit: Start 11, Höchstwert 34 nach gut zweieinhalb Minuten
 const pace = () => trailLevel ? Math.min(24,11+time*0.12)+Math.min(3,Math.max(0,time-108)*0.03) : Math.min(helpOn ? 26 : 34,11+time*0.15)+Math.min(5,Math.max(0,time-153)*0.03)+Math.min(tierK(),4)*1.5+Math.max(0,tierK()-4)*0.6;   // after the cap the pace keeps creeping up, so the curve has no end
 function reset(seed){
+  newDay();
   if(!net.race && level===0 && variant==='daily') seed = dayKey; else if(seed===undefined) seed = Date.now()|0;
   setRider(Math.random()<0.5);
   time = 0; s = 0; nextAt = 30; finishArch.visible = false; village.visible = false;
   daily = !net.race && level===0 && variant==='daily'; startAt = !net.race && level===0 ? (variant==='short' ? 1000 : pendingStart) : 0; pendingStart = 0; serie = applePts = hurtN = 0; sprintOn = trailGoalShown = false;
-  helpOn = !net.race && level===0 && wins===0 && loseStreak>=2 && !startAt; graceUsed = !net.race && level===0 && tier>=8;
+  helpOn = !net.race && !daily && level===0 && wins===0 && loseStreak>=2 && !startAt; graceUsed = !net.race && level===0 && tier>=8;
   if(helpOn) setTimeout(()=>{ if(state==='run') pop('🍃 Almhilfe: Rückenwind – du schaffst das!',2400); },3000);
-  things?.forEach(t=>scene.remove(t.g));
+  things?.forEach(t=>{ scene.remove(t.g); t.see?.dispose(); }); courseLog.length = 0;
   curve = hill = goalCurve = goalHill = 0; nextBend = 40;
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  lastTokenAt = -9999; tokenN = 0; sightedRun = false; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  lastTokenAt = -9999; tokenN = 0; sightedRun = false; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && !daily && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   dist = apples = x = y = vy = safe = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
   pumpK = pumpHints = 0;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = leanS = 0; lastJump = -9;
@@ -240,7 +241,7 @@ function pop(text,ms=900){   // longer messages wait for each other, short trick
   showPop(text,ms);
 }
 function showPop(text,ms){
-  popCur = {text,ms}; $('big').className = /^(⬆|⚠|⛔|Achtung|Graben|Umgeworfen|Punkte weg)/.test(text) ? 'warn' : /^(📖|🎉|👀|🏠|☀|🏅|Tal in Sicht|Ziel in Sicht)/.test(text) ? 'good' : /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Knapp|Drüber)/.test(text) ? 'trk' : '';
+  popCur = {text,ms}; $('big').className = /^(⬆|⚠|⛔|Achtung|Graben|Umgeworfen|Punkte weg)/.test(text) ? 'warn' : /^(📖|🎉|👀|🏠|☀|🏅|🏁)/.test(text) ? 'good' : /^(Salto|Rückwärtssalto|Freihändig|Drehung|Wheelie|Kombi|Balanciert|Wippe|Knapp|Drüber)/.test(text) ? 'trk' : '';
   if(text.startsWith('<svg')) $('big').innerHTML = text; else $('big').textContent = text; clearTimeout(popTimer); popBusyUntil = performance.now()+ms;
   popTimer = setTimeout(()=>{ $('big').textContent=''; $('big').classList.remove('cnt'); const n = popQ.shift(); if(n) showPop(n[0],n[1]); },ms);
 }

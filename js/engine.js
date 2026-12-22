@@ -9,7 +9,8 @@ const engine = new B.Engine(canvas,devicePixelRatio<2,{stencil:false,powerPrefer
 engine.setHardwareScalingLevel(1/Math.min(devicePixelRatio,2));
 const bs = new B.Scene(engine); window.__bs = bs; window.__engine = engine;
 bs.useRightHandedSystem = true;
-bs.autoClear = false; bs.autoClearDepthAndStencil = true;   // the sky layer covers the whole screen bs.skipPointerMovePicking = true; bs.pointerMovePredicate = ()=>false;
+bs.autoClear = false; bs.autoClearDepthAndStencil = true;   // the sky layer covers the whole screen
+bs.skipPointerMovePicking = true; bs.pointerMovePredicate = ()=>false;
 bs.detachControl?.();
 const ip = bs.imageProcessingConfiguration; ip.isEnabled = true; ip.toneMappingEnabled = false; ip.exposure = 1.0001;
 bs.clearColor = new B.Color4(0.62,0.83,0.96,1);
@@ -106,7 +107,7 @@ let matUid = 0;
 function bSrc(g,m,rs){
   const mats = g.bsrcs || (g.bsrcs = new Map()), key = (m.uid || (m.uid = ++matUid))+(rs?'r':'n');
   let src = mats.get(key);
-  if(!src){ const tpl = bGeo(g); src = g.bsrcTaken ? tpl.clone('src') : tpl; g.bsrcTaken = true; src.setEnabled(true); src.isVisible = false; src.receiveShadows = !!rs; src.material = bMat(m); src.alwaysSelectAsActiveMesh = true; mats.set(key,src); }
+  if(!src){ const tpl = bGeo(g); src = g.bsrcTaken ? tpl.clone('src') : tpl; g.bsrcTaken = true; src.setEnabled(true); src.isVisible = false; src.receiveShadows = !!rs; src.material = bMat(m); src.alwaysSelectAsActiveMesh = true; mats.set(key,src); (m.srcs ||= []).push([g,key,src]); }
   return src;
 }
 function node(o){
@@ -161,15 +162,16 @@ const renderer = {
   domElement:canvas, capabilities:{getMaxAnisotropy:()=>8},
   setSize(){ engine.resize(); },
   setAnimationLoop(cb){
-    // adaptive resolution: if frames stay slow, render at a coarser resolution (one-way, so it never flickers back and forth)
-    let acc = 0, cnt = 0;
+    // adaptive resolution: if frames stay slow, render at a coarser resolution (one-way, so it never flickers back and forth).
+    // Only when most frames of two measurements in a row are slow: a single hitch (loading, app switch) must not blur the picture for good
+    let acc = 0, cnt = 0, slow = 0, slowRow = 0;
     applyGfx();
     let perfBox = null; try{ if(/[?&]perf\b/.test(location.search)){ perfBox = document.createElement('div'); perfBox.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;background:#000a;color:#9f9;font:11px/1.3 monospace;padding:3px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(perfBox); } }catch{}   // ?perf: small measuring overlay (fps, frame time, active meshes, triangles, render size) for tests on a real phone
     engine.runRenderLoop(()=>{
-      acc += engine.getDeltaTime(); if(++cnt===45){
-        const avg = acc/cnt; acc = 0; cnt = 0;
+      const ft = engine.getDeltaTime(); acc += ft; if(ft>24) slow++; if(++cnt===45){
+        const avg = acc/cnt; slowRow = slow>27 ? slowRow+1 : 0; acc = 0; cnt = 0; slow = 0;
         if(perfBox) perfBox.textContent = `${Math.round(1000/avg)} fps · ${avg.toFixed(1)} ms\n${bs.getActiveMeshes().length} Meshes · ${Math.round(bs.getActiveIndices()/3000)}k Dreiecke\n${engine.getRenderWidth()}×${engine.getRenderHeight()} (Skala ${scaleLevel.toFixed(2)})`;
-        if(avg>24 && scaleLevel<1.75){ scaleLevel = Math.min(1.75,scaleLevel+0.25); engine.setHardwareScalingLevel(scaleLevel); engine.resize(); }
+        if(slowRow>=2 && scaleLevel<1.75){ slowRow = 0; scaleLevel = Math.min(1.75,scaleLevel+0.25); engine.setHardwareScalingLevel(scaleLevel); engine.resize(); }
       }
       cb(performance.now());
     });

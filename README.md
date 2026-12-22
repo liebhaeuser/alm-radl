@@ -196,6 +196,10 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 1.2.5: Zurueck-Geste (Wisch vom Rand) pausiert waehrend der Fahrt statt das Spiel zu verlassen (Verlaufseintrag bei Start/Weiter); overscroll-behavior:none gegen Ziehen zum Neuladen
 17.12 1.2.6: ein wackelndes Paket faellt auch bei einem Sturz herunter (ausser in Stufe 1); ein noch liegendes Paket geht verloren, wenn ein weiteres faellt
 17.12 1.2.7: neuer Knopf "Menue" auf Sieg- und Sturzkarte und "Fahrt beenden" in der Pause (mit Nachfrage) fuehrt zurueck ins Hauptmenue
+22.12 1.9.2: Rennen und Tagesfahrt haben fuer alle wirklich dieselbe Strecke (unabhaengig von Fortschritt, Tempo und Stuerzen; Tagesfahrt immer mit der Welt nach 2 erreichten Zielen); Tagesserie und Aufgaben wechseln auch bei offener App um Mitternacht; ein einzelner Ruckler senkt die Aufloesung nicht mehr; Meldung 'Zugestellt!' wieder da; Aufgabe 'Fahre n m' zaehlt erst ab dem Startpunkt; Gegner im Rennen halb durchsichtig; Speicher von Stegen und Revanchen wird frei; Flamme am Monatsersten; Endspurt-Meldung in richtiger Farbe
+
+### Streckentest
+Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern. Nach Aenderungen an `rules.js` oder `life.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
 
 ### Leistung messen
 Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.

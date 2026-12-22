@@ -537,7 +537,7 @@ flushStatics(108,7.2,undefined,'trees');
 // Progression: the world fills up with every successful descent (arrival in the valley). In a race everything is on so both phones build the same track.
 let wins = 0; try{ wins = +localStorage.getItem('almradl-wins')||0; }catch{}
 const WINREQ = {hiker:1,milk:1,logbridge:1,marmot:1,goat:1,game:2,hikerdog:2,tractor:2,narrow:2,roe:2,stag:3,bull:3,chamois:3,eagle:3,hunter:4,trailer:4,ibex:4};
-const gate = f => (typeof net!=='undefined' && net.race) || wins >= (WINREQ[f]||0);
+const gate = f => net.race || (daily ? DAILY_WINS : wins) >= (WINREQ[f]||0);   // the daily ride is the same for everyone, whatever they have unlocked
 // Alpine flowers per altitude zone (0 rock, 1 meadow, 2 mountain forest, 3 valley): compact clusters of 3-7 blooms. Neighbouring zones overlap by ~40 m.
 const FLORA = [
   [['edel',3],['frue',3],['aster',3]],

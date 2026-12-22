@@ -76,7 +76,7 @@ function rankLine(){   // rank from total points + stamp card of finished delive
   let st = 0; try{ st = Math.min(5,+localStorage.getItem('almradl-stamps')||0); }catch{}
   const next = RANKS[i+1] ? ` · noch ${RANKS[i+1][0]-saved} bis ${RANKS[i+1][1]}` : '';
   let dd = {}; try{ dd = JSON.parse(localStorage.getItem('almradl-daily')||'{}')||{}; }catch{}
-  return `Rang: ${RANKS[i][1]}${next} · Stempel: ${'📦'.repeat(st)}${'○'.repeat(5-st)} · Stufe ${Math.min(MAXTIER,tier)+1} · Ziele ${wins}${flawN ? ' · 🏅 '+flawN : ''}${dd.streak>0 && dd.last>=dayKey-1 ? ' · 🔥 '+dd.streak : ''}`;
+  return `Rang: ${RANKS[i][1]}${next} · Stempel: ${'📦'.repeat(st)}${'○'.repeat(5-st)} · Stufe ${Math.min(MAXTIER,tier)+1} · Ziele ${wins}${flawN ? ' · 🏅 '+flawN : ''}${dd.streak>0 && dd.last>=dayBefore(dayKey) ? ' · 🔥 '+dd.streak : ''}`;
 }
 $('rank').textContent = rankLine();
 function resultHtml(o){
@@ -368,7 +368,6 @@ function update(dt){
       gone = p.z-t.len>10;
       const under = p.z>-3 && p.z-t.len<7 && Math.abs(p.x-x)<1.6 && y<DECK_H-0.8;
       t.see.opacity += ((under?0.45:1)-t.see.opacity)*Math.min(1,dt*10);
-      if(gone) t.see.dispose();
     } else {
       const k = KINDS[t.kind], eh = t.kind==='milk' ? 0.6 : (shoesT>0 && k.h>=1.5 && k.h<5 && !k.duck) ? 1.2 : k.h;   // milk tanker: anyone who arrives at about knee height or higher steps up onto it, no damage   // with the spring shoes big things (cow, bull, hay, hiker, tractor) can be jumped over
       const turned = t.vz && !k.long, sw = turned ? k.d : k.w, sd = turned ? k.w : k.d, dz = t.dz||0;   // quer oder längs zum Weg
@@ -399,7 +398,7 @@ function update(dt){
         hurt();
       }
     }
-    if(gone){ scene.remove(t.g); things.splice(i,1); }
+    if(gone){ scene.remove(t.g); t.see?.dispose(); things.splice(i,1); }
   }
   fill();
 

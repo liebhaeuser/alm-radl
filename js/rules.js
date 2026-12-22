@@ -27,7 +27,7 @@ function spinTrick(dir){ if(highUp() && !didSpin && unlocked('spin')){ didSpin =
 function dailyDone(win){   // Tagesfahrt: Serie zählt jeden Tag mit mindestens 500 m, Bonus nur fürs Ziel
   let d = {}; try{ d = JSON.parse(localStorage.getItem('almradl-daily')||'{}')||{}; }catch{}
   let out = '';
-  if(d.last!==dayKey){ const y = new Date(); y.setDate(y.getDate()-1); const yk = y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate(); d.streak = d.last===yk ? (d.streak||0)+1 : 1; d.last = dayKey; }
+  if(d.last!==dayKey){ d.streak = d.last===dayBefore(dayKey) ? (d.streak||0)+1 : 1; d.last = dayKey; }
   if(win && d.won!==dayKey){ d.won = dayKey; points += 200; out = '\n📅 Tagesbonus +200'; }
   try{ localStorage.setItem('almradl-daily',JSON.stringify(d)); }catch{}
   return out+'\n🔥 Tagesserie: '+(d.streak||1)+(d.streak>1 ? ' Tage' : ' Tag');
@@ -58,6 +58,7 @@ const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],pi
 let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
 const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','pump','root','berm','drop']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
+  if(sameCourse()) return new Set(courseLog.filter(o=>o.at>curAt-100).map(o=>o.kind));
   const a = new Set(); for(const t of things){ const z = t.g.position.z; if(z>-140 && z<10 && !t.amb && !NOT_OBST.has(t.kind)) a.add(t.kind); } return a;
 }
 const PROG = 2.5;
@@ -87,6 +88,12 @@ function powBlocked(lx,z,self){   // true if something solid is, or could be, in
 const FEATS = {seesaw:70,flock:80,sheep:90,tree:90,gate:110,stone:110,hiker:130,game:120,hunter:130,brook:140,ditch:150,bull:300,stag:300,logbridge:200,hikerdog:240,tractor:400,narrow:400,trailer:600,can:100,crate:130,milk:260};
 const MOVERS = ['flock','sheep','hiker','game','hunter','bull','stag','hikerdog','tractor','trailer','milk'];
 let enabled = {}, unlockAt = {}, curDist = 0, lastKinds = new Set();
+// Race and daily ride: everybody gets the same course. So nothing that differs between players or phones may decide what is
+// spawned: no progress (wins, tricks), no current speed or time, no positions of moving things. test/strecke.html checks this.
+const sameCourse = () => net.race || daily;
+const DAILY_WINS = 2;   // the daily ride is always stage 3, with the world of a player who has reached the valley twice
+let curAt = 0, courseLog = [];   // track position of the row being built; obstacles spawned so far (kind, position, lane)
+const coursePace = at => net.race ? Math.min(26,12+at*0.01) : daily ? Math.min(37,Math.sqrt(196+0.3*at)) : pace();   // expected speed at a track position
 const on = f => enabled[f] && curDist>unlockAt[f] && gate(f);
 function newCast(seed){
   const r = seeded(seed+4); enabled = {}; unlockAt = {};
@@ -129,11 +136,19 @@ const MPOOL = [
   {id:'seesaw',t:'Fahre {n}-mal über die Wippe',g:[2,3,3],k:'sum'},
   {id:'trick',t:'Tricks in der Luft: {n}',g:[1,2,3],k:'sum'},
 ];
-const dayKey = (()=>{ const d = new Date(); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); })();
-const MTODAY = (()=>{ const r = seeded(dayKey), pool = MPOOL.slice(), out = [];
-  while(out.length<3){ const m = pool.splice(Math.floor(r()*pool.length),1)[0]; out.push({...m,goal:m.g[Math.floor(r()*3)]}); } return out; })();
+const dayOf = d => d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const dayBefore = k => dayOf(new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100-1));
+let dayKey = dayOf(new Date());
+const pickMissions = () => { const r = seeded(dayKey), pool = MPOOL.slice(), out = [];
+  while(out.length<3){ const m = pool.splice(Math.floor(r()*pool.length),1)[0]; out.push({...m,goal:m.g[Math.floor(r()*3)]}); } return out; };
+let MTODAY = pickMissions();
 let mstate = {d:dayKey,p:{},done:{}};
 try{ const m = JSON.parse(localStorage.getItem('almradl-m')||'null'); if(m && m.d===dayKey) mstate = m; }catch{}
+function newDay(){   // the app often stays open over midnight: before a ride and when it comes back to the front, switch to today's course and tasks
+  const k = dayOf(new Date()); if(k===dayKey) return;
+  dayKey = k; MTODAY = pickMissions(); mstate = {d:k,p:{},done:{}}; saveM(); renderMissions(); $('rank').textContent = rankLine();
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !['run','count','pause'].includes(state)) newDay(); });
 function saveM(){ try{ localStorage.setItem('almradl-m',JSON.stringify(mstate)); }catch{} }
 function renderMissions(){
   $('missions').innerHTML = `<details><summary><b>Aufgaben heute</b> <span class="mn">${MTODAY.filter(m=>mstate.done[m.id]).length}/${MTODAY.length} · je +100 Punkte</span></summary>`+MTODAY.map(m=>`<div class="mr"><span class="mc">${mstate.done[m.id]?'✅':'▫️'}</span><span class="mt">${m.t.replace('{n}',m.goal)}${mstate.done[m.id]?'':` <span class="mn">(${Math.min(m.goal,Math.floor(mstate.p[m.id]||0))}/${m.goal})</span>`}</span></div>`).join('')+'</details>';
@@ -172,7 +187,7 @@ function rain(dt){   // rain like the fog comes by distance from a seeded genera
   rainCx.stroke();
 }
 function weather(dt){
-  rain(dt); powerTick(dt); mp('dist',dist);
+  rain(dt); powerTick(dt); mp('dist',dist-startAt);
   if(fogTarget===0 && dist>nextFog){ fogTarget = 1; fogUntil = dist+70+fogRnd()*70; if(!(descending() && dist>DESC-110)) pop('🌫 Nebel zieht auf',1600); }
   else if(fogTarget===1 && dist>fogUntil){ if(rainTarget===0 && state==='run') sunRay(); fogTarget = 0; nextFog = dist+150+fogRnd()*200; }
   fogLevel += (fogTarget-fogLevel)*Math.min(1,dt*0.4);
@@ -234,7 +249,7 @@ function spawnTrail(z,at,lanes,free,dist){
 }
 const COMPOUND = new Set(['ramp','deck','logbridge']);
 function spawnRow(z,at){   // the same obstacle never comes twice in direct succession
-  const n = things.length, sk = skip;
+  const n = things.length, sk = skip; curAt = at;
   spawnRow0(z,at);
   const pu = things.slice(n).filter(t=>t.kind==='puddle');
   if(pu.length>=2 && Math.abs(pu[0].g.position.x-pu[1].g.position.x)<3){   // two puddles side by side become one
@@ -248,9 +263,11 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
     things.length = n; skip = sk; lastKinds = new Set(); return;
   }
   lastKinds = kinds;
-  if(at*0.6/PROG>35 && at-lastPowerAt>Math.max(220,20*(net.race ? racePace() : pace())) && rnd()<(at-lastPowerAt>Math.max(800,70*(net.race ? racePace() : pace())) ? 0.3 : 0.04)){   // power-up in a free lane, at least about 20 s after the previous one (distance scales with speed)
+  for(const t of added) if(!t.amb && !NOT_OBST.has(t.kind)) courseLog.push({kind:t.kind,at,x:t.g.position.x});
+  while(courseLog.length && courseLog[0].at<at-300) courseLog.shift();
+  if(at*0.6/PROG>35 && at-lastPowerAt>Math.max(220,20*coursePace(at)) && rnd()<(at-lastPowerAt>Math.max(800,70*coursePace(at)) ? 0.3 : 0.04)){   // power-up in a free lane, at least about 20 s after the previous one (distance scales with speed)
     const ls = trailLevel ? [-0.9,0,0.9] : lanes3, free = ls.filter(lx=>!powBlocked(lx,z,null));
-    const v = 1+Math.floor(rnd()*4), pr = rnd(); if(free.length){ const th = add('power',free[Math.floor(pr*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
+    const v = 1+Math.floor(rnd()*4), pr = rnd(); if(sameCourse()) lastPowerAt = at; if(free.length){ const th = add('power',free[Math.floor(pr*free.length)],z,1.0,v); th.v = v; lastPowerAt = at; }
   }
   if(!net.race){   // animal token: a few per run, only for animals that were seen but are not unlocked yet (3 tokens unlock an animal)
     const tr = rnd(), tp = rnd(), seen = BOOK.filter(b=>b.id.startsWith('f_') ? bookSeen.has(b.id) && (bookStars()[b.id]||0)<3 : plantSeen.has(b.id) && !bookSeen.has(b.id) && (bookStars()[b.id]||0)<3 && ZONEFLORA_ALL.some((l,n)=>l.includes(b.id) && floraOn(n)));
@@ -286,7 +303,7 @@ function spawnRow0(z,at){
   if(descending() && HUT_D.some(d=>Math.abs(at*0.6-d)<9)) return;   // keep the road in front of a hut free   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
   const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, hard = Math.min(dist/1200,1)*(helpOn ? 0.6 : 1);
   let free = Math.floor(rnd()*3);
-  { const slow = i => things.some(t=>t.vz<0 && (t.kind==='tractor'||t.kind==='trailer'||t.kind==='milk') && t.g.position.z>z && t.g.position.z<z+60 && Math.abs(t.g.position.x-lanes[i])<1.3);   // a slow vehicle ahead of this row would trap the bike in its lane
+  { const slow = i => sameCourse() ? courseLog.some(o=>(o.kind==='tractor'||o.kind==='trailer'||o.kind==='milk') && o.at>at-90 && Math.abs(o.x-lanes[i])<1.3) : things.some(t=>t.vz<0 && (t.kind==='tractor'||t.kind==='trailer'||t.kind==='milk') && t.g.position.z>z && t.g.position.z<z+60 && Math.abs(t.g.position.x-lanes[i])<1.3);   // a slow vehicle ahead of this row would trap the bike in its lane
     if(slow(free)) for(const k of [1,2]){ const f2 = (free+k)%3; if(!slow(f2)){ free = f2; break; } } }
   const act = activeKinds(), roomFor = k => act.size<5 || act.has(k), onx = (f,k) => on(f) && roomFor(k);
   if(at<deckEnd && deckLane===99) return;   // pump track: nothing else on the waves
@@ -311,7 +328,7 @@ function spawnRow0(z,at){
     if(sec===1 && q<0.07) return addRockGarden(z,free);
   }
   if(trailLevel) return spawnTrail(z,at,lanes,free,dist);
-  if(dist>30 && rnd()<(unlocked('frei') ? 0.12 : 0.18)) return addRamp(z,lanes[free],at);
+  if(dist>30 && rnd()<(!sameCourse() && unlocked('frei') ? 0.12 : 0.18)) return addRamp(z,lanes[free],at);
   if(!trailLevel && dist>40 && rnd()<0.045 && gate('marmot') && zoneOk('marmot') && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) rnd(); return; }   // marmots only peek out of their hole, they no longer run over the meadow
    // a marmot peeks out of its burrow in the middle of the path: dodge or jump
   if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
@@ -357,7 +374,7 @@ function addBrook(z,lanes,trail,at=0){
   if(!trail) for(let k=0,n=4+Math.floor(rnd()*3);k<n;k++) add('apple',lanes[i],z+4.5-k*1.2,0.9);
 }
 function addStone(lx,z){   // lies at the edge of the path and rolls across it when the rider gets close; side comes from the lane (same on both phones)
-  const side = lx>0 ? -1 : lx<0 ? 1 : (Math.floor(Math.abs(z))%2 ? 1 : -1);
+  const side = lx>0 ? -1 : lx<0 ? 1 : (Math.floor(curAt)%2 ? 1 : -1);
   const th = add('stone',side*5.3,z,0.58); th.rd = -side; th.tx = lx; th.x0 = side*5.3; return th;
 }
 function addBerm(z){   // trail only: a banked turn on one side (outside of the current bend, roughly); apples on the bank reward riding the wall
@@ -406,10 +423,10 @@ function addLogBridge(z){
 function addRamp(z,lx,at){
   const ramp = add('ramp',lx,z,0,descending() ? [1,2,3,0][[1,3,0,2].indexOf(secAt(at*0.6))] : 0); skip = 2;
   // Äpfel entlang der Flugbahn
-  const rampApples = [0.25,0.52,0.8].map(t=>Object.assign(add('apple',lx,z-1-(net.race?racePace():speed)*t,1.5+12*t-11*t*t),{ramp,at:t}));
+  const rampApples = [0.25,0.52,0.8].map(t=>Object.assign(add('apple',lx,z-1-(sameCourse() ? coursePace(at) : speed)*t,1.5+12*t-11*t*t),{ramp,at:t}));
   // Jede zweite Rampe führt auf einen Holzsteg (im Rennen nicht kurz vor dem Ziel)
   if(at*0.6>50 && rnd()<0.5 && !((net.race || descending()) && at>(net.race ? FINISH_S : DESC_S)-140)){
-    const v = net.race ? Math.min(26,12+at*0.01) : pace();
+    const v = coursePace(at);
     if(trailLevel) return addPumpTrack(z-0.84-v*0.86-6,at,v);   // in the trail the jump leads to a pump track instead of the plank deck
     const len = Math.ceil((v*0.86+25)/4)*4, start = 9.84;   // Absprung bei 0.84, Steg beginnt 9 danach
     const dk = addDeck(lx,z-start,len,on('narrow') && rnd()<0.4);   // später auch schmale Stege: nur 1 m breit
@@ -417,7 +434,7 @@ function addRamp(z,lx,at){
     for(let d=v*0.86+4; d<len+6; d+=3.5) { const ap = add('apple',lx,z-0.84-d,DECK_H+0.9); ap.high = true; ap.g.userData.blob.position.y = 0.03-0.9; }
     if(on('flock')) for(let e=v*0.86+9; e<len-5; e+=13+rnd()*6){ if(rnd()<0.7){ const h = add(rnd()<0.25 ? 'rooster' : 'hen',lx,z-start-e,DECK_H); h.base = DECK_H; h.amb = true; h.g.scale.setScalar(1.3); { const pm = new THREE.Mesh(ballG,henRingMat); pm.scale.set(1.5,0.03,1.5); pm.position.y = 0.05; pm.renderOrder = 0; h.g.add(pm); } } }   // hens up on the deck: jump them
     deckLane = lx; deckEnd = at+start+len+16; skip = 0;
-  } else { const lm = add('landmark',lx,z-0.84-(net.race?racePace():speed)*0.86-1.5,0.001); lm.amb = true; }   // landing zone marker on the ground
+  } else { const lm = add('landmark',lx,z-0.84-(sameCourse() ? coursePace(at) : speed)*0.86-1.5,0.001); lm.amb = true; }   // landing zone marker on the ground
 }
 function addDeck(lx,z,len,narrow){
   const key = 'deck'+len+(narrow?'n':''), W = narrow ? 1.1 : 2.4, R = narrow ? 0.6 : 1.15;

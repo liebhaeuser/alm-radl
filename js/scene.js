@@ -122,8 +122,11 @@ class Mat{
     this.opacity = p.opacity ?? 1; this.depthWrite = p.depthWrite ?? true; this.fog = p.fog ?? true; this.side = p.side || 0; this.alphaMap = p.alphaMap || null;
     this.polygonOffset = !!p.polygonOffset; this.unlit = unlit; this.bend = false; this.road = null;
   }
-  clone(){ const m = new Mat({},this.unlit); Object.assign(m,this); m.color = new Col(); Object.assign(m.color,this.color); m.bm = null; return m; }
-  dispose(){ if(this.bm){ this.bm.dispose(); this.bm = null; } }
+  clone(){ const m = new Mat({},this.unlit); Object.assign(m,this); m.color = new Col(); Object.assign(m.color,this.color); m.bm = null; m.uid = 0; m.srcs = null; return m; }
+  dispose(){   // also frees the hidden source meshes made for this material (call it after the objects were removed)
+    for(const [g,key,src] of this.srcs||[]){ g.bsrcs.delete(key); if(src===g.bsrc){ src.material = null; src.setEnabled(false); g.bsrcTaken = false; } else src.dispose(); }
+    this.srcs = null;
+    if(this.bm){ this.bm.dispose(); this.bm = null; } }
 }
 class CanvasTexture{
   constructor(image){ this.image = image; this.repeat = {x:1,y:1,set(x,y){ this.x = x; this.y = y; }}; this.offset = {x:0,y:0}; this.wrapS = this.wrapT = 0; this.anisotropy = 1; }
