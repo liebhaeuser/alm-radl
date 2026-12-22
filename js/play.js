@@ -189,13 +189,13 @@ function update(dt){
     const p = t.g.position;
     if(p.z>=-0.4 && p.z-(t.len||LOGLEN)<=0.4){
       if(Math.abs(p.x-x)<0.45-0.06*rainLevel && y>=0.3){ onLog = true; t.rode = true; x += (p.x-x)*Math.min(1,dt*3*(1-0.6*rainLevel)); }   // the log gently pulls you to its middle
-      else if(Math.abs(p.x-x)<0.6 && y<0.3 && !t.rode && !t.hit && safe===0){ t.hit = true; hurt(); }   // riding straight into the log without jumping
+      else if(Math.abs(p.x-x)<0.6 && y<0.3 && !t.rode && !t.hit && safe===0){ t.hit = true; lastHit = t.kind; hurt(); }   // riding straight into the log without jumping
     } else if(t.rode && !t.paid && p.z-(t.len||LOGLEN)>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); mp('log',1); SFX.trick(); }
   }
   for(const t of things) if(t.kind==='brook' && Math.abs(t.g.position.z)<0.95 && Math.abs(x-t.bx)>t.hw && y<0.3 && safe===0) hurt();   // into the brook beside the bridge
   if(onLog && floorY<LOGH) floorY = LOGH;
   logWob += ((onLog?1:0)-logWob)*Math.min(1,dt*6);
-  if(fellOff && safe===0){ hurt(); wasNarrow = false; }   // vom schmalen Steg gerutscht
+  if(fellOff && safe===0){ lastHit = 'narrow'; hurt(); wasNarrow = false; }   // vom schmalen Steg gerutscht
   wasNarrow = onNarrow;
   let bump = 0;
   for(const t of things) if(t.kind==='brook'){ const bz = t.g.position.z*BR_L/(t.bl||BR_L); if(Math.abs(bz)<BR_L/2) bump = Math.max(bump,brH(bz)); }
@@ -328,7 +328,7 @@ function update(dt){
         if(t.flee>0) t.flee -= dt;
         let want = t.road ? (d<50 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
         if(t.vo || t.hideT>0 || t.flee>0) want = 0;
-        if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
+        if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ lastHit = t.kind; hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
         t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
         if(t.mk>0.5) t.seen = true;
         if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }

@@ -166,27 +166,45 @@ function bind(conn){
     if(net!==me || (me.conn!==conn && linked())) return conn.close();
     me.conn = conn; clearTimeout(me.timer); me.heard = performance.now();
     screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${net.test ? TEST_FINISH : FINISH} m schafft, gewinnt. Los geht's, sobald beide bereit sind.`);
-    note(''); labels('Bereit'); view('ready');
+    note(''); labels('Bereit'); view('ready'); send({t:'hi',c:COURSE});
   });
   conn.on('data',m=>{ if(net===me && me.conn===conn) receive(m); });
   conn.on('close',()=>{ if(net===me && me.conn===conn) lost(); });
 }
+// Fingerprint of the code that builds the course and sets the race pace: two phones with different game versions would ride different courses.
+// Made from the source text, so nobody has to remember to raise a number.
+const COURSE = (()=>{ let h = 7; const src = [seeded,newCast,activeKinds,coursePace,racePace,fill,powBlocked,on,gate,spawnRow,spawnRow0,add,addSeesaw,addFlock,addTractor,addMilk,addGame,addWalker,addBrook,addStone,addLogBridge,addRamp,addDeck,JSON.stringify([FEATS,MOVERS,LOGLEN])].join('\n');
+  for(let i=0;i<src.length;i++) h = Math.imul(h^src.charCodeAt(i),16777619); return h>>>0; })();
+function versionClash(){
+  const me = net; if(me.clash) return; me.clash = true; $('touch').hidden = true;
+  const text = 'Auf den zwei Handys laufen verschiedene Spielversionen. Bitte auf beiden das Spiel schließen, neu öffnen und „Aktualisieren“ tippen.'; note(text);
+  setTimeout(()=>{ if(net===me){ leave(); lobby(); note(text); } },800);   // a moment later, so that our own greeting still reaches the other phone
+}
 function lost(){
   if(!net.conn) return;
   log('Verbindung beendet oder 10 s nichts gehört');
+  if(net.clash) return;
+  if(net.race && net.otherTime){   // the other time is known: keep the result card, or let the rider finish the race
+    const old = net; net = {race:true,gone:true,opp:old.opp,myTime:old.myTime,otherTime:old.otherTime};
+    clearTimeout(old.timer); old.conn.close(); old.peer?.destroy();
+    if(net.myTime) goneNote();
+    return;
+  }
   const done = net.myTime;
   leave(); lobby();
   note(done ? `Der Mitspieler ist weg. Deine Zeit: ${seconds(done)}.` : 'Die Verbindung zum Mitspieler ist abgebrochen.');
 }
+function goneNote(){ $('touch').hidden = true; note('Der Mitspieler ist weg.'); }   // no rematch possible, the result stays
 function receive(m){
   net.heard = performance.now();
+  if(net.clash || (['hi','ready','start'].includes(m?.t) && m.c!==COURSE)) return versionClash();
   if(m?.t==='ready'){ net.otherReady = true; if(!net.ready) note('Dein Mitspieler ist bereit.'); maybeStart(); }
   else if(m?.t==='start' && !net.host) beginRace(m.seed|0,!!m.girl,m.fin===TEST_FINISH ? TEST_FINISH : 600);
   else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,v:+m.v||0,at:performance.now(),d:!!m.d,w:!!m.w};
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
 function getReady(){
-  net.ready = true; send({t:'ready'});
+  net.ready = true; send({t:'ready',c:COURSE});
   $('touch').hidden = true; note('Warte auf den Mitspieler …');
   maybeStart();
 }
@@ -195,7 +213,7 @@ function maybeStart(){
   const seed = Math.floor(Math.random()*1e9);
   const me = Math.random()<0.5;   // der Mitspieler fährt immer als das andere
   const fin = net.test ? TEST_FINISH : 600;
-  send({t:'start',seed,girl:!me,fin}); beginRace(seed,me,fin);
+  send({t:'start',c:COURSE,seed,girl:!me,fin}); beginRace(seed,me,fin);
 }
 function beginRace(seed,isGirl,fin=600){
   setFinish(fin);
@@ -219,7 +237,7 @@ function result(){
   const a = net.myTime, b = net.otherTime, tie = Math.abs(a-b)<0.05;
   if(a<b){ SFX.win(); SFX.cheer(); }
   screenText(tie?'Unentschieden!':a<b?'Gewonnen! 🏆':'Knapp daneben',`Du: ${seconds(a)} · Mitspieler: ${seconds(b)} · 🍎 ${apples}`);
-  note(net.otherReady?'Dein Mitspieler will eine Revanche.':''); labels('Revanche'); view('ready');
+  note(net.otherReady?'Dein Mitspieler will eine Revanche.':''); labels('Revanche'); view('ready'); if(net.gone) goneNote();
 }
 
 // Gegner: halb durchsichtiges Radl
