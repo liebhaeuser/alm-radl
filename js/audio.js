@@ -55,6 +55,7 @@ const SFX = {
     const now = performance.now(); appleChain = now-appleAt<1100 ? Math.min(appleChain+1,PENTA.length-1) : 0; appleAt = now;
     const f = 784*Math.pow(2,PENTA[appleChain]/12); tone(f,0.16,{type:'triangle',vol:0.1,verb:0.2}); tone(f*2,0.2,{vol:0.045,delay:0.045,verb:0.3});
   },
+  whoosh(){ noise(0.2,{vol:0.1,freq:600,to:2600,type:'bandpass',q:1.1,verb:0.1}); },
   crash(){ tone(150,0.34,{to:42,vol:0.26}); noise(0.38,{vol:0.28,freq:1800,to:300}); noise(0.12,{vol:0.2,freq:3500,delay:0.06,type:'highpass'}); },
   splash(){ noise(0.35,{vol:0.2,freq:1200,to:3800,type:'bandpass',q:0.9,verb:0.15}); noise(0.18,{vol:0.1,freq:5000,delay:0.08,type:'highpass'}); },
   trick(){ [0,4,7,12].forEach((s,i)=>{ const f = 523*Math.pow(2,s/12); tone(f,0.2,{type:'triangle',vol:0.085,delay:i*0.065,verb:0.25}); }); bell(1568,0.04,0.2,0.6); },
@@ -117,7 +118,7 @@ setMute(muted);
 function hurt(){
   if(shield>0){ shieldHits--; safe = 1.2; shieldFlash = 0.5; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
   SFX.crash(); dustAt(x,y,10,0.9);
-  if(!net.race){ lives--; hurtN++; serie = 0; }   // im Rennen kostet ein Sturz nur Zeit
+  if(!net.race){ lives--; hurtN++; serie = Math.max(0,(serieMult()-2)*3); }   // a fall costs one step of the series, not all of it   // im Rennen kostet ein Sturz nur Zeit
   if(lives===0 && rescueOn()){   // stages 1-3: the ride does not end, the bike is repaired and goes on
     helps++; lives = 2; safe = 4; stumble = 1.8; stopWheelie(false); pop('🔧 Panne geflickt – weiter geht’s!',1700); bell(1047,0.06,0.25,0.7); bell(1319,0.05,0.4,0.8);
     if(pkWob && cargoN>0 && tierK()>0) pkDrop();

@@ -13,8 +13,9 @@ const serieMult = () => 1+Math.min(4,Math.floor(serie/3));
 const runPoints = () => Math.floor((dist-startAt)/5)+applePts+points;
 function addSerie(n,label){ if(net.race) return; const m0 = serieMult(); serie += n; const m = serieMult(); if(label) pop(label+(m>1 ? ' · Serie ×'+m : ''),700); if(m>m0){ SFX.trick(); pop('🔥 Serie ×'+m+'! Äpfel zählen mehr',1300); } }
 let runBase = 0;   // tricks already unlocked when the run began: a run unlocks at most one new trick
-const unlocked = k => { const i = TRICKS.findIndex(t=>t[0]===k); return i<=runBase && saved+runPoints() >= TRICKS[i][2]; };
+const unlocked = k => { if(net.race) return true; const i = TRICKS.findIndex(t=>t[0]===k); return i<=runBase && saved+runPoints() >= TRICKS[i][2]; };
 function checkUnlock(){
+  if(net.race) return;   // in races every trick is free anyway
   const n = Math.min(runBase+1,TRICKS.filter(t=>saved+runPoints()>=t[2]).length);
   if(n>shown){ if(state==='run'){ pop('Neuer Trick: '+TRICKS[n-1][1]+'! '+TRICKHOW[TRICKS[n-1][0]],3800); SFX.trick(); } shown = n; }
 }
@@ -272,9 +273,9 @@ function spawnRow(z,at){   // the same obstacle never comes twice in direct succ
   }
   if(!net.race){   // animal token: a few per run, only for animals that were seen but are not unlocked yet (3 tokens unlock an animal)
     const tr = rnd(), tp = rnd(), seen = BOOK.filter(b=>b.id.startsWith('f_') ? bookSeen.has(b.id) && (bookStars()[b.id]||0)<3 : plantSeen.has(b.id) && !bookSeen.has(b.id) && (bookStars()[b.id]||0)<3 && ZONEFLORA_ALL.some((l,n)=>l.includes(b.id) && floraOn(n)));
-    if(seen.length && tokenN<4 && at-lastTokenAt>(tokenN ? 260 : 120) && at*0.6/PROG>12 && tr<(tokenN ? 0.08 : 0.3)){
+    if(seen.length && tokenN<4 && (!wishOpen() || tokenN-wishN<2 || (wishN<2 && seen.some(b=>b.id===wish))) && at-lastTokenAt>(tokenN ? 260 : 120) && at*0.6/PROG>12 && tr<(tokenN ? 0.08 : 0.3)){
       const fl = (trailLevel ? [-0.9,0,0.9] : lanes3).filter(lx=>!powBlocked(lx,z-3,null));
-      if(fl.length){ const an = seen[Math.floor(tp*seen.length)], st = bookStars()[an.id]||0, th = add('token',fl[Math.floor(tp*7.13*fl.length)%fl.length],z-3,1.0,Math.min(3,st+1)+4*BOOK.indexOf(an)); th.animal = an.id; lastTokenAt = at; tokenN++; }
+      if(fl.length){ const wb = wishN<2 && seen.find(b=>b.id===wish), an = wb || seen[Math.floor(tp*seen.length)]; if(wb) wishN++; const st = bookStars()[an.id]||0, th = add('token',fl[Math.floor(tp*7.13*fl.length)%fl.length],z-3,1.0,Math.min(3,st+1)+4*BOOK.indexOf(an)); th.animal = an.id; lastTokenAt = at; tokenN++; }
     }
   }
   if(at*0.6/PROG>20 && rnd()<0.04){   // edelweiss: a bonus flower floating in a free lane
@@ -299,7 +300,7 @@ function addPerch(z,d){   // chamois, ibex or capercaillie rest on a boulder bes
 }
 function spawnRow0(z,at){
   curRide = at*0.6;
-  const dist = at*0.6/PROG+tierK()*100; curDist = dist;
+  const dist = at*0.6/PROG+tierK()*100*(descending() ? Math.min(1,at*0.6/750) : 1); curDist = dist;
   if(at*0.6<40) return;   // the first 40 m stay free: time to read the hint
   if(descending() && HUT_D.some(d=>Math.abs(at*0.6-d)<9)) return;   // keep the road in front of a hut free   // difficulty by stretched distance: new things arrive about 2.5x later than the real metres
   const lanes = trailLevel ? [-0.9,0,0.9] : lanes3, hard = Math.min(dist/1200,1)*(helpOn ? 0.6 : 1);
@@ -317,7 +318,7 @@ function spawnRow0(z,at){
   if(!trailLevel && dist>8 && rnd()<0.03) addAmbient(z);
   if(!trailLevel && !net.race && dist>8 && Math.random()<0.022) addPerch(z,descending() ? at*0.6 : 0);
   if(!trailLevel && dist>5 && rnd()<0.035 && gate('marmot') && zoneOk('marmot')){ const sd = rnd()<0.5 ? -1 : 1, th = add('marmot',sd*(5.3+rnd()*1.4),z); th.amb = true; th.g.rotation.y = -sd*0.5; }
-  if(at>400 && at%650>=540){   // rest phase: roughly 10 s of calm after every 45 s or so, only some apples
+  if(descending() ? HUT_D.some(d=>at*0.6>d && at*0.6<d+50) : at>400 && at%650>=540){   // rest phase: roughly 10 s of calm after every 45 s or so, only some apples
     if(rnd()<0.3) for(let k=0,n=4+Math.floor(rnd()*3);k<n;k++) add('apple',lanes[free],z+4.5-k*1.2,0.9);
     return;
   }
@@ -333,15 +334,15 @@ function spawnRow0(z,at){
   if(!trailLevel && dist>40 && rnd()<0.045 && gate('marmot') && zoneOk('marmot') && (!descending() || [1,3].includes(secAt(at*0.6)))){ const th = add('marmot',lanes[Math.floor(rnd()*3)],z); th.road = true; if(rnd()<0.4) rnd(); return; }   // marmots only peek out of their hole, they no longer run over the meadow
    // a marmot peeks out of its burrow in the middle of the path: dodge or jump
   if(onx('stone','stone') && rnd()<0.08) return addStone(lanes[Math.floor(rnd()*3)],z);   // allein in seiner Reihe
-  let low = false;
-  if(onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
-  else if(onx('tree','tree') && rnd()<0.14){ add('tree',0,z); low = true; }
+  let low = false; const last = descending() && at*0.6>DESC-40;   // the last 40 m stay free of obstacles across the whole road
+  if(!last && onx('ditch','ditch') && rnd()<0.14) add('ditch',0,z);
+  else if(!last && onx('tree','tree') && rnd()<0.14){ add('tree',0,z); low = true; }
   else if(descending() && secAt(at*0.6)===2 && onx('tractor','tractor') && rnd()<0.08) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // village road: tractor
   else if(dist>40 && rnd()<0.18) addWalker(z,dist);
   else if(onx('flock','hen') && rnd()<0.1) addFlock(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // Hühner mit Hahn
   else if(onx('seesaw','seesaw') && rnd()<0.09) addSeesaw(z,lanes[Math.floor(rnd()*3)]);
   else if(onx('game','hunter') && rnd()<0.07) addGame(z,dist);
-  else if(onx('gate','gate') && rnd()<0.07){ add('gate',0,z); [0.9,1.4,0.9].forEach((h,i)=>add('apple',0,z+2.6-i*2.6,h)); }   // cattle grid to jump over
+  else if(!last && onx('gate','gate') && rnd()<0.07){ add('gate',0,z); [0.9,1.4,0.9].forEach((h,i)=>add('apple',0,z+2.6-i*2.6,h)); }   // cattle grid to jump over
   else if(onx('logbridge','logbridge') && rnd()<0.07) addLogBridge(z);
   else if(onx('brook','brook') && rnd()<0.07) addBrook(z,lanes,false,at);   // a stream with a log across
   else if(onx('tractor','tractor') && rnd()<0.1) addTractor(z,lanes[(free+1+Math.floor(rnd()*2))%3],dist);   // fährt langsam vor einem her, man überholt

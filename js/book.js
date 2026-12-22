@@ -51,6 +51,15 @@ function bookStars(){   // cached in memory (works without localStorage); values
   }
   return starsMem;
 }
+// "Ich suche": one entry can be chosen; two of the up to four marks of a ride then belong to it
+let wish = '', wishN = 0; try{ wish = localStorage.getItem('almradl-wish')||''; }catch{}
+const wishDone = id => id.startsWith('f_') ? (bookStars()[id]||0)>=3 : bookSeen.has(id);
+const wishOpen = () => !!wish && BOOK.some(b=>b.id===wish) && !wishDone(wish);
+function wishSet(id){ wish = id; try{ localStorage.setItem('almradl-wish',id); }catch{} }
+function wishNext(){   // entry is full: go on with the one that has the most marks
+  const c = BOOK.filter(b=>!wishDone(b.id) && (bookSeen.has(b.id) || plantSeen.has(b.id))).sort((a,b)=>(bookStars()[b.id]||0)-(bookStars()[a.id]||0)); wishSet(c.length ? c[0].id : '');
+}
+const wishLine = () => wishOpen() ? `🔍 Gesucht: ${BOOK.find(b=>b.id===wish).n} ${bookStars()[wish]||0}/3` : '';
 function bookSaveStars(){ try{ localStorage.setItem('almradl-stars',JSON.stringify(starsMem)); }catch{} }
 let plantSeen = new Set(); try{ plantSeen = new Set(JSON.parse(localStorage.getItem('almradl-plseen')||'[]')); }catch{}
 function plantSee(ids){   // plants become collectable once you have ridden through their zone; three marks fill the book entry
@@ -102,7 +111,7 @@ function bookRender(){
   const row = b => { const an = isAn(b), stn = an ? (sts[b.id]||0) : (bookSeen.has(b.id) ? 3 : (sts[b.id]||0)), seenB = bookSeen.has(b.id) || stn>0 || (!an && plantSeen.has(b.id)), got = an ? stn>=3 : bookSeen.has(b.id), ic = '<img class="mi" src="'+iconSrc(b.id)+'" alt="">', nu = bookNew.has(b.id) ? '<span class="nw">NEU</span>' : '';
     if(seenB && !got){   // in progress: stamp slots show the picture of every mark collected so far, the missing ones are grey outlines
       const slots = '<span class="slots">'+[0,1,2].map(i=>'<span class="mk'+(i<stn ? ' on' : '')+'"><img src="'+iconSrc(b.id)+'" alt=""></span>').join('')+'</span>';
-      return '<div class="bk part"><span class="ic">'+ic+'</span><span><b>'+b.n+nu+' <span class="st">'+'★'.repeat(stn)+'<i>'+'★'.repeat(3-stn)+'</i></span></b>'+slots+'<small>'+(an ? 'Gesehen! Fahre durch die Marken mit dem Bild von '+b.n+' – 3 füllen den Eintrag ('+stn+'/3).' : 'Gesehen! Die Marken liegen in der Zone „'+BOOKZONE[b.z]+'“ – 3 füllen den Eintrag ('+stn+'/3).')+'</small></span></div>'; }
+      return '<div class="bk part"><span class="ic">'+ic+'</span><span><b>'+b.n+nu+' <span class="st">'+'★'.repeat(stn)+'<i>'+'★'.repeat(3-stn)+'</i></span></b>'+slots+'<small>'+(an ? 'Gesehen! Fahre durch die Marken mit dem Bild von '+b.n+' – 3 füllen den Eintrag ('+stn+'/3).' : 'Gesehen! Die Marken liegen in der Zone „'+BOOKZONE[b.z]+'“ – 3 füllen den Eintrag ('+stn+'/3).')+'</small><button class="wish'+(wish===b.id ? ' on' : '')+'" data-id="'+b.id+'" aria-pressed="'+(wish===b.id)+'">'+(wish===b.id ? '🔍 Wird gesucht' : 'Das suche ich')+'</button></span></div>'; }
     if(!got){ const hint = an ? (b.req && b.req>wins ? 'Noch nicht gesehen – taucht nach '+b.req+(b.req===1 ? ' erreichtem Ziel' : ' erreichten Zielen')+' auf.' : 'Noch nicht gesehen – fahr weiter!') : (b.how || 'Wächst in der Zone „'+BOOKZONE[b.z]+'“ – fahr beim Runterfahren hindurch.');
       return '<div class="bk lock"><span class="ic">'+ic.replace('class="mi"','class="mi sil"')+'</span><span><b>???</b><small>'+hint+'</small></span></div>'; }
     const im = BOOKIMG[b.id], file = im && im[0];
@@ -114,4 +123,5 @@ function bookRender(){
   document.getElementById('bookcnt').innerHTML = '🐾 Tiere <b>'+aDone+'/'+fa.length+'</b>'+(aSeen>0 ? ' (+'+aSeen+' gesehen)' : '')+' · 🌼 Pflanzen <b>'+pDone+'/'+fl.length+'</b>'+(pSeen>0 ? ' (+'+pSeen+' gesehen)' : '');
   document.getElementById('booklist').innerHTML = '<h3 class="bkh">Tiere</h3>'+fa.map(row).join('')+'<h3 class="bkh">Pflanzen</h3>'+fl.map(row).join('');
   bookNew.clear(); bookNewSave(); bookBtn();
+  document.querySelectorAll('#booklist .wish').forEach(e=>{ e.onclick = ()=>{ wishSet(wish===e.dataset.id ? '' : e.dataset.id); document.querySelectorAll('#booklist .wish').forEach(o=>{ const on = o.dataset.id===wish; o.classList.toggle('on',on); o.setAttribute('aria-pressed',on); o.textContent = on ? '🔍 Wird gesucht' : 'Das suche ich'; }); }; });
 }

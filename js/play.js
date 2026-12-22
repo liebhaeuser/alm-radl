@@ -10,6 +10,7 @@ function rampAhead(){
     return t.used ? t.flew && wait>-0.1 : wait<0.4;
   });
 }
+let sloppy = false, trickSum = 0, trickAt = -9, landT = 0, wobT = 0;   // landing after a trick
 function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; }
 // Tricks: Wheelie zählt 20 Punkte pro Sekunde und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
@@ -166,7 +167,7 @@ addEventListener('keyup',e=>keys[e.key]=false);
 function update(dt){
   // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
   time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(stumble>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK)*(1+0.12*pumpK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(stumble>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK)*(1+0.12*pumpK)*(landT>0 ? 1.15 : 1) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
@@ -249,12 +250,20 @@ function update(dt){
   }
   // rolling off an elevated surface (deck, tanker) is not a jump: no trick time, so a spin needs a real jump from up there
   wasHigh = floorY>=DECK_H-0.1;
-  if(big && vy<=0 && y<=floorY+0.001) big = false;
+  if(big && vy<=0 && y<=floorY+0.001){   // landing after a trick jump: finished in time = clean, still turning = wobbly
+    big = false; const open = flip>=0 || free>=0 || spinT>=0;
+    if(open){ sloppy = true; wobT = 0.4; SFX.clack(); }
+    else if(trickSum>0 && time-trickAt>=0.12){ const b = Math.round(trickSum*0.25); points += b; landT = 0.8; SFX.boost(); dustAt(x,y,8,0.7); pop('Sauber gelandet! +'+b); }
+    trickSum = 0;
+  }
+  landT = Math.max(0,landT-dt); wobT = Math.max(0,wobT-dt);
+  if(flip<0 && free<0 && spinT<0 && !big) sloppy = false;
+  const trickPay = (n,label)=>{ const v = sloppy ? n/2 : n; points += v; trickSum += sloppy ? 0 : v; trickAt = time; pop(label+' +'+v+(sloppy ? ' · wackelig' : '')); };
   if(wheelie) held += dt;
   if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1;
-    SFX.trick(); if(flipDir>0){ points += 150; pop('Rückwärtssalto +150'); } else { points += 100; pop('Salto +100'); } trickDone(); }
-  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); SFX.trick(); trickDone(); }
-  if(spinT>=0 && (spinT += dt*(big?1:2.5))>=0.7){ spinT = -1; points += 80; pop('Drehung +80'); SFX.trick(); trickDone(); }
+    SFX.trick(); if(flipDir>0) trickPay(150,'Rückwärtssalto'); else trickPay(100,'Salto'); trickDone(); }
+  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; trickPay(50,'Freihändig'); SFX.trick(); trickDone(); }
+  if(spinT>=0 && (spinT += dt*(big?1:2.5))>=0.7){ spinT = -1; trickPay(80,'Drehung'); SFX.trick(); trickDone(); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt); stumble = Math.max(0,stumble-dt);
   if(y<=floorY+0.001) lastGround = time;
@@ -349,7 +358,7 @@ function update(dt){
       if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){
         gone = true; points += 25; SFX.trick(); photoFlash();
         const bk = BOOK.find(b=>b.id===t.animal), sts = bookStars(), n0 = sts[t.animal]||0, n = Math.min(3,n0+1); sts[t.animal] = n; bookSaveStars(); if(t.animal.startsWith('f_') || n>=3) bookAdd([t.animal]);
-        pop(n>=3 ? '🎉 '+bk.n+' ist im Buch! +25' : (bk.e||'🌼')+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3 && n0<3) SFX.win(); bookBtn();
+        pop(n>=3 ? '🎉 '+bk.n+' ist im Buch! +25' : (bk.e||'🌼')+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3 && n0<3) SFX.win(); if(n>=3 && t.animal===wish) wishNext(); bookBtn();
       }
     } else if(t.kind==='edel'){
       t.g.rotation.y += dt*2.2; if(!t.mag) p.y = 1.0;
@@ -375,9 +384,10 @@ function update(dt){
     } else {
       const k = KINDS[t.kind], eh = t.kind==='milk' ? 0.6 : (shoesT>0 && k.h>=1.5 && k.h<5 && !k.duck) ? 1.2 : k.h;   // milk tanker: anyone who arrives at about knee height or higher steps up onto it, no damage   // with the spring shoes big things (cow, bull, hay, hiker, tractor) can be jumped over
       const turned = t.vz && !k.long, sw = turned ? k.d : k.w, sd = turned ? k.w : k.d, dz = t.dz||0;   // quer oder längs zum Weg
+      if(!net.race && !t.cc && p.z<0 && p.z>-32 && !t.amb && !NOT_OBST.has(t.kind) && !k.duck && Math.abs(p.x-x)<sw+0.25) t.cl = time;   // still on a collision course
       if(!net.race && !t.cc && p.z>0.5 && !t.amb && !NOT_OBST.has(t.kind) && !k.duck && state==='run'){   // passed the rider: how close was it?
         t.cc = true; const gap = Math.abs(p.x-x)-sw;
-        if(safe===0 && gap>=0.25 && gap<0.75 && y<eh*0.6 && k.h>=0.45){ addSerie(2,'Knapp!'); }
+        if(safe===0 && y<eh*0.6 && k.h>=0.45 && ((gap>=0.25 && gap<0.75) || (gap>=0.25 && time-(t.cl??-9)<=0.7))){ SFX.whoosh(); dustAt(x,0,3,0.4); addSerie(2,'Knapp!'); }   // close by, or dodged in the last 0.7 s
         else if(safe===0 && gap<0.25 && y>=eh && k.h>=0.45){ addSerie(1,'Drüber!'); }
       }
       if(t.kind==='root' && !t.hit && p.z>-0.3){   // roots only jolt, they never hurt
@@ -417,7 +427,7 @@ function update(dt){
     leanS += (clamp(-vx*0.032,-0.45,0.45)-leanS)*Math.min(1,dt*7.5);
     steerYaw += (-clamp(Math.atan2(vx,speed*3),-0.3,0.3)-steerYaw)*Math.min(1,dt*9); }
   bermLean += (-bermSide*bermK*0.35-bermLean)*Math.min(1,dt*6);
-  bike.rotation.z = leanS + bermLean - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
+  bike.rotation.z = leanS + bermLean - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob + Math.sin(time*28)*0.5*wobT;   // balancing sway on the log
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = stumble===0 || Math.floor(stumble*10)%2===0;
   hud();
@@ -444,7 +454,7 @@ function update(dt){
       badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
       lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
       chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
-      subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', nextTrick().trim()],
+      subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), nextTrick().trim()],
       tip: FACTS[wins%FACTS.length]}));
     { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
   }
@@ -462,7 +472,7 @@ function update(dt){
       lead: lastHit ? 'Gestürzt über: '+(HITNAME[lastHit]||lastHit) : '',
       chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte']].concat(descending() ? [['📦',pkDel+'/'+pkMax,'zugestellt']] : []),
       goal: descending() ? (nh ? `Nächste Almhütte in ${nh-m} m (gibt ein Herz zurück)` : `Nur noch ${DESC-m} m bis ins Tal!`) : trailLevel ? `Ziel bei ${TRAIL_D} m – noch ${Math.max(0,TRAIL_D-m)} m` : `Schaffst du mehr als ${best} m?`,
-      subs: [nextTrick().trim()],
+      subs: [nextTrick().trim(), wishLine()],
       tip: TIPS[lastHit] || FACTS[(played0+wins)%FACTS.length]}));
     $('touch').textContent = 'Nochmal';
     resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; $('resume').classList.toggle('show',canResume);
@@ -476,7 +486,7 @@ function update(dt){
       badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
       lead: `${TRAIL_D} m geschafft · Trail-Ziel ${trailWins}`,
       chips: [['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
-      subs: [`gesamt ${saved} Punkte`],
+      subs: [`gesamt ${saved} Punkte`, wishLine()],
       tip: FACTS[(trailWins+wins)%FACTS.length]}));
     $('touch').textContent = 'Nochmal'; $('resume').classList.remove('show');
   }

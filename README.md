@@ -21,7 +21,7 @@ Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahr
 - Im hohen Rampensprung nach unten wischen: freihändig (+50)
 - Im hohen Rampensprung zweimal nach unten wischen: Rückwärtssalto (+150)
 
-Trickpunkte beeinflussen das Rennen zu zweit nicht.
+Fertig vor dem Aufsetzen = saubere Landung (+25 % Punkte, 0,8 s lang 15 % mehr Tempo), sonst wackelig (halbe Punkte). In Rennen sind alle Tricks frei; dort zählt nur das Tempo der sauberen Landung.
 
 ## Rampen und Holzstege
 Kurz vor der Rampenkante nach oben wischen (oder tippen), sonst gibt es nur einen kleinen Hopser. Mit dem hohen Sprung landet man bei manchen Rampen auf einem Holzsteg.

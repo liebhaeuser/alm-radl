@@ -127,10 +127,13 @@ function walk(t,dt){
   t.figure.position.y = moving && t.limbs.length ? Math.abs(Math.cos(t.walked*t.limbs[0].userData.rate))*0.035 : 0;
 }
 // Reihen bis zum Sichtende auffüllen
+// Distance between two rows in seconds of riding: each stage of the descent gets denser, from a calm start to the finale before the valley.
+// Never under 0.8 s, because a jump takes 0.77 s.
+const rowGap = at => !descending() ? 0.95 : Math.max(0.8,[1.08,0.98,0.9,0.82][Math.min(3,Math.floor(at*0.6/500))]*(tierK()>=7 ? 0.9 : 1));
 function fill(){
   while(nextAt-s<=90){
     if((!net.race && !descending()) || nextAt<(net.race ? FINISH_S : DESC_S)-25) spawnRow(-(nextAt-s),nextAt);
-    nextAt += (trailLevel ? 0.75 : 1)*Math.max(15,coursePace(nextAt)*0.95)*(descending() && tierK()>=7 ? 0.88 : 1);
+    nextAt += (trailLevel ? 0.75 : 1)*Math.max(15,coursePace(nextAt)*rowGap(nextAt));
   }
 }
 // Immer wieder ein neuer Abschnitt: Kurve, Anstieg, Gefälle oder gerade
@@ -169,8 +172,8 @@ function reset(seed){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  lastTokenAt = -9999; tokenN = 0; sightedRun = false; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && !daily && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
-  helps = 0; pulseTxt = ''; popFree = 0; popCur = null; lastHit = ''; dist = apples = x = y = vy = safe = stumble = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
+  lastTokenAt = -9999; tokenN = wishN = 0; sightedRun = false; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && !daily && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  sloppy = false; trickSum = landT = wobT = 0; helps = 0; pulseTxt = ''; popFree = 0; popCur = null; lastHit = ''; dist = apples = x = y = vy = safe = stumble = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
   pumpK = pumpHints = 0;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = leanS = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
