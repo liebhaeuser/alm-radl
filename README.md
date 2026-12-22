@@ -16,7 +16,7 @@ Die Töne werden im Browser erzeugt (keine Audiodateien). Mit 🔊 oben rechts s
 Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahren immer beide verschieden.
 
 ## Tricks
-- Wheelie: 20 Punkte pro Sekunde, gutgeschrieben beim Absetzen per Wisch; bei einem Sturz sind sie weg
+- Wheelie: 6 Punkte pro Sekunde (höchstens 60), gutgeschrieben beim Absetzen per Wisch; bei einem Sturz sind sie weg
 - Im hohen Rampensprung nach oben wischen: Salto vorwärts (+100)
 - Im hohen Rampensprung nach unten wischen: freihändig (+50)
 - Im hohen Rampensprung zweimal nach unten wischen: Rückwärtssalto (+150)
@@ -50,7 +50,7 @@ Jede Fahrt würfelt neu aus, welche Tiere, Fahrzeuge, Leute und Hindernisse übe
 Im Menü wählt man „Alm“ (Wiesenweg) oder „Trail“. Der Trail ist ein Waldweg mit engeren Kurven, ohne Ducken und mit mehr Sprüngen (Wurzeln, Felsen, Rampen, Gräben, Holzstamm über einem Bach). Jedes Level hat seine eigene Bestweite.
 
 ## Tricks freischalten
-Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesammelt) nach und nach frei: Wheelie 60, Freihändig 200, Salto 500, Rückwärtssalto 1000. Die Erklärung steht auf `tricks.html` (aus dem Menü verlinkt).
+Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesammelt) nach und nach frei: Wheelie 100, Freihändig 500, Drehung 1200, Salto 2500, Rückwärtssalto 5000. Die Erklärung steht auf `tricks.html` (aus dem Menü verlinkt).
 
 ## Wetter, Kühe und Wild
 - Kühe haben verschiedene Felle (gefleckt, Tiroler Grauvieh, braun, Pinzgauer). Der Bulle schnaubt manchmal Dampf aus den Nüstern.

@@ -95,8 +95,13 @@ function ambTick(dt,under,altK,moving,onGround){
   amb.roll.f.frequency.setTargetAtTime(350+rough*1700,t,0.2);
   amb.rain.g.gain.setTargetAtTime(go*rainLevel*(snowNow ? 0.008 : 0.045),t,0.6);
   if(!moving) return;
+  amb.going = true;
   amb.bird -= dt; if(amb.bird<=0){ amb.bird = 2.5+Math.random()*5; if(altK>0.45 && rainLevel<0.3){ const f = 2400+Math.random()*1400, n = 2+Math.floor(Math.random()*3); for(let i=0;i<n;i++) tone(f*(1+i*0.06),0.07,{to:f*(1.18-i*0.05),vol:0.018,delay:i*0.09,verb:0.2}); } }
   amb.bell -= dt; if(amb.bell<=0){ amb.bell = 4+Math.random()*6; if(altK>0.2 && altK<0.65){ const f = 520+Math.random()*80; tone(f,0.22,{type:'square',vol:0.012,lp:2200,verb:0.3}); tone(f*1.5,0.3,{type:'square',vol:0.01,delay:0.05,lp:2200,verb:0.3}); } }
+}
+function ambStop(){   // pause, result card, menu, hidden tab: wind, wheels and rain fade out
+  if(!amb.going || !audio) return; amb.going = false;
+  for(const k of ['wind','roll','rain']) amb[k].g.gain.setTargetAtTime(0,audio.currentTime,0.25);
 }
 const SVG_ON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg>', SVG_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>', SVG_PAUSE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>';
 function hush(m){
@@ -114,7 +119,7 @@ function hurt(){
   SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race){ lives--; hurtN++; serie = 0; }   // im Rennen kostet ein Sturz nur Zeit
   if(!net.race && descending() && pkWob && cargoN>0 && tierK()>0 && lives>0) pkDrop();   // a wobbling parcel also comes off in a fall (not in stage 1)
-  stopWheelie(false); safe = 1.8;
+  stopWheelie(false); safe = stumble = 1.8;   // safe: cannot be hit; stumble: slow and blinking, only after a real fall
   $('flash').animate([{opacity:matchMedia('(prefers-reduced-motion: reduce)').matches?0.12:0.45},{opacity:0}],{duration:450});
   // Android vibriert (beim letzten Herz zweimal lang); Safari am iPhone kennt das nicht
   navigator.vibrate?.(lives ? 180 : [250,100,250]);

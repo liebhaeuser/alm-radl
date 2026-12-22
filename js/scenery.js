@@ -161,7 +161,7 @@ const SURFACES = [
     g.fillStyle = '#7a5d40'; g.fillRect(122,0,12,128); })}
 ];
 const NORMAL = 4;   // the road rotates through the first four; the forest floor belongs to the trail level
-for(const f of SURFACES) f.map.repeat.set(1,60);
+for(const f of SURFACES){ f.map.repeat.set(1,60); texOf(f.map); }   // upload all surfaces now: creating one in mid-ride turned the road black for a frame
 // Der neue Belag kommt von weit vorne: alles hinter der Kante (edge) zeigt schon die zweite Textur
 const edge = {value:-1000}, nextMap = {value:SURFACES[0].map};
 const road = bendable(new THREE.MeshLambertMaterial({map:SURFACES[0].map}));

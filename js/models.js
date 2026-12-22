@@ -817,7 +817,7 @@ let loseStreak = 0, helpOn = false, graceUsed = false; try{ loseStreak = +localS
 let ditchHints = 0; try{ ditchHints = +localStorage.getItem('almradl-ditchhint')||0; }catch{}
 let duckHints = 0; try{ duckHints = +localStorage.getItem('almradl-duckhint')||0; }catch{}
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, leanS = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
-let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, duck, skip, steer = 0;
+let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, stumble = 0, duck, skip, steer = 0;
 let state = 'menu', mode = 'touch', best = 0;
 let level = 0, trailLevel = false, smax = 2.9;   // level 0 = meadow road, 1 = trail
 const bestKey = () => level ? 'almradl-best-trail' : 'almradl-best';

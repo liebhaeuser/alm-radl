@@ -128,7 +128,7 @@ async function host(tries=0,test=false){
         $('qr').innerHTML = qr.createSvgTag({cellSize:4,margin:8,scalable:true});
       }).catch(()=>{});
     });
-    peer.on('connection',c=>{ if(net!==me || me.conn) return c.on('open',()=>c.close()); bind(c); });
+    peer.on('connection',c=>{ if(net!==me || linked()) return c.on('open',()=>c.close()); bind(c); });
     peer.on('error',e=>{
       if(net!==me || me.conn) return;
       if(e.type==='unavailable-id' && tries<(test?8:3)){ peer.destroy(); if(test) note('Test: warte auf freien Platz …'); setTimeout(()=>{ if(net===me) host(tries+1,test); },test?2500:0); } else note(NO_LINK);
@@ -155,19 +155,21 @@ async function join(code,test=false,tries=0){
   }catch{ if(net===me) note(NO_LINK); }
 }
 function bind(conn){
-  const me = net; me.conn = conn;
+  const me = net;
+  if(!me.host) me.conn = conn;   // the host takes a guest only once the link is really open: a failed attempt must not block the race for the next one
+  else { note('Mitspieler meldet sich, Verbindung wird aufgebaut …'); setTimeout(()=>{ if(net===me && !linked()) note('Das hat nicht geklappt. Der Mitspieler kann es mit demselben Code nochmal versuchen.'); },15000); }
   log(me.host ? 'Mitspieler meldet sich, baue Verbindung auf' : 'baue Verbindung zum Mitspieler auf');
   watch(conn);
   conn.on('error',e=>log(`Verbindungsfehler: ${e.type||''} ${e.message}`));
   conn.on('open',()=>{
     log('VERBUNDEN'); setTimeout(()=>route(conn),500);
-    if(net!==me) return;
-    clearTimeout(me.timer); me.heard = performance.now();
+    if(net!==me || (me.conn!==conn && linked())) return conn.close();
+    me.conn = conn; clearTimeout(me.timer); me.heard = performance.now();
     screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${net.test ? TEST_FINISH : FINISH} m schafft, gewinnt. Los geht's, sobald beide bereit sind.`);
     note(''); labels('Bereit'); view('ready');
   });
-  conn.on('data',m=>{ if(net===me) receive(m); });
-  conn.on('close',()=>{ if(net===me) lost(); });
+  conn.on('data',m=>{ if(net===me && me.conn===conn) receive(m); });
+  conn.on('close',()=>{ if(net===me && me.conn===conn) lost(); });
 }
 function lost(){
   if(!net.conn) return;

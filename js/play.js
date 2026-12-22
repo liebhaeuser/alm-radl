@@ -129,7 +129,7 @@ let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('rese
 $('touch').onclick = ()=>start();
 function pause(){ if(!net.race && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren tippen.'); labels('Weiter'); } }
 $('pause').onclick = ()=> net.race ? leave() : pause();
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); else if(state==='run') keepAwake(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ pause(); ambStop(); } else if(state==='run') keepAwake(); });
 // Android back gesture (swipe in from the edge): it cannot be switched off, but during a ride it only pauses.
 // Each start or resume (a tap, so the browser keeps the entry) adds one history entry that the gesture uses up.
 let backTrap = false;
@@ -163,7 +163,7 @@ addEventListener('keyup',e=>keys[e.key]=false);
 function update(dt){
   // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
   time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(safe>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK)*(1+0.12*pumpK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(stumble>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK)*(1+0.12*pumpK) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
   const move = speed*dt;
   if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
   dist += move*0.6; s += move;
@@ -252,7 +252,7 @@ function update(dt){
   if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; points += 50; pop('Freihändig +50'); SFX.trick(); trickDone(); }
   if(spinT>=0 && (spinT += dt*(big?1:2.5))>=0.7){ spinT = -1; points += 80; pop('Drehung +80'); SFX.trick(); trickDone(); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
-  safe = Math.max(0,safe-dt);
+  safe = Math.max(0,safe-dt); stumble = Math.max(0,stumble-dt);
   if(y<=floorY+0.001) lastGround = time;
   duck = Math.max(0,duck-dt);
 
@@ -415,7 +415,7 @@ function update(dt){
   bermLean += (-bermSide*bermK*0.35-bermLean)*Math.min(1,dt*6);
   bike.rotation.z = leanS + bermLean - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob;   // balancing sway on the log
   shake = grounded ? Math.random()*under.shake : 0;
-  bike.visible = safe===0 || Math.floor(safe*10)%2===0;
+  bike.visible = stumble===0 || Math.floor(stumble*10)%2===0;
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
   else if(descending() && dist>=DESC){
@@ -451,7 +451,7 @@ function update(dt){
     if(!net.race && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{} }
     if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
     bike.visible = true;
-    const lastHut = HUT_D.filter((d,i)=>hutTaken[i] && d>startAt).pop() || (startAt||0); const canResume = descending() && !net.race && lastHut>0;
+    const lastHut = HUT_D.filter((d,i)=>hutTaken[i] && d>startAt).pop() || (startAt||0); const canResume = descending() && !net.race && !daily && lastHut>0;   // the daily ride counts only from the top
     const rp = runPoints(); bank();
     const nh = [500,1000,1500].find(h=>h>m);
     showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : 'Gestürzt!') : record && m>=500 ? 'Neuer Rekord!' : 'Gestürzt!','',resultHtml({

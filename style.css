@@ -247,7 +247,7 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #missions details[open]>summary{margin-bottom:4px}
 /* ---- Calmer cards: pause only pauses, a crash card does not advertise the book, book small print readable ---- */
 #menubtn{display:none}#menu.over #menubtn:not([hidden]),#menu.pausing #menubtn:not([hidden]){display:block}
-#menu.pausing #duo,#menu.pausing #missions,#menu.pausing #bookbtn,#menu.pausing #rank,#menu.pausing #tricks{display:none}
+#menu.pausing #levels,#menu.pausing #duo,#menu.pausing #missions,#menu.pausing #bookbtn,#menu.pausing #rank,#menu.pausing #tricks{display:none}
 #menu.lose #bookbtn,#menu.lose .sub{display:none}
 .bk small.cr{font-size:12.5px;color:#4a4733}
 .bk small{font-size:13.5px}
