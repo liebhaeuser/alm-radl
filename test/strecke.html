@@ -21,6 +21,22 @@ const INSIDE = `(()=>{
       const full = finish(0,()=>{ dist = DESC; finishDescent(); }), short = finish(1000,()=>{ dist = DESC; finishDescent(); }), fall = finish(0,()=>{ dist = 640; lives = 0; crash(); });
       return full!=='1,1,true' ? 'ganze Fahrt: '+full : short!=='0,0,true' ? 'Kurzfahrt: '+short : fall!=='0,0,true' ? 'Sturz: '+fall : '';
     },
+    rules(){   // falls, parcels, turn-taking score, points from a second tab, adaptive resolution
+      const solo = stage => { net = {}; level = 0; variant = ''; reset(1); tier = stage; state = 'run'; safe = shield = 0; };
+      solo(0); shield = 10; shieldHits = 2; hurt(); if(lives!==3 || shieldHits!==1) return 'Schild: '+[lives,shieldHits];
+      solo(0); lives = 1; hurt(); if(lives!==2 || helps!==1 || cargoN!==3) return 'Panne: '+[lives,helps,cargoN];
+      solo(0); pkJolt(1); pkJolt(2); if(cargoN!==3) return 'Stufe 1 verliert Pakete';
+      solo(3); pkJolt(1); if(cargoN!==3) return 'erste Wurzel wirft ab'; pkJolt(2); if(cargoN!==2 || pkLost!==1) return 'zweite Wurzel: '+[cargoN,pkLost];
+      const run = (i,total)=>({i,name:'abc'[i],total}), lead0 = $('leadon').checked; $('leadon').checked = true;
+      round = {names:['a','b','c'],pts:[0,0,0],lead:[1,0,0],leg:0,runs:[run(0,40),run(1,30),run(2,50)]}; roundEnd();
+      const got = JSON.stringify([round.pts,round.lead]); $('leadon').checked = lead0; leave();
+      if(got!=='[[2,3,1],[1,0,0.5]]') return 'Reihum: '+got;
+      const get0 = Storage.prototype.getItem; Storage.prototype.getItem = ()=>'1000'; saved = 10; solo(0); points = 5; bank(); Storage.prototype.getItem = get0;
+      if(saved!==1005) return 'Punkte aus zweitem Tab: '+saved;
+      const walkDown = avg => { const st = {}; let sc = 0.5; for(let i=0;i<12;i++) sc = adaptScale(st,sc,avg(sc)); return sc; };
+      if(walkDown(()=>33)!==0.5) return 'Auflösung bei 30-fps-Deckel';
+      return walkDown(sc=>60-sc*20)===1.75 ? '' : 'Auflösung bei langsamem Handy';
+    },
     link(){
       const run = {time:30,lead:0,step:0.1,rec:Array.from({length:300},(_,i)=>[i*1000/300,i%5-2,0,false,false])};
       const text = chalEncode(123,run,'Jörg'), c = chalDecode(text);
@@ -42,7 +58,7 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   await Promise.all([...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m=>fetch('../'+m[1],{cache:'reload'})));
   const f = document.getElementById('f'); await new Promise(r=>{ f.onload = r; f.src = '../index.html'; }); await wait(1500);
   const T = f.contentWindow.eval(INSIDE); let bad = 0;
-  for(const [check,name] of [['link','Herausforderungs-Link'],['progress','Fortschritt']]){ const err = T[check](); if(err) bad++; const li = document.createElement('li'); li.className = err ? 'bad' : 'ok'; li.textContent = name+': '+(err||'in Ordnung'); document.getElementById('out').append(li); }
+  for(const [check,name] of [['link','Herausforderungs-Link'],['progress','Fortschritt'],['rules','Regeln']]){ const err = T[check](); if(err) bad++; const li = document.createElement('li'); li.className = err ? 'bad' : 'ok'; li.textContent = name+': '+(err||'in Ordnung'); document.getElementById('out').append(li); }
   for(const [kind,name,n] of [['race','Rennen',20],['daily','Tagesfahrt',6]]) for(const [label,o] of B){
     let diff = 0, first = '';
     for(let i=1;i<=n;i++){ const a = T[kind](i,A), b = T[kind](i,o); let k = 0; while(k<a.length && a[k]===b[k]) k++; if(k<a.length || a.length!==b.length || !a.length){ diff++; first ||= ` – erste Abweichung (Strecke ${i}): ${a[k]} / ${b[k]}`; } await wait(0); }

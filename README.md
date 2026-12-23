@@ -66,7 +66,7 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 ## Kleinigkeiten am Weg
 - Manche Hühner legen ein Ei auf den Weg, das dort liegen bleibt (wer drüberfährt, zerdrückt es, das tut nicht weh). Hühner gibt es braun, weiß und dunkel.
 - Wanderer haben nicht immer Stöcke und tragen verschiedene Hemden.
-- Kleine Bäche mit Holzbrücke queren den Weg: auf der Brücke bleiben oder drüberspringen.
+- Kleine Bäche mit Holzbrücke queren den Weg: sie ist so breit wie der Weg, man fährt einfach drüber.
 - Rehe und Hirsche springen über den Zaun. Ganz selten steht ein Tier abseits des Wegs auf der Wiese.
 - Der Randzaun wechselt (Latten, gekreuzte Bretter, Trockenmauer, selten ein kaputter Zaun).
 
@@ -76,7 +76,7 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 3. Die angezeigte HTTPS-Adresse am Handy öffnen.
 
 ### Streckentest
-Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen und ob Ziel und Sturz den Fortschritt richtig speichern. Nach Aenderungen an `rules.js`, `life.js` oder `play.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
+Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen ob Ziel und Sturz den Fortschritt richtig speichern, und ob Schild, Panne, Pakete, Reihum-Wertung und Auflösungs-Anpassung stimmen. Nach Aenderungen an `rules.js`, `life.js` oder `play.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
 
 ### Leistung messen
 Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.

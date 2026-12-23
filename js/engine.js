@@ -157,6 +157,15 @@ function applyGfx(){
   engine.setHardwareScalingLevel(scaleLevel); engine.resize();
   const b = document.getElementById('gfx'); if(b) b.textContent = gfxMode===1 ? 'Grafik: Sparsam (Akku schonen)' : 'Grafik: Automatisch';
 }
+// Too slow twice in a row: one step coarser. A phone capped at 30 fps (battery saver) is "slow" at any resolution,
+// so if the coarsest step did not make it faster either, the picture goes back to where it was and stays there.
+function adaptScale(st,scale,avg){
+  if(st.capped) return scale;
+  st.before ||= {avg,scale};
+  if(scale<1.75) return Math.min(1.75,scale+0.25);
+  if(avg<st.before.avg*0.9) return scale;
+  st.capped = true; return st.before.scale;
+}
 const renderer = {
   domElement:canvas, capabilities:{getMaxAnisotropy:()=>8},
   setSize(){ engine.resize(); },
@@ -164,13 +173,15 @@ const renderer = {
     // adaptive resolution: if frames stay slow, render at a coarser resolution (one-way, so it never flickers back and forth).
     // Only when most frames of two measurements in a row are slow: a single hitch (loading, app switch) must not blur the picture for good
     let acc = 0, cnt = 0, slow = 0, slowRow = 0;
+    const adapt = {};
     applyGfx();
     let perfBox = null; try{ if(/[?&]perf\b/.test(location.search)){ perfBox = document.createElement('div'); perfBox.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;background:#000a;color:#9f9;font:11px/1.3 monospace;padding:3px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(perfBox); } }catch{}   // ?perf: small measuring overlay (fps, frame time, active meshes, triangles, render size) for tests on a real phone
     engine.runRenderLoop(()=>{
       const ft = engine.getDeltaTime(); acc += ft; if(ft>24) slow++; if(++cnt===45){
         const avg = acc/cnt; slowRow = slow>27 ? slowRow+1 : 0; acc = 0; cnt = 0; slow = 0;
         if(perfBox) perfBox.textContent = `${Math.round(1000/avg)} fps · ${avg.toFixed(1)} ms\n${bs.getActiveMeshes().length} Meshes · ${Math.round(bs.getActiveIndices()/3000)}k Dreiecke\n${engine.getRenderWidth()}×${engine.getRenderHeight()} (Skala ${scaleLevel.toFixed(2)})`;
-        if(slowRow>=2 && scaleLevel<1.75){ slowRow = 0; scaleLevel = Math.min(1.75,scaleLevel+0.25); engine.setHardwareScalingLevel(scaleLevel); engine.resize(); }
+        if(!slowRow) adapt.before = null;
+        if(slowRow>=2){ slowRow = 0; const next = adaptScale(adapt,scaleLevel,avg); if(next!==scaleLevel){ scaleLevel = gfxMode===1 ? Math.max(next,1/1.5) : next; engine.setHardwareScalingLevel(scaleLevel); engine.resize(); } }
       }
       cb(performance.now());
     });

@@ -2,8 +2,7 @@
 // Alm-X-Press · Zwei Handys: Rennen gegen ein anderes Handy
 // Gehört zu einem Programm: alle js/*.js teilen sich einen Namensraum (klassische Skripte, Reihenfolge in index.html).
 // ---------- Zu zweit: Rennen gegen ein anderes Handy ----------
-let FINISH = 600, FINISH_S = FINISH/0.6;   // Meter und dasselbe als Streckenposition (im Testmodus kürzer)
-const TEST_CODE = '00000', TEST_FINISH = 150;
+let FINISH = 600, FINISH_S = FINISH/0.6;   // Meter und dasselbe als Streckenposition
 function setFinish(m){ FINISH = m; FINISH_S = m/0.6; }
 const racePace = () => Math.min(26,12+s*0.01);
 let net = {};                              // peer, conn, host, race, opp, ready …
@@ -98,7 +97,7 @@ const NO_LINK = 'Keine Verbindung möglich. Prüfe das Internet, am besten beide
 
 function leave(){
   backReset();
-  const old = net; net = {}; goAct = null; round = chal = null; autoDrive = false; setFinish(600);
+  const old = net; net = {}; goAct = null; round = chal = null; setFinish(600);
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
   state = 'menu'; reset(); pendingStart = 0; $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
@@ -108,9 +107,9 @@ function lobby(){
   goAct = null; screenText('Zwei Handys',`Wer zuerst ${FINISH} m schafft, gewinnt. Ein Handy eröffnet das Rennen, das andere tritt bei.`);
   note(''); view('lobby');
 }
-async function host(tries=0,test=false){
-  const me = net = {host:true,test};
-  const code = test ? TEST_CODE : String(10000+Math.floor(Math.random()*90000));
+async function host(tries=0){
+  const me = net = {host:true};
+  const code = String(10000+Math.floor(Math.random()*90000));
   note('Rennen wird eröffnet …'); $('joinbox').hidden = true;
   try{
     const peer = await newPeer('almradl-'+code);
@@ -133,14 +132,14 @@ async function host(tries=0,test=false){
     peer.on('error',e=>{
       if(net!==me || me.conn) return;
         clearTimeout(me.timer);
-      if(e.type==='unavailable-id' && tries<(test?8:3)){ peer.destroy(); if(test) note('Test: warte auf freien Platz …'); setTimeout(()=>{ if(net===me) host(tries+1,test); },test?2500:0); } else note(NO_LINK);
+      if(e.type==='unavailable-id' && tries<3){ peer.destroy(); host(tries+1); } else note(NO_LINK);
     });
   }catch{ if(net===me){ note(NO_LINK); $('joinbox').hidden = false; } }
 }
-async function join(code,test=false,tries=0){
+async function join(code){
   if(!/^\d{5}$/.test(code)) return note('Der Code hat 5 Ziffern.');
   clearTimeout(net.timer); net.peer?.destroy();
-  const me = net = {host:false,test};
+  const me = net = {host:false};
   note('Verbinde …');
   try{
     const peer = await newPeer();
@@ -151,7 +150,6 @@ async function join(code,test=false,tries=0){
     peer.on('error',e=>{
       if(net!==me || linked()) return;
       me.conn = null; clearTimeout(me.timer);
-      if(test && e.type==='peer-unavailable' && tries<30){ note('Test: suche Gerät A …'); peer.destroy(); setTimeout(()=>{ if(net===me) join(code,true,tries+1); },2000); return; }
       note(e.type==='peer-unavailable' ? 'Kein Rennen mit diesem Code gefunden.' : NO_LINK);
     });
   }catch{ if(net===me) note(NO_LINK); }
@@ -167,7 +165,7 @@ function bind(conn){
     log('VERBUNDEN'); setTimeout(()=>route(conn),500);
     if(net!==me || (me.conn!==conn && linked())) return conn.close();
     me.conn = conn; clearTimeout(me.timer); me.heard = performance.now();
-    screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${net.test ? TEST_FINISH : FINISH} m schafft, gewinnt. Los geht's, sobald beide bereit sind.`);
+    screenText('Verbunden!',`Gleiche Strecke für beide, wer zuerst ${FINISH} m schafft, gewinnt. Los geht's, sobald beide bereit sind.`);
     note(''); labels('Bereit'); view('ready'); send({t:'hi',c:COURSE});
   });
   conn.on('data',m=>{ if(net===me && me.conn===conn) receive(m); });
@@ -201,7 +199,7 @@ function receive(m){
   net.heard = performance.now();
   if(net.clash || (['hi','ready','start'].includes(m?.t) && m.c!==COURSE)) return versionClash();
   if(m?.t==='ready'){ net.otherReady = true; if(!net.ready) note('Dein Mitspieler ist bereit.'); maybeStart(); }
-  else if(m?.t==='start' && !net.host) { net.leadOn = !!m.lead; net.lead = clamp(+m.h||0,-3,3); beginRace(m.seed|0,!!m.girl,m.fin===TEST_FINISH ? TEST_FINISH : 600); }
+  else if(m?.t==='start' && !net.host) { net.leadOn = !!m.lead; net.lead = clamp(+m.h||0,-3,3); beginRace(m.seed|0,!!m.girl); }
   else if(m?.t==='pos') net.opp = {s:+m.s||0,x:+m.x||0,y:+m.y||0,v:+m.v||0,at:performance.now(),d:!!m.d,w:!!m.w};
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
@@ -214,16 +212,15 @@ function maybeStart(){
   if(!net.host || !net.ready || !net.otherReady) return;
   const seed = Math.floor(Math.random()*1e9);
   const me = Math.random()<0.5;   // der Mitspieler fährt immer als das andere
-  const fin = net.test ? TEST_FINISH : 600;
   net.leadOn = leadOn(); if(!net.leadOn) net.lead = 0;
-  send({t:'start',c:COURSE,seed,girl:!me,fin,lead:net.leadOn,h:-(net.lead||0)}); beginRace(seed,me,fin);
+  send({t:'start',c:COURSE,seed,girl:!me,lead:net.leadOn,h:-(net.lead||0)}); beginRace(seed,me);
 }
 function beginRace(seed,isGirl,fin=600){
   setFinish(fin);
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false},away:0});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
-  ctlShow = !!net.hint; if(ctlShow){ $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
+  ctlShow = !!net.hint; if(ctlShow){ $('ctlhint').innerHTML = CTL_HINT; }
   if(!net.local && net.lead){ ctlShow = true; $('ctlhint').innerHTML = net.lead>0 ? `Du startest <b>${seconds(net.lead)}</b> früher` : `Dein Mitspieler startet <b>${seconds(-net.lead)}</b> früher`; }
   state = 'count'; count = 2.4+(net.local ? 0 : Math.max(0,-(net.lead||0))); $('menu').hidden = true; if(net.local) $('pause').innerHTML = SVG_PAUSE; else $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
@@ -384,8 +381,6 @@ setInterval(()=>{
 const INTRO = $('text').innerHTML;
 $('host').onclick = ()=>host();
 $('join').onclick = ()=>join($('code').value.trim());
-$('testA').onclick = ()=>host(0,true);
-$('testB').onclick = ()=>{ join(TEST_CODE,true); autoDrive = true; };
 $('share').onclick = async()=>{
   try{
     if(navigator.share) await navigator.share({title:'Alm-X-Press',text:'Fahr mit mir um die Wette!',url:net.url});

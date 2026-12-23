@@ -104,27 +104,25 @@ function blocked(t){
   }
   return false;
 }
+function swingLegs(t,moving,dt){
+  for(const l of t.limbs){
+    const u = l.userData, goal = moving ? u.amp*Math.sin(t.walked*u.rate+u.offset) : 0;
+    l.rotation.z += (goal-l.rotation.z)*Math.min(1,dt*(moving?25:6));
+  }
+  t.moving = moving; t.figure.position.y = moving && t.limbs.length ? Math.abs(Math.cos(t.walked*t.limbs[0].userData.rate))*0.035 : 0;
+}
 function walk(t,dt){
   const p = t.g.position;
   if(t.vz){   // geht auf dem Weg entgegen oder davon, sobald es in Sichtweite ist
     const moving = p.z>-45 && !blocked(t); t.dz = moving ? t.vz*dt : 0; p.z += t.dz; if(moving) t.walked += Math.abs(t.vz)*dt;
-    for(const l of t.limbs){
-      const u = l.userData, goal = moving ? u.amp*Math.sin(t.walked*u.rate+u.offset) : 0;
-      l.rotation.z += (goal-l.rotation.z)*Math.min(1,dt*(moving?25:6));
-    }
-    t.moving = moving; t.figure.position.y = moving && t.limbs.length ? Math.abs(Math.cos(t.walked*t.limbs[0].userData.rate))*0.035 : 0;
+    swingLegs(t,moving,dt);
     return;
   }
   t.going ||= p.z > -speed*t.way/Math.abs(t.vx);
   const moving = t.going && p.x*Math.sign(t.vx)<(t.leap ? 6.2 : 3.2);
   if(moving){ p.x += t.vx*dt; t.walked += Math.abs(t.vx)*dt; }
   if(t.leap){ const ax = Math.abs(p.x); p.y = ax>3.3 && ax<5.6 ? Math.sin((5.6-ax)/2.3*Math.PI)*1.0 : 0; }   // hop over the fence
-  for(const l of t.limbs){
-    const u = l.userData, goal = moving ? u.amp*Math.sin(t.walked*u.rate+u.offset) : 0;
-    l.rotation.z += (goal-l.rotation.z)*Math.min(1,dt*(moving?25:6));
-  }
-  t.moving = moving;
-  t.figure.position.y = moving && t.limbs.length ? Math.abs(Math.cos(t.walked*t.limbs[0].userData.rate))*0.035 : 0;
+  swingLegs(t,moving,dt);
 }
 // Reihen bis zum Sichtende auffüllen
 // Distance between two rows in seconds of riding: each stage of the descent gets denser, from a calm start to the finale before the valley.
@@ -231,7 +229,7 @@ function confetti(n=40,cols){
   cols = cols || ['#e63946','#f7bf16','#2f6b45','#ffffff','#4aa3e8']; const w = innerWidth;
   const fr = document.createDocumentFragment();
   for(let i=0;i<n;i++){ const e = document.createElement('i'); e.style.left = (Math.random()*100)+'%'; e.style.background = cols[i%cols.length]; e.style.setProperty('--x',(Math.random()*160-80)+'px'); e.style.setProperty('--r',(Math.random()*900-450)+'deg'); e.style.setProperty('--d',(2.2+Math.random()*1.6)+'s'); e.style.animationDelay = (Math.random()*0.5)+'s'; fr.appendChild(e); }
-  box.appendChild(fr); setTimeout(()=>{ while(box.childNodes.length>0 && box.childNodes.length>=n) box.removeChild(box.firstChild); },4200);
+  const els = [...fr.childNodes]; box.appendChild(fr); setTimeout(()=>els.forEach(e=>e.remove()),4200);
 }
 const fxOn = (id,on) => { if(fxOn[id]!==on){ fxOn[id] = on; $(id).classList.toggle('on',on); } };
 function sunRay(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; $('sun').animate([{opacity:0},{opacity:0.9,offset:0.3},{opacity:0}],{duration:4200,easing:'ease-in-out'}); tone(880,0.5,{type:'triangle',vol:0.03,to:1175,verb:0.4}); }

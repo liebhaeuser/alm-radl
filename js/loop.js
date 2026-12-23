@@ -50,4 +50,3 @@ renderer.setAnimationLoop(now=>{
   if(sp){ camera.fov = innerWidth<innerHeight ? 66 : 42; camera.updateProjectionMatrix?.(); camera.position.set(0.7,1.5,6.6); camera.lookAt(0,1.45,0); }
   renderer.render(scene,camera);
 });
-window.game = {get info(){ return {state,dist,lives,apples,x,y,duck,speed,cargoN,pkDel,pkLost,pkWob,fall:!!pkFall}; }};

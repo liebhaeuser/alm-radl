@@ -20,16 +20,6 @@ function stopWheelie(clean){
   if(clean){ points += n; pop(`Wheelie +${n}`); SFX.trick(); } else { pop('Punkte weg'); SFX.lost(); }
 }
 const highUp = () => big && y>floorY+0.01;
-// Test mode: the second device drives itself (simple lane picker; jumps when every lane is blocked soon)
-let autoDrive = false, autoLane = 0, autoJump = 0;
-function autoSteer(dt){
-  const look = lx=>{ for(let d=2; d<=30; d+=2) if(powBlocked(lx,-d,null)) return d; return 40; };
-  const sc = lanes3.map(lx=>look(lx)+(Math.abs(lx-autoLane)<0.1 ? 5 : 0)-Math.abs(lx-x)*0.8);
-  const best = sc.indexOf(Math.max(...sc)); autoLane = lanes3[best];
-  steer = Math.max(-smax,Math.min(smax,autoLane));
-  autoJump -= dt;
-  if(look(autoLane)<=7 && autoJump<=0 && y<=0.05){ autoJump = 0.8; jump(); }
-}
 function jump(tap){   // tap: a tap only ever jumps, a wheelie needs two swipes
   if(state!=='run') return;
   const ramp = rampAhead();
@@ -58,6 +48,7 @@ function tip(o,a,px,py){
   o.position.set(px+back*Math.sin(turn),py+0.45-(0.45*Math.cos(a)-0.65*Math.sin(a)),back*Math.cos(turn));
 }
 
+const CTL_HINT = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken';
 async function start(){
   if(state==='count' || state==='run') return;
   if(goAct && state!=='pause') return goAct();   // a screen of js/duel.js is open
@@ -67,7 +58,7 @@ async function start(){
   if(linked()) return getReady();
   if(state!=='pause') reset();
   resuming = runStarted;   // after a pause in mid-ride: short countdown, no start banner, no balancing in place
-  ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; writeStore('almradl-ctlhint',ctlRuns); $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
+  ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; writeStore('almradl-ctlhint',ctlRuns); $('ctlhint').innerHTML = CTL_HINT; }
   armBack(); state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
   if(!resuming){ startArch.position.z = startArch.userData.z; startArch.visible = true; }
 }
@@ -117,7 +108,6 @@ $('menubtn').onclick = ()=>{
 $('resume').onclick = ()=>{ pendingStart = resumeAt; start(); };
 setLevel(level); if(level===0) setVariant(variant); else setVariant('');
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
-if(/[?&]debug/.test(location.search)) $('testrow').hidden = false;
 $('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; writeStore('almx-gfx',gfxMode); applyGfx(); };
 $('parentbtn').onclick = ()=>{ $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
 $('px').onclick = ()=>{ $('parent').hidden = true; };
@@ -174,6 +164,24 @@ const EDEL_SVG = (()=>{
   const heads = [['23.1','20.0'],['21.6','22.7'],['18.4','22.7'],['16.9','20.0'],['18.4','17.3'],['21.6','17.3']].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/>`);
   return '<svg viewBox="0 0 40 40" width="1.15em" height="1.15em" style="vertical-align:-0.2em">'+[...outer,...inner,'<circle cx="20" cy="20" r="3.4" fill="#d9d58a" stroke="#a9a55c" stroke-width=".5"/>',...heads].join('')+'</svg>';
 })();
+function hurt(){
+  if(shield>0){ shieldHits--; safe = 1.2; shieldFlash = 0.5; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
+  SFX.crash(); dustAt(x,y,10,0.9);
+  if(!net.race){ lives--; hurtN++; serie = Math.max(0,(serieMult()-2)*3); }   // a fall costs one step of the series, not all of it   // im Rennen kostet ein Sturz nur Zeit
+  if(lives===0 && rescueOn()){   // stages 1-3: the ride does not end, the bike is repaired and goes on
+    helps++; lives = 2; safe = 4; stumble = 1.8; stopWheelie(false); pop('🔧 Panne geflickt – weiter geht’s!',1700); bell(1047,0.06,0.25,0.7); bell(1319,0.05,0.4,0.8);
+    if(pkWob && cargoN>0 && tierK()>0) pkDrop();
+    hurtFx(); return;
+  }
+  if(!net.race && descending() && pkWob && cargoN>0 && tierK()>0 && lives>0) pkDrop();   // a wobbling parcel also comes off in a fall (not in stage 1)
+  stopWheelie(false); safe = stumble = 1.8;   // safe: cannot be hit; stumble: slow and blinking, only after a real fall
+  hurtFx();
+}
+function hurtFx(){
+  $('flash').animate([{opacity:matchMedia('(prefers-reduced-motion: reduce)').matches?0.12:0.45},{opacity:0}],{duration:450});
+  // Android vibriert (beim letzten Herz zweimal lang); Safari am iPhone kennt das nicht
+  navigator.vibrate?.(lives ? 180 : [250,100,250]);
+}
 // What is under the wheel: path, plank deck, milk tanker, log, brook, humps and seesaw. Sets floorY.
 function groundTick(dt){
   // Boden unter dem Rad: Weg oder Holzsteg
@@ -194,7 +202,6 @@ function groundTick(dt){
       else if(Math.abs(p.x-x)<0.6 && y<0.3 && !t.rode && !t.hit && safe===0){ t.hit = true; lastHit = t.kind; hurt(); }   // riding straight into the log without jumping
     } else if(t.rode && !t.paid && p.z-(t.len||LOGLEN)>0.4){ t.paid = true; points += 20; pop('Balanciert +20',900); mp('log',1); SFX.trick(); }
   }
-  for(const t of things) if(t.kind==='brook' && Math.abs(t.g.position.z)<0.95 && Math.abs(x-t.bx)>t.hw && y<0.3 && safe===0) hurt();   // into the brook beside the bridge
   if(onLog && floorY<LOGH) floorY = LOGH;
   logWob += ((onLog?1:0)-logWob)*Math.min(1,dt*6);
   if(fellOff && safe===0){ lastHit = 'narrow'; hurt(); wasNarrow = false; }   // vom schmalen Steg gerutscht
@@ -475,7 +482,6 @@ function update(dt){
   smax += ((trailLevel ? 1.5 : 2.9)-smax)*Math.min(1,dt*4);
   terrain(move,dt); weather(dt);
   steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
-  if(autoDrive && state==='run') autoSteer(dt);
   steer = Math.max(-smax,Math.min(smax,steer));
   if(wheelie) steer = x;   // no steering during a wheelie: the bike holds its line
   const dx = (steer-x)*Math.min(1,dt*12); x += dx;

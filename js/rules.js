@@ -32,7 +32,8 @@ function dailyDone(win){   // Tagesfahrt: Serie zählt jeden Tag mit mindestens 
   writeStore('almradl-daily',JSON.stringify(d));
   return out+'\n🔥 Tagesserie: '+(d.streak||1)+(d.streak>1 ? ' Tage' : ' Tag');
 }
-function bank(){ saveM(); saved += runPoints(); writeStore('almradl-pts',saved); }
+const storedPts = () => Math.max(saved,Number(readStore('almradl-pts'))||0);   // a second open tab may have added points since this one started
+function bank(){ saveM(); saved = storedPts()+runPoints(); writeStore('almradl-pts',saved); }
 function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ''; }
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
@@ -159,7 +160,7 @@ function mp(id,v){
   const m = MTODAY.find(q=>q.id===id); if(!m) return;
   const old = mstate.p[id]||0; mstate.p[id] = m.k==='sum' ? old+v : Math.max(old,v);
   if(mstate.p[id]>=m.goal){
-    mstate.done[id] = 1; saved += 100; writeStore('almradl-pts',saved);
+    mstate.done[id] = 1; saved = storedPts()+100; writeStore('almradl-pts',saved);
     setTimeout(()=>{ pop('✅ Aufgabe geschafft +100',1600); SFX.trick(); },700); saveM(); renderMissions();
   } else if(m.k==='sum') saveM();
 }
@@ -371,7 +372,6 @@ function addBrook(z,lanes,trail,at=0){
   if(!trail && descending()){   // the brook widens on the way down: trickle, ford, brook, stream
     const sec = secAt(at*0.6); th.bl = sec===1 ? 2.4 : sec===3 ? 3.6 : sec===0 ? 4.4 : 5.2; th.g.scale.z = th.bl/BR_L;
   }
-  th.bx = 0; th.hw = 99;   // the bridge spans the whole road
   if(!trail) for(let k=0,n=4+Math.floor(rnd()*3);k<n;k++) add('apple',lanes[i],z+4.5-k*1.2,0.9);
 }
 function addStone(lx,z){   // lies at the edge of the path and rolls across it when the rider gets close; side comes from the lane (same on both phones)
