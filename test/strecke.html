@@ -9,13 +9,18 @@
 // Start: python3 -m http.server im Projektordner, dann http://localhost:8000/test/strecke.html öffnen
 // This code runs inside the game page (eval), so it can reach the shared names of the js/*.js files.
 const INSIDE = `(()=>{
-  Storage.prototype.setItem = ()=>{}; __engine.stopRenderLoop();
+  Storage.prototype.setItem = ()=>{}; __engine.stopRenderLoop(); muted = true;   // sounds would pile up in the suspended audio context
   const rec = [], add0 = window.add, D0 = Date;
   // decoration that is random on purpose (animals on boulders, eggs) and personal book tokens do not count
   window.add = function(k,px,pz,py,v){ if(!['egg','perch','token'].includes(k) && py!==0.72) rec.push(k+'@'+px.toFixed(1)+'/'+Math.round((s-pz)*2)/2); return add0(k,px,pz,py,v); };
   const ride = (o,limit) => { state = 'run'; let n = 0; while(state==='run' && dist<limit && n++<60000){ lives = 3; if(o.safe) safe = 0.5; else steer = Math.sin(time*0.8)*2.5; update(1/o.fps); } state = 'menu'; return rec.slice(); };
   const player = o => { saved = o.pts; wins = o.wins; tier = Math.min(9,o.wins); loseStreak = o.lose||0; rec.length = 0; };
   return {
+    progress(){   // a full ride counts as an arrival, a short one and a crash do not; all of them keep their points
+      const finish = (from,end) => { saved = wins = tier = 0; net = {}; level = 0; variant = ''; pendingStart = from; reset(1); state = 'run'; end(); state = 'menu'; return [wins,tier,saved>0].join(); };
+      const full = finish(0,()=>{ dist = DESC; finishDescent(); }), short = finish(1000,()=>{ dist = DESC; finishDescent(); }), fall = finish(0,()=>{ dist = 640; lives = 0; crash(); });
+      return full!=='1,1,true' ? 'ganze Fahrt: '+full : short!=='0,0,true' ? 'Kurzfahrt: '+short : fall!=='0,0,true' ? 'Sturz: '+fall : '';
+    },
     link(){
       const run = {time:30,lead:0,step:0.1,rec:Array.from({length:300},(_,i)=>[i*1000/300,i%5-2,0,false,false])};
       const text = chalEncode(123,run,'Jörg'), c = chalDecode(text);
@@ -37,7 +42,7 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   await Promise.all([...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m=>fetch('../'+m[1],{cache:'reload'})));
   const f = document.getElementById('f'); await new Promise(r=>{ f.onload = r; f.src = '../index.html'; }); await wait(1500);
   const T = f.contentWindow.eval(INSIDE); let bad = 0;
-  { const err = T.link(); if(err) bad++; const li = document.createElement('li'); li.className = err ? 'bad' : 'ok'; li.textContent = 'Herausforderungs-Link: '+(err||'in Ordnung'); document.getElementById('out').append(li); }
+  for(const [check,name] of [['link','Herausforderungs-Link'],['progress','Fortschritt']]){ const err = T[check](); if(err) bad++; const li = document.createElement('li'); li.className = err ? 'bad' : 'ok'; li.textContent = name+': '+(err||'in Ordnung'); document.getElementById('out').append(li); }
   for(const [kind,name,n] of [['race','Rennen',20],['daily','Tagesfahrt',6]]) for(const [label,o] of B){
     let diff = 0, first = '';
     for(let i=1;i<=n;i++){ const a = T[kind](i,A), b = T[kind](i,o); let k = 0; while(k<a.length && a[k]===b[k]) k++; if(k<a.length || a.length!==b.length || !a.length){ diff++; first ||= ` – erste Abweichung (Strecke ${i}): ${a[k]} / ${b[k]}`; } await wait(0); }

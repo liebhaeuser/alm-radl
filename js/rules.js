@@ -2,12 +2,11 @@
 // Alm-X-Press · Spielregeln: Tricks, Zufall, Power-ups, Trail-Level, Spawnen, Gelände
 // Gehört zu einem Programm: alle js/*.js teilen sich einen Namensraum (klassische Skripte, Reihenfolge in index.html).
 // Tricks are unlocked step by step with lifetime points (metres, apples and trick points of all runs)
-let saved = 0, shown = 0;
-try{ saved = Number(localStorage.getItem('almradl-pts')) || 0; }catch{}
+let saved = Number(readStore('almradl-pts')) || 0, shown = 0;
 const TRICKS = [['wheelie','Wheelie',100],['frei','Freihändig',500],['spin','Drehung',1200],['salto','Salto',2500],['back','Rückwärtssalto',5000]];
 const TRICKHOW = {wheelie:'Zweimal schnell hoch wischen',frei:'Im Rampensprung runter wischen',spin:'In der Luft seitlich wischen',salto:'Im Rampensprung hoch wischen',back:'Nach Freihändig zweimal runter wischen'};
 let serie = 0, applePts = 0, hurtN = 0, startAt = 0, pendingStart = 0, daily = false, variant = '', sprintOn = false;
-try{ variant = localStorage.getItem('almradl-variant')||''; if(variant!=='daily' && variant!=='short') variant = ''; }catch{}
+variant = readStore('almradl-variant')||''; if(variant!=='daily' && variant!=='short') variant = '';
 const MAXTIER = 9, TRAIL_D = 1500;
 const serieMult = () => 1+Math.min(4,Math.floor(serie/3));
 const runPoints = () => Math.floor((dist-startAt)/5)+applePts+points;
@@ -26,14 +25,14 @@ function trickDone(){   // several tricks in one jump earn a combo bonus
 }
 function spinTrick(dir){ if(highUp() && !didSpin && unlocked('spin')){ didSpin = true; spinT = 0; spinDir = dir; return true; } return false; }
 function dailyDone(win){   // Tagesfahrt: Serie zählt jeden Tag mit mindestens 500 m, Bonus nur fürs Ziel
-  let d = {}; try{ d = JSON.parse(localStorage.getItem('almradl-daily')||'{}')||{}; }catch{}
+  const d = readJSON('almradl-daily',{});
   let out = '';
   if(d.last!==dayKey){ d.streak = d.last===dayBefore(dayKey) ? (d.streak||0)+1 : 1; d.last = dayKey; }
   if(win && d.won!==dayKey){ d.won = dayKey; points += 200; out = '\n📅 Tagesbonus +200'; }
-  try{ localStorage.setItem('almradl-daily',JSON.stringify(d)); }catch{}
+  writeStore('almradl-daily',JSON.stringify(d));
   return out+'\n🔥 Tagesserie: '+(d.streak||1)+(d.streak>1 ? ' Tage' : ' Tag');
 }
-function bank(){ saveM(); saved += runPoints(); try{ localStorage.setItem('almradl-pts',saved); }catch{} }
+function bank(){ saveM(); saved += runPoints(); writeStore('almradl-pts',saved); }
 function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ''; }
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
@@ -71,7 +70,7 @@ const descending = () => !net.race && !trailLevel;
 const treesUp = () => !descending() || (dist+60)/DESC>0.2;   // treeline at about 1900 m, i.e. 400 m into the descent
 const floraOn = n => { if(!descending()) return n===1; const d = dist/DESC, B = [0,0.22,0.55,0.8,1], e = 0.01; return d>=B[n]-e && d<=B[n+1]+e; };
 const altDecor = m => { if(!m.alt) return; m.o.visible = m.alt[0]==='f' ? floraOn(+m.alt[1]) : m.alt==='trees' ? treesUp() : !treesUp(); };
-let tier = 0; try{ tier = Math.min(9,+localStorage.getItem('almradl-tier')||0); }catch{}   // every arrival in the valley makes the next descent harder (faster, more obstacles)
+let tier = Math.min(9,+readStore('almradl-tier')||0);   // every arrival in the valley makes the next descent harder (faster, more obstacles)
 const tierK = () => descending() ? (daily ? 2 : tier) : 0;   // the daily ride is the same for everyone: always stage 3
 const rescueOn = () => descending() && !daily && tierK()<=2;   // breakdown help: everybody reaches the valley on stages 1-3
 const secAt = d => { const f = d/DESC; return f<0.22 ? 1 : f<0.55 ? 3 : f<0.8 ? 0 : 2; };   // gravel, meadow path, dirt, asphalt
@@ -145,13 +144,13 @@ const pickMissions = () => { const r = seeded(dayKey), pool = MPOOL.slice(), out
   while(out.length<3){ const m = pool.splice(Math.floor(r()*pool.length),1)[0]; out.push({...m,goal:m.g[Math.floor(r()*3)]}); } return out; };
 let MTODAY = pickMissions();
 let mstate = {d:dayKey,p:{},done:{}};
-try{ const m = JSON.parse(localStorage.getItem('almradl-m')||'null'); if(m && m.d===dayKey) mstate = m; }catch{}
+{ const m = readJSON('almradl-m',null); if(m && m.d===dayKey) mstate = m; }
 function newDay(){   // the app often stays open over midnight: before a ride and when it comes back to the front, switch to today's course and tasks
   const k = dayOf(new Date()); if(k===dayKey) return;
   dayKey = k; MTODAY = pickMissions(); mstate = {d:k,p:{},done:{}}; saveM(); renderMissions(); $('rank').textContent = rankLine();
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && !['run','count','pause'].includes(state)) newDay(); });
-function saveM(){ try{ localStorage.setItem('almradl-m',JSON.stringify(mstate)); }catch{} }
+function saveM(){ writeStore('almradl-m',JSON.stringify(mstate)); }
 function renderMissions(){
   $('missions').innerHTML = `<details><summary><b>Aufgaben heute</b> <span class="mn">${MTODAY.filter(m=>mstate.done[m.id]).length}/${MTODAY.length} · je +100 Punkte</span></summary>`+MTODAY.map(m=>`<div class="mr"><span class="mc">${mstate.done[m.id]?'✅':'▫️'}</span><span class="mt">${m.t.replace('{n}',m.goal)}${mstate.done[m.id]?'':` <span class="mn">(${Math.min(m.goal,Math.floor(mstate.p[m.id]||0))}/${m.goal})</span>`}</span></div>`).join('')+'</details>';
 }
@@ -160,7 +159,7 @@ function mp(id,v){
   const m = MTODAY.find(q=>q.id===id); if(!m) return;
   const old = mstate.p[id]||0; mstate.p[id] = m.k==='sum' ? old+v : Math.max(old,v);
   if(mstate.p[id]>=m.goal){
-    mstate.done[id] = 1; saved += 100; try{ localStorage.setItem('almradl-pts',saved); }catch{}
+    mstate.done[id] = 1; saved += 100; writeStore('almradl-pts',saved);
     setTimeout(()=>{ pop('✅ Aufgabe geschafft +100',1600); SFX.trick(); },700); saveM(); renderMissions();
   } else if(m.k==='sum') saveM();
 }

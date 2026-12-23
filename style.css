@@ -1,3 +1,13 @@
+/* Page defaults the screens rely on; the game styles below win over them */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+h2{line-height:1.2}
+button:not(:disabled){cursor:pointer}
+input{margin:0;font-family:inherit;font-size:inherit;line-height:inherit}
+img,svg{vertical-align:middle}
+tbody,tr,th,td{border:0 solid}
+.lead{font-weight:300}
 @font-face{font-family:bi;src:url(icons.woff2) format('woff2');font-display:block}.bi::before{display:inline-block;font-family:bi!important;font-style:normal;font-weight:400!important;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased}.bi{font-style:normal}.bi-arrow-down-circle-fill::before{content:"\f118"}.bi-arrow-right::before{content:"\f138"}.bi-arrow-up-circle-fill::before{content:"\f139"}.bi-award-fill::before{content:"\f153"}.bi-book-fill::before{content:"\f192"}.bi-box-seam-fill::before{content:"\f7d3"}.bi-calendar3::before{content:"\f214"}.bi-check-circle-fill::before{content:"\f26a"}.bi-chevron-double-up::before{content:"\f281"}.bi-cloud-fog2-fill::before{content:"\f2a1"}.bi-cloud-rain-fill::before{content:"\f2b3"}.bi-cup-straw::before{content:"\f2df"}.bi-exclamation-triangle-fill::before{content:"\f33a"}.bi-eye-fill::before{content:"\f33e"}.bi-fire::before{content:"\f7f6"}.bi-flag-fill::before{content:"\f3cb"}.bi-flower1::before{content:"\f3cd"}.bi-gear-fill::before{content:"\f3e2"}.bi-hand-index-thumb-fill::before{content:"\f401"}.bi-heart-fill::before{content:"\f415"}.bi-house-fill::before{content:"\f424"}.bi-leaf-fill::before{content:"\f90b"}.bi-lightbulb-fill::before{content:"\f468"}.bi-list::before{content:"\f479"}.bi-magnet-fill::before{content:"\f778"}.bi-rulers::before{content:"\f523"}.bi-shield-fill::before{content:"\f536"}.bi-slash-circle-fill::before{content:"\f566"}.bi-snow::before{content:"\f56d"}.bi-star-fill::before{content:"\f586"}.bi-stars::before{content:"\f589"}.bi-stopwatch-fill::before{content:"\f596"}.bi-sun-fill::before{content:"\f5a1"}.bi-tree-fill::before{content:"\f5e1"}.bi-trophy-fill::before{content:"\f5e6"}.bi-volume-up-fill::before{content:"\f610"}.bi-wind::before{content:"\f61d"}.bi-x-lg::before{content:"\f659"}.d{opacity:.28}#ppanel label .bi{font-size:1.35em;margin-right:4px}#text .chip .ic .bi{font-size:1.1em}
 
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;

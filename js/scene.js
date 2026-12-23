@@ -3,6 +3,11 @@
 // Gehört zu einem Programm: alle js/*.js teilen sich einen Namensraum (klassische Skripte, Reihenfolge in index.html).
 const B = BABYLON;
 const $ = id => document.getElementById(id);
+// What is saved on the phone. Storage can be blocked or full, and a stored value can be broken: the game then goes on with the fallback.
+const readStore = key => { try{ return localStorage.getItem(key); }catch{ return null; } };
+const writeStore = (key,value) => { try{ localStorage.setItem(key,value); }catch{} };
+const readJSON = (key,fallback) => { try{ return JSON.parse(readStore(key)) || fallback; }catch{ return fallback; } };
+const readList = key => { const v = readJSON(key,[]); return Array.isArray(v) ? v : []; };
 
 // ---------------------------------------------------------------
 // Kleine Szenen-Schicht: behält die Spielcode-Schnittstelle (Gruppen, Meshes, Transformationen)
@@ -45,8 +50,6 @@ class Quat{
   }
   premultiply(q){ const a = q, b = this; this._set(a.w*b.x+a.x*b.w+a.y*b.z-a.z*b.y, a.w*b.y-a.x*b.z+a.y*b.w+a.z*b.x, a.w*b.z+a.x*b.y-a.y*b.x+a.z*b.w, a.w*b.w-a.x*b.x-a.y*b.y-a.z*b.z); return this._changed(); }
 }
-const AX = {X:[1,0,0],Y:[0,1,0],Z:[0,0,1]};
-const axisQ = (c,a) => { const s = Math.sin(a/2), v = AX[c]; return {x:v[0]*s,y:v[1]*s,z:v[2]*s,w:Math.cos(a/2)}; };
 class Euler{
   constructor(cb){ this._x = 0; this._y = 0; this._z = 0; this._order = 'XYZ'; this.cb = cb; }
   get x(){ return this._x; } set x(v){ this._x = v; this.cb?.(); }

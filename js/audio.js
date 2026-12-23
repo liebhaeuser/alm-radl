@@ -3,7 +3,7 @@
 // Gehört zu einem Programm: alle js/*.js teilen sich einen Namensraum (klassische Skripte, Reihenfolge in index.html).
 // Töne: small synth engine (no sound files): compressor + short alpine reverb, enveloped voices, ambient layers (wind, wheels, rain, birds, cowbells)
 let audio = null, muted = false, bus = null, nbuf = null;
-try{ muted = localStorage.getItem('almradl-mute')==='1'; }catch{}
+muted = readStore('almradl-mute')==='1';
 function sound(){
   if(muted) return null;
   audio ||= new (window.AudioContext||window.webkitAudioContext)();
@@ -11,7 +11,7 @@ function sound(){
   if(!bus) buildBus(audio);
   return audio;
 }
-let volume = 0.85; try{ const v = parseFloat(localStorage.getItem('almradl-vol')); if(v>=0 && v<=1) volume = v; }catch{}
+let volume = 0.85; { const v = parseFloat(readStore('almradl-vol')); if(v>=0 && v<=1) volume = v; }
 function masterGain(){ return 0.9*volume*volume/0.7225; }
 function buildBus(a){
   const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
@@ -112,7 +112,7 @@ function hush(m){
     else { audio.resume(); if(bus) bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }
   }catch{}
 }
-function setMute(m){ muted = m; hush(m); $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('mute').setAttribute('aria-pressed',m?'true':'false'); try{ localStorage.setItem('almradl-mute',m?'1':'0'); }catch{} }
+function setMute(m){ muted = m; hush(m); $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('mute').setAttribute('aria-pressed',m?'true':'false'); writeStore('almradl-mute',m?'1':'0'); }
 $('mute').onclick = ()=>{ setMute(!muted); if(!muted) SFX.apple(); };
 setMute(muted);
 function hurt(){

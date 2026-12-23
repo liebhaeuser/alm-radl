@@ -812,17 +812,17 @@ let lastHit = '';
 const TIPS = {cow:'Kühe sind schreckhaft – langsam vorbeifahren.',bull:'Bullen nie reizen – viel Abstand halten.',sheep:'Schafherden weichen langsam aus – gib ihnen Zeit.',flock:'Schafherden weichen langsam aus – gib ihnen Zeit.',goat:'Ziegen sind neugierig – lieber Abstand halten.',hiker:'Wanderer haben Vorrang – früh klingeln, langsam fahren.',hikerdog:'Hunde können plötzlich springen – langsam vorbeifahren.',gate:'Tore auf der Alm immer wieder schließen.',ditch:'Graben: früh hoch wischen oder tippen, dann springst du drüber.',log:'Baumstamm: früh springen, dann kommst du drüber.',tree:'Umgestürzter Baum: nach unten wischen, dann duckst du dich drunter.',narrow:'Auf dem schmalen Holzsteg genau in der Mitte bleiben.',logbridge:'Auf dem Baumsteg ruhig lenken und geradeaus schauen.',stone:'Auf Schotter und Steinen rutscht das Rad leichter.',rock:'Auf Schotter und Steinen rutscht das Rad leichter.',root:'Wurzeln: früh springen oder ausweichen.',puddle:'Bei Nässe ist der Bremsweg länger – früh bremsen.',tractor:'Traktoren sind breit – auf Almwegen Platz lassen.',trailer:'Traktoren sind breit – auf Almwegen Platz lassen.',milk:'Fahrzeuge auf dem Almweg haben es eilig – Platz lassen.',roe:'Wild wechselt plötzlich den Weg – Tempo raus.',stag:'Wild wechselt plötzlich den Weg – Tempo raus.',game:'Wild wechselt plötzlich den Weg – Tempo raus.',hay:'Heuballen: rechtzeitig springen.',can:'Milchkannen: rechtzeitig ausweichen.'};
 const FACTS = ['Im Herbst holen die Sennerinnen und Senner das Vieh beim Almabtrieb zurück ins Tal.','Murmeltiere pfeifen bei Gefahr und halten monatelang Winterschlaf.','Edelweiß steht unter Naturschutz – nur anschauen und fotografieren!','Mit Helm fährt man sicher – auch am Berg.','Aus der Milch der Almkühe wird Bergkäse gemacht.','Bergab immer früh bremsen – auf Schotter wird der Bremsweg länger.'];
 const HITNAME = {tree:'umgestürzter Baum',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',pig:'Schwein',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',brook:'Bach',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',narrow:'schmaler Holzsteg',game:'Wild',puddle:'Pfütze',log:'Baumstamm',hay:'Heuballen',crate:'Kiste',root:'Wurzel',roller:'Walze',egg:'Ei',bigpuddle:'große Pfütze'};
-let flawN = 0, trailWins = 0, resumeAt = 0; try{ flawN = +localStorage.getItem('almradl-flawless')||0; trailWins = +localStorage.getItem('almradl-trailwins')||0; }catch{}
-let ctlRuns = 0, ctlShow = false; try{ ctlRuns = +localStorage.getItem('almradl-ctlhint')||0; }catch{}
+let flawN = +readStore('almradl-flawless')||0, trailWins = +readStore('almradl-trailwins')||0, resumeAt = 0;
+let ctlRuns = +readStore('almradl-ctlhint')||0, ctlShow = false;
 let helps = 0;   // breakdowns repaired in this ride (stages 1-3)
-let loseStreak = 0, helpOn = false, graceUsed = false; try{ loseStreak = +localStorage.getItem('almradl-lose')||0; }catch{}
-let ditchHints = 0; try{ ditchHints = +localStorage.getItem('almradl-ditchhint')||0; }catch{}
-let duckHints = 0; try{ duckHints = +localStorage.getItem('almradl-duckhint')||0; }catch{}
+let loseStreak = +readStore('almradl-lose')||0, helpOn = false, graceUsed = false;
+let ditchHints = +readStore('almradl-ditchhint')||0;
+let duckHints = +readStore('almradl-duckhint')||0;
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, leanS = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, stumble = 0, duck, skip, steer = 0;
 let state = 'menu', best = 0;
 let level = 0, trailLevel = false, smax = 2.9;   // level 0 = meadow road, 1 = trail
 const bestKey = () => level ? 'almradl-best-trail' : 'almradl-best';
-function loadBest(){ best = 0; try{ best = Number(localStorage.getItem(bestKey())) || 0; }catch{} }
-try{ level = Number(localStorage.getItem('almradl-level')) || 0; }catch{}
+function loadBest(){ best = Number(readStore(bestKey())) || 0; }
+level = Number(readStore('almradl-level')) || 0;
 loadBest();

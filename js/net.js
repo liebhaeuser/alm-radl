@@ -206,7 +206,7 @@ function receive(m){
   else if(m?.t==='finish'){ net.otherTime = +m.time; if(net.myTime) result(); }
 }
 function getReady(){
-  net.ready = true; send({t:'ready',c:COURSE});
+  net.ready = true; armBack(); send({t:'ready',c:COURSE});
   $('touch').hidden = true; note('Warte auf den Mitspieler …');
   maybeStart();
 }
@@ -267,15 +267,19 @@ function makeGhost(){
   });
   scene.add(ghost);
 }
-// Zielbogen
-const finishArch = new THREE.Group(); finishArch.visible = false; scene.add(finishArch);
-for(const px of [-4.2,4.2]) part(finishArch,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
-const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,g=>{
-  g.fillStyle = '#c8442f'; g.fillRect(0,0,448,64);
-  g.fillStyle = '#fff'; for(let i=0;i<16;i++){ g.fillRect(i*8,(i%2)*8,8,8); g.fillRect(320+i*8,48+(i%2)*8,8,8); }
-  g.font = 'bold 46px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ZIEL',224,34);
-})})));
-banner.position.set(0,6.1,0); finishArch.add(banner);
+// Bogen über der Strecke: zwei Pfosten und ein Transparent (Ziel, Start, Almhütten)
+function arch(color,text,ink='#fff',size=46){
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  for(const px of [-4.2,4.2]) part(g,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,c=>{
+    c.fillStyle = color; c.fillRect(0,0,448,64);
+    c.fillStyle = '#fff'; for(let i=0;i<16;i++){ c.fillRect(i*8,(i%2)*8,8,8); c.fillRect(320+i*8,48+(i%2)*8,8,8); }
+    c.font = `bold ${size}px system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink; c.fillText(text,224,34);
+  })})));
+  banner.position.set(0,6.1,0); g.add(banner);
+  return g;
+}
+const finishArch = arch('#c8442f','ZIEL');
 
 // Dorf im Ziel: Häuser links und rechts der Strecke und eine Kirche am Ende, damit die Ankunft wie das Einfahren in ein Dorf wirkt (alles in einem Mesh, folgt dem Zielbogen)
 const spireG = new THREE.ConeGeometry(0.5,1,4);
@@ -335,14 +339,7 @@ const village = bake(villageSrc); village.visible = false; scene.add(village);
 
 // Almhütten als Etappenziele im Abstieg: Bogen über der Strecke plus Hütte am Rand; wer durchfährt, bekommt Punkte und ein Herz zurück
 const huts = HUT_D.map((_,hi)=>{
-  const g = new THREE.Group(); g.visible = false; scene.add(g);
-  for(const px of [-4.2,4.2]) part(g,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
-  const b = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,c=>{
-    c.fillStyle = '#d99a2b'; c.fillRect(0,0,448,64);
-    c.fillStyle = '#fff'; for(let i=0;i<16;i++){ c.fillRect(i*8,(i%2)*8,8,8); c.fillRect(320+i*8,48+(i%2)*8,8,8); }
-    c.font = 'bold 42px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#4a2f1c'; c.fillText('ALMHÜTTE',224,34);
-  })})));
-  b.position.set(0,6.1,0); g.add(b);
+  const g = arch('#d99a2b','ALMHÜTTE','#4a2f1c',42);
   const h = new THREE.Group(); h.position.set(8.2,0,-3); h.rotation.y = -0.35; g.add(h);   // the hut beside the road
   buildHut(h,[1,0,2][hi],{rooster:hi===2});
   if(hi!==1) fencePigs(g,1,5.7,-3.4);   // pigs straight behind the road fence
@@ -351,14 +348,7 @@ const huts = HUT_D.map((_,hi)=>{
 });
 
 // Startbogen: steht beim Countdown vor dem Rad und bleibt dann hinter dir zurück
-const startArch = new THREE.Group(); startArch.visible = false; scene.add(startArch);
-for(const px of [-4.2,4.2]) part(startArch,boxG,0x6b4a2b,0.35,6.6,0.35,px,3.3,0);
-const startBanner = new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.2),bendable(new THREE.MeshBasicMaterial({map:paint(448,64,g=>{
-  g.fillStyle = '#2f6b45'; g.fillRect(0,0,448,64);
-  g.fillStyle = '#fff'; for(let i=0;i<16;i++){ g.fillRect(i*8,(i%2)*8,8,8); g.fillRect(320+i*8,48+(i%2)*8,8,8); }
-  g.font = 'bold 46px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('START',224,34);
-})})));
-startBanner.position.set(0,6.1,0); startArch.add(startBanner);
+const startArch = arch('#2f6b45','START');
 startArch.userData.z = -9;
 
 // Jedes Bild: Position schicken, Gegner zeichnen, Verbindung überwachen

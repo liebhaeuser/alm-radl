@@ -44,38 +44,38 @@ const zoneFlora = n => {
   if(zoneWins!==wins){ zoneWins = wins; const v = new Set(FLORA.flatMap(z=>z.slice(0,2+wins).map(a=>a[0]))); zoneCache = ZONEFLORA_ALL.map(l=>l.filter(i=>i==='rose' || v.has(i))); }
   return zoneCache[n];
 };
-let bookSeen = new Set(), eagleT = 0; try{ bookSeen = new Set(JSON.parse(localStorage.getItem('almradl-book')||'[]')); }catch{}
+let bookSeen = new Set(readList('almradl-book')), eagleT = 0;
 function bookDone(){ return BOOK.filter(b=>b.id.startsWith('f_') ? (bookStars()[b.id]||0)>=3 : bookSeen.has(b.id)).length; }
 function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.innerHTML = '📖 Sammelbuch ('+bookDone()+'/'+BOOK.length+')'+(bookNew.size ? ' <i class="dot"></i>' : ''); }
 let starsMem = null;
 function bookStars(){   // cached in memory (works without localStorage); values clamped to 0..3
-  if(!starsMem){ try{ starsMem = JSON.parse(localStorage.getItem('almradl-stars')||'{}')||{}; }catch{ starsMem = {}; }
+  if(!starsMem){ starsMem = readJSON('almradl-stars',{});
     for(const k of Object.keys(starsMem)) starsMem[k] = Math.max(0,Math.min(3,+starsMem[k]||0));
   }
   return starsMem;
 }
 // "Ich suche": one entry can be chosen; two of the up to four marks of a ride then belong to it
-let wish = '', wishN = 0; try{ wish = localStorage.getItem('almradl-wish')||''; }catch{}
+let wish = readStore('almradl-wish')||'', wishN = 0;
 const wishDone = id => id.startsWith('f_') ? (bookStars()[id]||0)>=3 : bookSeen.has(id);
 const wishOpen = () => !!wish && BOOK.some(b=>b.id===wish) && !wishDone(wish);
-function wishSet(id){ wish = id; try{ localStorage.setItem('almradl-wish',id); }catch{} }
+function wishSet(id){ wish = id; writeStore('almradl-wish',id); }
 function wishNext(){   // entry is full: go on with the one that has the most marks
   const c = BOOK.filter(b=>!wishDone(b.id) && (bookSeen.has(b.id) || plantSeen.has(b.id))).sort((a,b)=>(bookStars()[b.id]||0)-(bookStars()[a.id]||0)); wishSet(c.length ? c[0].id : '');
 }
 const wishLine = () => wishOpen() ? `🔍 Gesucht: ${BOOK.find(b=>b.id===wish).n} ${bookStars()[wish]||0}/3` : '';
-function bookSaveStars(){ try{ localStorage.setItem('almradl-stars',JSON.stringify(starsMem)); }catch{} }
-let plantSeen = new Set(); try{ plantSeen = new Set(JSON.parse(localStorage.getItem('almradl-plseen')||'[]')); }catch{}
+function bookSaveStars(){ writeStore('almradl-stars',JSON.stringify(starsMem)); }
+let plantSeen = new Set(readList('almradl-plseen'));
 function plantSee(ids){   // plants become collectable once you have ridden through their zone; three marks fill the book entry
   const nw = ids.filter(i=>!bookSeen.has(i) && !plantSeen.has(i)); if(!nw.length) return;
-  nw.forEach(i=>plantSeen.add(i)); try{ localStorage.setItem('almradl-plseen',JSON.stringify([...plantSeen])); }catch{}
+  nw.forEach(i=>plantSeen.add(i)); writeStore('almradl-plseen',JSON.stringify([...plantSeen]));
   if(!net.race) pop('🌼 Neu gesehen: '+BOOK.find(b=>b.id===nw[0]).n+(nw.length>1 ? ' und '+(nw.length-1)+' weitere' : '')+' – sammle 3 Marken!',2200);
   bookBtn();
 }
-let bookNew = new Set(); try{ bookNew = new Set(JSON.parse(localStorage.getItem('almradl-booknew')||'[]')); }catch{}
-function bookNewSave(){ try{ localStorage.setItem('almradl-booknew',JSON.stringify([...bookNew])); }catch{} }
+let bookNew = new Set(readList('almradl-booknew'));
+function bookNewSave(){ writeStore('almradl-booknew',JSON.stringify([...bookNew])); }
 function bookAdd(ids){
   const nw = ids.filter(i=>!bookSeen.has(i)); if(!nw.length) return;
-  nw.forEach(i=>{ bookSeen.add(i); bookNew.add(i); }); try{ localStorage.setItem('almradl-book',JSON.stringify([...bookSeen])); }catch{} bookNewSave();
+  nw.forEach(i=>{ bookSeen.add(i); bookNew.add(i); }); writeStore('almradl-book',JSON.stringify([...bookSeen])); bookNewSave();
   const nm = i=>BOOK.find(b=>b.id===i).n, an = nw[0].startsWith('f_');
   if(!net.race) pop(an ? '👀 '+nm(nw[0])+' gesehen – fahre durch 3 Tier-Münzen!' : '📖 Neu im Sammelbuch: '+nm(nw[0])+(nw.length>1 ? ' und '+(nw.length-1)+' weitere' : ''),an ? 2400 : 1500);
   bookBtn();

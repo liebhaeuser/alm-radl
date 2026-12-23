@@ -67,16 +67,16 @@ async function start(){
   if(linked()) return getReady();
   if(state!=='pause') reset();
   resuming = runStarted;   // after a pause in mid-ride: short countdown, no start banner, no balancing in place
-  ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
+  ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; writeStore('almradl-ctlhint',ctlRuns); $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   armBack(); state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
   if(!resuming){ startArch.position.z = startArch.userData.z; startArch.visible = true; }
 }
 const RANKS = [[0,'Lehrling'],[600,'Bote'],[2500,'Lieferant'],[7000,'Senner'],[15000,'Bergbauer'],[30000,'Alm-Meister']];
 function rankLine(){   // rank from total points + stamp card of finished deliveries
   let i = 0; while(i<RANKS.length-1 && saved>=RANKS[i+1][0]) i++;
-  let st = 0; try{ st = Math.min(5,+localStorage.getItem('almradl-stamps')||0); }catch{}
+  const st = Math.min(5,+readStore('almradl-stamps')||0);
   const next = RANKS[i+1] ? ` · noch ${RANKS[i+1][0]-saved} bis ${RANKS[i+1][1]}` : '';
-  let dd = {}; try{ dd = JSON.parse(localStorage.getItem('almradl-daily')||'{}')||{}; }catch{}
+  const dd = readJSON('almradl-daily',{});
   return `Rang: ${RANKS[i][1]}${next} · Stempel: ${'📦'.repeat(st)}${'○'.repeat(5-st)} · Stufe ${Math.min(MAXTIER,tier)+1} · Ziele ${wins}${flawN ? ' · 🏅 '+flawN : ''}${dd.streak>0 && dd.last>=dayBefore(dayKey) ? ' · 🔥 '+dd.streak : ''}`;
 }
 $('rank').textContent = rankLine();
@@ -97,12 +97,12 @@ function showMenu(title,text,html){
 }
 let menuArm = 0;   // pause: first tap on 'Fahrt beenden' only asks
 function setLevel(n){
-  level = n; try{ localStorage.setItem('almradl-level',n); }catch{}
+  level = n; writeStore('almradl-level',n);
   $('lvl0').classList.toggle('on',n===0 && !variant); $('lvl1').classList.toggle('on',n===1); $('lvl0').setAttribute('aria-pressed',n===0 && !variant); $('lvl1').setAttribute('aria-pressed',n===1); loadBest();
 }
 const VNOTE = {daily:'📅 Tagesfahrt: Heute ist die Strecke für alle gleich. Bonus +200 bei Ziel erreicht.',short:'⏱ Kurzfahrt: nur die letzten 1000 m, ein Teilstück zählt nicht als erreichtes Ziel.'};
 function setVariant(v){
-  variant = v; try{ localStorage.setItem('almradl-variant',v); }catch{}
+  variant = v; writeStore('almradl-variant',v);
   if(v && level!==0) setLevel(0);
   $('vdaily').classList.toggle('on',v==='daily'); $('vshort').classList.toggle('on',v==='short'); $('vdaily').setAttribute('aria-pressed',v==='daily'); $('vshort').setAttribute('aria-pressed',v==='short');
   $('lvl0').classList.toggle('on',level===0 && !v); $('lvl0').setAttribute('aria-pressed',level===0 && !v);
@@ -118,20 +118,26 @@ $('resume').onclick = ()=>{ pendingStart = resumeAt; start(); };
 setLevel(level); if(level===0) setVariant(variant); else setVariant('');
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
 if(/[?&]debug/.test(location.search)) $('testrow').hidden = false;
-$('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; try{ localStorage.setItem('almx-gfx',gfxMode); }catch{} applyGfx(); };
+$('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; writeStore('almx-gfx',gfxMode); applyGfx(); };
 $('parentbtn').onclick = ()=>{ $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
 $('px').onclick = ()=>{ $('parent').hidden = true; };
-$('vol').oninput = ()=>{ volume = $('vol').value/100; try{ localStorage.setItem('almradl-vol',volume); }catch{} if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
+$('vol').oninput = ()=>{ volume = $('vol').value/100; writeStore('almradl-vol',volume); if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
 let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = '⟲ Fortschritt löschen'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('touch').onclick = ()=>start();
 function pause(){ if((!net.race || net.local) && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren tippen.'); labels('Weiter'); } }
 $('pause').onclick = ()=> net.race && !net.local ? leave() : pause();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ pause(); ambStop(); } else if(state==='run') keepAwake(); });
 // Android back gesture (swipe in from the edge): it cannot be switched off, but during a ride it only pauses.
-// Each start or resume (a tap, so the browser keeps the entry) adds one history entry that the gesture uses up.
+// Each start, resume or 'Bereit' (a tap, so the browser keeps the entry) adds one history entry that the gesture uses up.
 let backTrap = false;
-function armBack(){ if(backTrap || (net.race && !net.local)) return; try{ history.pushState({almx:1},''); backTrap = true; }catch{} }
-addEventListener('popstate',()=>{ if(!backTrap) return; backTrap = false; if(state==='run' || state==='count'){ pause(); } });
+function armBack(){ if(backTrap) return; try{ history.pushState({almx:1},''); backTrap = true; }catch{} }
+addEventListener('popstate',()=>{
+  if(!backTrap) return;
+  backTrap = false;
+  const riding = state==='run' || state==='count';
+  if(!net.local && (net.ready || (net.race && riding))) return armBack();   // a two-phone race cannot pause: swallow the gesture and set the trap again
+  if(riding) pause();
+});
 function keepAwake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch{} }   // screen stays on while riding
 
 let down = null, bufTap = false;
@@ -158,22 +164,18 @@ el.addEventListener('pointercancel',()=>down=null);
 const keys = {};
 addEventListener('keydown',e=>{ keys[e.key]=true; if(e.repeat) return; if(e.key===' '||e.key==='ArrowUp') jump(); if(e.key==='ArrowDown') crouch(); });
 addEventListener('keyup',e=>keys[e.key]=false);
+addEventListener('blur',()=>{ for(const k in keys) keys[k] = false; });   // the release of a key held while switching windows never arrives
 
-function update(dt){
-  // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
-  time += dt;
-  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(stumble>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK)*(1+0.12*pumpK)*(landT>0 ? 1.15 : 1) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
-  const move = speed*dt;
-  if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
-  dist += move*0.6; s += move;
-  if(net.rec) recTick();
-  smax += ((trailLevel ? 1.5 : 2.9)-smax)*Math.min(1,dt*4);
-  terrain(move,dt); weather(dt);
-  steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
-  if(autoDrive && state==='run') autoSteer(dt);
-  steer = Math.max(-smax,Math.min(smax,steer));
-  if(wheelie) steer = x;   // no steering during a wheelie: the bike holds its line
-  const dx = (steer-x)*Math.min(1,dt*12); x += dx;
+// the little edelweiss in the message: two wreaths of petals and a centre of small flower heads
+const EDEL_SVG = (()=>{
+  const petal = (cy,rx,ry,a,fill,stroke,sw)=>`<ellipse cx="20" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${a} 20 20)" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  const outer = [8,41,73,106,139,172,204,237,270,303,335].map((a,i)=>petal(9,3.1,9,a,i%2 ? '#f1efe2' : '#fbfaf3','#cfcdbd','.6'));
+  const inner = [25,85,145,205,265,325].map(a=>petal(13,2.6,6,a,'#fdfcf7','#d6d4c4','.5'));
+  const heads = [['23.1','20.0'],['21.6','22.7'],['18.4','22.7'],['16.9','20.0'],['18.4','17.3'],['21.6','17.3']].map(([cx,cy])=>`<circle cx="${cx}" cy="${cy}" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/>`);
+  return '<svg viewBox="0 0 40 40" width="1.15em" height="1.15em" style="vertical-align:-0.2em">'+[...outer,...inner,'<circle cx="20" cy="20" r="3.4" fill="#d9d58a" stroke="#a9a55c" stroke-width=".5"/>',...heads].join('')+'</svg>';
+})();
+// What is under the wheel: path, plank deck, milk tanker, log, brook, humps and seesaw. Sets floorY.
+function groundTick(dt){
   // Boden unter dem Rad: Weg oder Holzsteg
   floorY = 0; let below = false;
   let onNarrow = false, fellOff = false;
@@ -184,7 +186,7 @@ function update(dt){
   }
   let onMilk = null;   // standing on the catwalk of a milk tanker
   for(const t of things) if(t.kind==='milk'){ const p = t.g.position; if(Math.abs(p.x-x)<1.0 && p.z>-5.2 && p.z<5.4 && y>=0.65){ floorY = Math.max(floorY, p.z>2.2 && p.z<4.6 && y>=1.9 ? MILK_CAB : MILK_TOP); onMilk = t; } }
-  let onLog = false, inWater = false, hitT = null;
+  let onLog = false;
   for(const t of things) if(t.kind==='logbridge'){
     const p = t.g.position;
     if(p.z>=-0.4 && p.z-(t.len||LOGLEN)<=0.4){
@@ -215,16 +217,22 @@ function update(dt){
     }
   }
   for(const t of things) if(t.kind==='seesaw' && t.rode && t.tipT!==undefined && !t.paid && t.g.position.z>SW_L/2+0.1){ t.paid = true; points += 10; pop('Wippe +10',700); mp('seesaw',1); SFX.trick(); }
+  if(bump>floorY && y<bump+0.35) floorY = bump;
+  return {below,onMilk};
+}
+function puddleTick(dt){
   for(const t of things) if(t.kind==='puddle' || t.kind==='bigpuddle'){   // ripples: rain drops and a splash when ridden through
     const rip = (t.rip ||= t.figure.children.filter(c=>c.userData.rip!==undefined)); if(rip.length<2) continue; const p = t.g.position;
-    if(!t.splashed && Math.abs(p.z)<0.5 && Math.abs(p.x-x)<KINDS[t.kind].w*0.9 && y<0.25){ t.splashed = true; t.rt = 0; splashAt(x,26); SFX.splash(); }
+    if(!t.splashed && crossed(p,0.5,speed*dt) && Math.abs(p.x-x)<KINDS[t.kind].w*0.9 && y<0.25){ t.splashed = true; t.rt = 0; splashAt(x,26); SFX.splash(); }
     if(t.rt!==undefined){ t.rt += dt/0.55; if(t.rt>=1) t.rt = undefined; }
     for(let i=0;i<2;i++){ const r = rip[i]; let ph = -1;
       if(t.rt!==undefined) ph = i===0 ? t.rt : Math.max(0,t.rt-0.25)/0.75*(t.rt>0.25 ? 1 : -1e9);
       else if(rainLevel>0.25 && !snowNow && p.z>-60 && p.z<8) ph = ((time*0.9+i*0.5+p.x*0.37+p.z*0.11)%1);
       if(ph>=0 && ph<1){ r.visible = true; const k = 0.1+ph*(t.rt!==undefined ? 0.95 : 0.55); r.scale.set(k*(i?0.8:1)*1.5,0.05,k*(i?0.8:1)*1.1); r.position.x = (t.rt!==undefined ? 0 : 0.4*Math.sin(i*5+p.z)); r.position.z = (t.rt!==undefined ? 0 : 0.3*Math.cos(i*3+p.x)); } else r.visible = false; }
   }
-  if(bump>floorY && y<bump+0.35) floorY = bump;
+}
+// jumping and falling, pump track, hop over the milk tanker
+function verticalTick(dt,onMilk){
   const gr0 = y<=floorY+0.02;   // on the ground before this frame's physics step (a jump sets vy between two frames)
   for(const t of things) if(t.kind==='pump'){   // hint at the first wave; the bonus after the last one
     const bz = t.g.position.z;
@@ -243,6 +251,9 @@ function update(dt){
     safe = Math.max(safe,1); SFX.jump(); big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1;
     if(!onMilk.paid){ onMilk.paid = true; points += 30; pop('🥛 Milchlaster +30',900); }
   }
+}
+// tricks in the air and the landing; the timers that run down with them
+function trickTick(dt,below){
   if(big && vy<=0 && y<=floorY+0.001){   // landing after a trick jump: finished in time = clean, still turning = wobbly
     big = false; const open = flip>=0 || free>=0 || spinT>=0;
     if(open){ sloppy = true; wobT = 0.4; SFX.clack(); }
@@ -261,7 +272,9 @@ function update(dt){
   safe = Math.max(0,safe-dt); stumble = Math.max(0,stumble-dt);
   if(y<=floorY+0.001) lastGround = time;
   duck = Math.max(0,duck-dt);
-
+}
+// everything around the path: scenery, huts, sounds, eagle, collection book, clouds
+function worldTick(move,dt){
   for(const m of movers){
     m.o.position.z += move; if(m.o.position.z+(m.zmin||0)>12){ m.o.position.z -= m.wrap; altDecor(m); }
     if(m.sway){   // Wind: langsames Schwanken plus kleine Böen, Drehpunkt am Stamm
@@ -281,134 +294,161 @@ function update(dt){
     if(descending()) for(let n=0;n<4;n++) if(zoneFlora(n).some(i=>!bookSeen.has(i) && !plantSeen.has(i)) && floraOn(n)) plantSee(zoneFlora(n));
   }
   for(const c of clouds){ c.position.x += dt*0.8; if(c.position.x>90) c.position.x = -90; }
+  return under;
+}
+function marmotTick(t,p,dt){
+  t.up ||= t.figure.children.find(c=>c.userData.marm);
+  if(t.up){
+    const d = -p.z;
+    if(t.visit && t.vo===undefined) t.vo = t.visit*(5.6+Math.abs(p.x));   // comes from the meadow beside the track
+    if(t.vo){ if(d<48){ t.vo -= Math.sign(t.vo)*Math.min(Math.abs(t.vo),dt*3.6); if(!t.vo){ t.hideT = 0.9; tone(1900,0.1,{to:1500,type:'square',vol:0.025}); } } }
+    if(t.hideT>0) t.hideT -= dt;
+    if(t.flee>0) t.flee -= dt;
+    let want = t.road ? (d<50 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
+    if(t.vo || t.hideT>0 || t.flee>0) want = 0;
+    if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ lastHit = t.kind; hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
+    t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
+    if(t.mk>0.5) t.seen = true;
+    if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }
+    t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.1+t.phase)*0.25*t.mk; t.up.position.x = 0;
+    if(t.vo){   // runs over the grass to the hole in the track
+      t.up.visible = Math.abs(p.x+t.vo)<7.2; t.up.position.x = t.vo; t.up.position.y = Math.abs(Math.sin(time*14+t.phase))*0.12; t.up.rotation.y = t.vo>0 ? -Math.PI/2 : Math.PI/2;
+      const w = time*26+t.phase; t.up.rotation.x = 1.3+Math.sin(w*2)*0.07; t.up.rotation.z = Math.sin(w)*0.07; t.up.position.y = 0.62+Math.abs(Math.sin(w))*0.05;
+      (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach((lg,i)=>{ lg.visible = true; lg.rotation.x = Math.sin(w+((i===0||i===3) ? 0 : Math.PI))*0.75; });
+    } else if(t.up.rotation.x){ t.up.rotation.x = 0; t.up.rotation.z = 0; (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach(lg=>lg.visible = false); }
+  }
+}
+// Did the thing come within `half` of the bike during this frame? Checks the whole way it moved: at speed on a slow phone it is more than the window.
+const crossed = (p,half,step) => p.z>-half && p.z-step<half;
+// apples, power-ups, animal tokens and edelweiss; true = picked up
+function collectTick(t,p,dt,move){
+  let got = false;
+  if(t.kind==='apple'){
+    t.g.rotation.y += dt*3;
+    if(t.deckRef && t.g.userData.blob){ const d = t.deckRef, dz = d.g.position.z; t.g.userData.blob.position.y = ((p.z<=dz && p.z>=dz-d.len && Math.abs(p.x-d.g.position.x)<1.3 && p.y>DECK_H) ? DECK_H+0.04 : 0.03)-p.y; }   // shadow on the deck, not on the ground below it
+    if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<2.5 || Math.abs(p.x-x)>2.4;   // riding under the deck the apples on it stay visible until they reach the camera (camera z 6.5); only then are they hidden
+    if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
+    magnetPull(t,p,dt);
+    if(crossed(p,0.9,move) && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
+      const a0 = apples; applePts += 2*serieMult()*(boostT>0 ? 2 : 1); apples += boostT>0 ? 2 : 1; mp('apples',boostT>0 ? 2 : 1); got = true; SFX.apple();
+      const ah = rescueOn() ? 20 : 40; if(Math.floor(apples/ah)>Math.floor(a0/ah) && lives<3){ lives++; pop('+ ❤'); }
+    }
+  } else if(t.kind==='power'){
+    t.g.rotation.y += dt*2.5; p.y = 1.0;
+    if(t.tx!==undefined){ p.x += (t.tx-p.x)*Math.min(1,dt*5); if(Math.abs(p.x-t.tx)<0.03){ p.x = t.tx; t.tx = undefined; } }
+    if(crossed(p,0.9,move) && Math.abs(p.x-x)<1.15 && Math.abs(p.y-(y+0.9))<1.1){ takePower(t.v); got = true; }
+  } else if(t.kind==='token'){
+    t.g.rotation.y += dt*2.2; if(!t.mag) p.y = 1.0;
+    magnetPull(t,p,dt);
+    if(crossed(p,0.9,move) && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){
+      got = true; points += 25; SFX.trick(); photoFlash();
+      const bk = BOOK.find(b=>b.id===t.animal), sts = bookStars(), n0 = sts[t.animal]||0, n = Math.min(3,n0+1); sts[t.animal] = n; bookSaveStars(); if(t.animal.startsWith('f_') || n>=3) bookAdd([t.animal]);
+      pop(n>=3 ? '🎉 '+bk.n+' ist im Buch! +25' : (bk.e||'🌼')+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3 && n0<3) SFX.win(); if(n>=3 && t.animal===wish) wishNext(); bookBtn();
+    }
+  } else if(t.kind==='edel'){
+    t.g.rotation.y += dt*2.2; if(!t.mag) p.y = 1.0;
+    magnetPull(t,p,dt);
+    if(crossed(p,0.9,move) && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){ got = true; points += 25; bookAdd(['edel']); pop(EDEL_SVG+' Edelweiß +25',900); SFX.apple(); }
+  }
+  return got;
+}
+function rampTick(t,p){
+  const f = (p.z+1.2)/2.4;   // 0 = unten, 1 = oben
+  if(!t.used && f>0 && f<1.1 && Math.abs(p.x-x)<1.1 && y<=0.8*f+0.15 && vy<=0){
+    y = Math.max(0.01,0.8*Math.min(f,1)); vy = 0; t.on = true;
+  }
+  if(!t.used && t.on && f>=0.85){   // Absprung: ohne Wisch nur ein kleiner Hopser
+    t.used = true;
+    if(Math.abs(p.x-x)<1.1){ t.flew = true; if(t.boost) leap(); else { vy = 1.5; duck = 0; } }
+  }
+  // bei den ersten zwei Rampen zeigt ein Pfeil, wann man wischen muss
+  if(!t.used && !t.hinted && hints<3 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; if(ctlShow || net.race) pop('⬆',900); }
+}
+// obstacles and animals: near misses, warnings, falling over and hitting the rider
+function obstacleTick(t,p,dt,step){
+  const k = KINDS[t.kind], eh = t.kind==='milk' ? 0.6 : (shoesT>0 && k.h>=1.5 && k.h<5 && !k.duck) ? 1.2 : k.h;   // milk tanker: anyone who arrives at about knee height or higher steps up onto it, no damage   // with the spring shoes big things (cow, bull, hay, hiker, tractor) can be jumped over
+  const turned = t.vz && !k.long, sw = turned ? k.d : k.w, sd = turned ? k.w : k.d, dz = t.dz||0;   // quer oder längs zum Weg
+  if(!net.race && !t.cc && p.z<0 && p.z>-32 && !t.amb && !NOT_OBST.has(t.kind) && !k.duck && Math.abs(p.x-x)<sw+0.25) t.cl = time;   // still on a collision course
+  if(!net.race && !t.cc && p.z>0.5 && !t.amb && !NOT_OBST.has(t.kind) && !k.duck && state==='run'){   // passed the rider: how close was it?
+    t.cc = true; const gap = Math.abs(p.x-x)-sw;
+    if(safe===0 && y<eh*0.6 && k.h>=0.45 && ((gap>=0.25 && gap<0.75) || (gap>=0.25 && time-(t.cl??-9)<=0.7))){ SFX.whoosh(); dustAt(x,0,3,0.4); addSerie(2,'Knapp!'); }   // close by, or dodged in the last 0.7 s
+    else if(safe===0 && gap<0.25 && y>=eh && k.h>=0.45){ addSerie(1,'Drüber!'); }
+  }
+  if(t.kind==='root' && !t.hit && p.z>-0.3){   // roots only jolt, they never hurt
+    t.hit = true;
+    if(Math.abs(p.x-x)<(t.carpet ? 1.2 : 1.7) && y<0.3){ if(y<=floorY+0.001) vy = 1.8; dustAt(x,0,2,0.4); if(t.carpet) pkJolt(t.carpet); }
+  }
+  if(t.kind==='hay' && t.fall===undefined && Math.abs(p.z)<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && y>=eh-0.1){   // drübergesprungen: der Stapel kippt um
+    t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10;
+  }
+  if(t.kind==='ditch'){
+    if(!t.w1 && p.z>-26 && p.z<-6){ t.w1 = 1; tone(740,0.08,{type:'triangle',vol:0.05,verb:0}); if(!net.race && ditchHints<3){ ditchHints++; writeStore('almradl-ditchhint',ditchHints); pop('⬆ Graben: hoch wischen oder tippen',1700); } }
+    if(!t.w2 && p.z>-15 && p.z<-5){ t.w2 = 1; tone(1000,0.08,{type:'triangle',vol:0.05,verb:0}); tone(1000,0.08,{type:'triangle',vol:0.05,delay:0.14,verb:0}); }
+  }
+  if(k.duck && !t.hinted && !net.race && duckHints<4 && p.z>-16 && p.z<-8 && Math.abs(p.x-x)<sw+0.6){ t.hinted = true; duckHints++; writeStore('almradl-duckhint',duckHints); pop('⬇ Nach unten wischen: ducken',1700); }
+  if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall);
+    if(t.kind==='crate'){ const sc = 1+e*0.6; t.g.scale.set(sc,Math.max(0.06,1-e),sc); } else { t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*(t.kind==='can' ? 0.2 : 0.35); } }
+  else if(t.kind==='puddle' || t.kind==='bigpuddle'){   // a puddle never hurts, it only slows the ride down
+    if(!t.slowed && crossed(p,0.6,step) && Math.abs(p.x-x)<sw && y<0.25){ t.slowed = true; slowT = 0.9; }
+  }
+  else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : (y<(t.base||0)+eh && (!t.base || y>=t.base-0.5)))){ lastHit = t.kind;
+    if(t.kind==='hay' || t.kind==='can' || t.kind==='crate'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,t.kind==='crate' ? 10 : 5,0.5); }   // the stack topples when hit
+    hurt();
+  }
+}
+// little acts of the animals: snorting, laying and crushing eggs, crowing, mooing
+function actTick(t,p){
+  if(t.kind==='bull' && p.z>-28 && p.z<8){
+    if(t.smoky===undefined){ t.smoky = Math.random()<0.7; t.nextSnort = time+Math.random()*1.5; }
+    if(t.smoky && time>=t.nextSnort){ snort(t); t.nextSnort = time+1.6+Math.random()*2.4; }
+  }
+  if(t.layer){   // squats for a moment, then an egg stays behind on the path
+    if(!t.layT && p.z>-28){ t.layT = time; if(Math.random()<0.7) tone(760,0.08,{to:980,type:'square',vol:0.03}); }
+    if(t.layT){ const k = time-t.layT; t.figure.scale.y = k<1.1 ? 0.8 : 1; t.figure.position.y = k<1.1 ? -0.04 : 0;
+      if(k>=1.1 && !t.laid){ t.laid = true; add('egg',p.x+0.1,p.z); } }
+  }
+  if(t.kind==='egg' && !t.broke && Math.abs(p.z)<0.4 && Math.abs(p.x-x)<0.4 && y<0.25){ t.broke = true; t.g.scale.set(1.6,0.2,1.6); dustAt(p.x,0,3,0.3); tone(300,0.07,{to:180,type:'triangle',vol:0.05}); }
+  if(t.kind==='rooster' && !t.crowed && p.z>-16){ t.crowed = true; if(Math.random()<0.6) SFX.crow(); }
+  if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
+}
+// rolling, scrolling towards the rider, walking and animating
+function moveThing(t,p,move,dt){
+  const step = move;
+  if(t.kind==='stone' && p.z>-(net.race ? racePace() : speed)*(Math.abs(t.tx-t.x0)/5.5)){   // starts rolling so that it crosses its lane just when the rider gets there
+    const rv = 4;
+    if(Math.abs(p.x)<7.5){ p.x += t.rd*rv*dt; t.figure.rotation.z -= t.rd*rv*dt/0.6; }
+    p.y = 0.58+Math.abs(Math.sin(p.x*0.9))*0.1;
+    t.g.userData.blob.position.y = 0.03-p.y; t.g.userData.blob.scale.setScalar(1.35-(p.y-0.58)*2);
+    t.g.visible = Math.abs(p.x)<7.4;
+  }
+  p.z += step;
+  if(t.ramp && !t.ramp.used && t.ramp.g.position.z<1.2) p.z = t.ramp.g.position.z-1-(net.race?racePace():speed)*t.at;   // Flugbahn passt zum Tempo
+  if(t.vx||t.vz) walk(t,dt);
+  for(const w of t.wheels) w.rotation.x += (t.dz||0)/w.userData.spin;
+  if(t.plank && t.tipT!==undefined && t.tipT<1){ t.tipT = Math.min(1,t.tipT+dt*5); const e = t.tipT*t.tipT*(3-2*t.tipT); t.plank.rotation.x = SW_PHI*(1-2*e); }
+  if(t.head||t.tail) alive(t,t.moving);
+}
+function thingsTick(move,dt){
   for(let i=things.length-1;i>=0;i--){
     const t = things[i], p = t.g.position;
-    let step = move;
-    if(t.kind==='stone' && p.z>-(net.race ? racePace() : speed)*(Math.abs(t.tx-t.x0)/5.5)){   // starts rolling so that it crosses its lane just when the rider gets there
-      const rv = 4;
-      if(Math.abs(p.x)<7.5){ p.x += t.rd*rv*dt; t.figure.rotation.z -= t.rd*rv*dt/0.6; }
-      p.y = 0.58+Math.abs(Math.sin(p.x*0.9))*0.1;
-      t.g.userData.blob.position.y = 0.03-p.y; t.g.userData.blob.scale.setScalar(1.35-(p.y-0.58)*2);
-      t.g.visible = Math.abs(p.x)<7.4;
-    }
-    p.z += step;
-    if(t.ramp && !t.ramp.used && t.ramp.g.position.z<1.2) p.z = t.ramp.g.position.z-1-(net.race?racePace():speed)*t.at;   // Flugbahn passt zum Tempo
-    if(t.vx||t.vz) walk(t,dt);
-    for(const w of t.wheels) w.rotation.x += (t.dz||0)/w.userData.spin;
-    if(t.plank && t.tipT!==undefined && t.tipT<1){ t.tipT = Math.min(1,t.tipT+dt*5); const e = t.tipT*t.tipT*(3-2*t.tipT); t.plank.rotation.x = SW_PHI*(1-2*e); }
-    if(t.head||t.tail) alive(t,t.moving);
-    if(t.kind==='bull' && p.z>-28 && p.z<8){
-      if(t.smoky===undefined){ t.smoky = Math.random()<0.7; t.nextSnort = time+Math.random()*1.5; }
-      if(t.smoky && time>=t.nextSnort){ snort(t); t.nextSnort = time+1.6+Math.random()*2.4; }
-    }
-    if(t.layer){   // squats for a moment, then an egg stays behind on the path
-      if(!t.layT && p.z>-28){ t.layT = time; if(Math.random()<0.7) tone(760,0.08,{to:980,type:'square',vol:0.03}); }
-      if(t.layT){ const k = time-t.layT; t.figure.scale.y = k<1.1 ? 0.8 : 1; t.figure.position.y = k<1.1 ? -0.04 : 0;
-        if(k>=1.1 && !t.laid){ t.laid = true; add('egg',p.x+0.1,p.z); } }
-    }
-    if(t.kind==='egg' && !t.broke && Math.abs(p.z)<0.4 && Math.abs(p.x-x)<0.4 && y<0.25){ t.broke = true; t.g.scale.set(1.6,0.2,1.6); dustAt(p.x,0,3,0.3); tone(300,0.07,{to:180,type:'triangle',vol:0.05}); }
-    if(t.kind==='rooster' && !t.crowed && p.z>-16){ t.crowed = true; if(Math.random()<0.6) SFX.crow(); }
-    if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
+    moveThing(t,p,move,dt);
+    actTick(t,p);
     let gone = p.z>10;
-    if(t.kind==='apple'){
-      t.g.rotation.y += dt*3;
-      if(t.deckRef && t.g.userData.blob){ const d = t.deckRef, dz = d.g.position.z; t.g.userData.blob.position.y = ((p.z<=dz && p.z>=dz-d.len && Math.abs(p.x-d.g.position.x)<1.3 && p.y>DECK_H) ? DECK_H+0.04 : 0.03)-p.y; }   // shadow on the deck, not on the ground below it
-      if(t.high) t.g.visible = y>DECK_H-0.8 || p.z<2.5 || Math.abs(p.x-x)>2.4;   // riding under the deck the apples on it stay visible until they reach the camera (camera z 6.5); only then are they hidden
-      if(t.ramp && t.ramp.used && !t.ramp.boost) t.g.visible = p.z<-5;   // verpasste Flugbahn
-      magnetPull(t,p,dt);
-      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<0.9 && Math.abs(p.y-(y+0.9))<0.9){
-        const a0 = apples; applePts += 2*serieMult()*(boostT>0 ? 2 : 1); apples += boostT>0 ? 2 : 1; mp('apples',boostT>0 ? 2 : 1); gone = true; SFX.apple();
-        const ah = rescueOn() ? 20 : 40; if(Math.floor(apples/ah)>Math.floor(a0/ah) && lives<3){ lives++; pop('+ ❤'); }
-      }
-    } else if(t.kind==='power'){
-      t.g.rotation.y += dt*2.5; p.y = 1.0;
-      if(t.tx!==undefined){ p.x += (t.tx-p.x)*Math.min(1,dt*5); if(Math.abs(p.x-t.tx)<0.03){ p.x = t.tx; t.tx = undefined; } }
-      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.15 && Math.abs(p.y-(y+0.9))<1.1){ takePower(t.v); gone = true; }
-    } else if(t.kind==='marmot'){
-      t.up ||= t.figure.children.find(c=>c.userData.marm);
-      if(t.up){
-        const d = -p.z;
-        if(t.visit && t.vo===undefined) t.vo = t.visit*(5.6+Math.abs(p.x));   // comes from the meadow beside the track
-        if(t.vo){ if(d<48){ t.vo -= Math.sign(t.vo)*Math.min(Math.abs(t.vo),dt*3.6); if(!t.vo){ t.hideT = 0.9; tone(1900,0.1,{to:1500,type:'square',vol:0.025}); } } }
-        if(t.hideT>0) t.hideT -= dt;
-        if(t.flee>0) t.flee -= dt;
-        let want = t.road ? (d<50 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
-        if(t.vo || t.hideT>0 || t.flee>0) want = 0;
-        if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ lastHit = t.kind; hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
-        t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
-        if(t.mk>0.5) t.seen = true;
-        if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }
-        t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.1+t.phase)*0.25*t.mk; t.up.position.x = 0;
-        if(t.vo){   // runs over the grass to the hole in the track
-          t.up.visible = Math.abs(p.x+t.vo)<7.2; t.up.position.x = t.vo; t.up.position.y = Math.abs(Math.sin(time*14+t.phase))*0.12; t.up.rotation.y = t.vo>0 ? -Math.PI/2 : Math.PI/2;
-          const w = time*26+t.phase; t.up.rotation.x = 1.3+Math.sin(w*2)*0.07; t.up.rotation.z = Math.sin(w)*0.07; t.up.position.y = 0.62+Math.abs(Math.sin(w))*0.05;
-          (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach((lg,i)=>{ lg.visible = true; lg.rotation.x = Math.sin(w+((i===0||i===3) ? 0 : Math.PI))*0.75; });
-        } else if(t.up.rotation.x){ t.up.rotation.x = 0; t.up.rotation.z = 0; (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach(lg=>lg.visible = false); }
-      }
-    } else if(t.kind==='token'){
-      t.g.rotation.y += dt*2.2; if(!t.mag) p.y = 1.0;
-      magnetPull(t,p,dt);
-      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){
-        gone = true; points += 25; SFX.trick(); photoFlash();
-        const bk = BOOK.find(b=>b.id===t.animal), sts = bookStars(), n0 = sts[t.animal]||0, n = Math.min(3,n0+1); sts[t.animal] = n; bookSaveStars(); if(t.animal.startsWith('f_') || n>=3) bookAdd([t.animal]);
-        pop(n>=3 ? '🎉 '+bk.n+' ist im Buch! +25' : (bk.e||'🌼')+' '+bk.n+' '+'★'.repeat(n)+'☆'.repeat(3-n)+' +25',n>=3 ? 2600 : 1700); if(n>=3 && n0<3) SFX.win(); if(n>=3 && t.animal===wish) wishNext(); bookBtn();
-      }
-    } else if(t.kind==='edel'){
-      t.g.rotation.y += dt*2.2; if(!t.mag) p.y = 1.0;
-      magnetPull(t,p,dt);
-      if(Math.abs(p.z)<0.9 && Math.abs(p.x-x)<1.0 && Math.abs(p.y-(y+0.9))<1.0){ gone = true; points += 25; bookAdd(['edel']); pop('<svg viewBox="0 0 40 40" width="1.15em" height="1.15em" style="vertical-align:-0.2em"><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(8 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(41 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(73 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(106 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(139 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(172 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(204 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(237 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(270 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(303 20 20)" fill="#f1efe2" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="9" rx="3.1" ry="9" transform="rotate(335 20 20)" fill="#fbfaf3" stroke="#cfcdbd" stroke-width=".6"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(25 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(85 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(145 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(205 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(265 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><ellipse cx="20" cy="13" rx="2.6" ry="6" transform="rotate(325 20 20)" fill="#fdfcf7" stroke="#d6d4c4" stroke-width=".5"/><circle cx="20" cy="20" r="3.4" fill="#d9d58a" stroke="#a9a55c" stroke-width=".5"/><circle cx="23.1" cy="20.0" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="21.6" cy="22.7" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="18.4" cy="22.7" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="16.9" cy="20.0" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="18.4" cy="17.3" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/><circle cx="21.6" cy="17.3" r="1.5" fill="#cdcd80" stroke="#a09c52" stroke-width=".3"/></svg> Edelweiß +25',900); SFX.apple(); }
-    } else if(t.kind==='ramp'){
-      const f = (p.z+1.2)/2.4;   // 0 = unten, 1 = oben
-      if(!t.used && f>0 && f<1.1 && Math.abs(p.x-x)<1.1 && y<=0.8*f+0.15 && vy<=0){
-        y = Math.max(0.01,0.8*Math.min(f,1)); vy = 0; t.on = true;
-      }
-      if(!t.used && t.on && f>=0.85){   // Absprung: ohne Wisch nur ein kleiner Hopser
-        t.used = true;
-        if(Math.abs(p.x-x)<1.1){ t.flew = true; if(t.boost) leap(); else { vy = 1.5; duck = 0; } }
-      }
-      // bei den ersten zwei Rampen zeigt ein Pfeil, wann man wischen muss
-      if(!t.used && !t.hinted && hints<3 && p.z>0.84-speed*0.4 && Math.abs(p.x-x)<1.1){ t.hinted = true; hints++; if(ctlShow || net.race) pop('⬆',900); }
-    } else if(t.kind==='logbridge'){
+    if(t.kind==='apple' || t.kind==='power' || t.kind==='token' || t.kind==='edel'){ if(collectTick(t,p,dt,move)) gone = true; }
+    else if(t.kind==='marmot') marmotTick(t,p,dt);
+    else if(t.kind==='ramp') rampTick(t,p);
+    else if(t.kind==='logbridge'){
       gone = p.z-(t.len||LOGLEN)>10;
     } else if(t.kind==='deck'){
       gone = p.z-t.len>10;
       const under = p.z>-3 && p.z-t.len<7 && Math.abs(p.x-x)<1.6 && y<DECK_H-0.8;
       t.see.opacity += ((under?0.45:1)-t.see.opacity)*Math.min(1,dt*10);
-    } else {
-      const k = KINDS[t.kind], eh = t.kind==='milk' ? 0.6 : (shoesT>0 && k.h>=1.5 && k.h<5 && !k.duck) ? 1.2 : k.h;   // milk tanker: anyone who arrives at about knee height or higher steps up onto it, no damage   // with the spring shoes big things (cow, bull, hay, hiker, tractor) can be jumped over
-      const turned = t.vz && !k.long, sw = turned ? k.d : k.w, sd = turned ? k.w : k.d, dz = t.dz||0;   // quer oder längs zum Weg
-      if(!net.race && !t.cc && p.z<0 && p.z>-32 && !t.amb && !NOT_OBST.has(t.kind) && !k.duck && Math.abs(p.x-x)<sw+0.25) t.cl = time;   // still on a collision course
-      if(!net.race && !t.cc && p.z>0.5 && !t.amb && !NOT_OBST.has(t.kind) && !k.duck && state==='run'){   // passed the rider: how close was it?
-        t.cc = true; const gap = Math.abs(p.x-x)-sw;
-        if(safe===0 && y<eh*0.6 && k.h>=0.45 && ((gap>=0.25 && gap<0.75) || (gap>=0.25 && time-(t.cl??-9)<=0.7))){ SFX.whoosh(); dustAt(x,0,3,0.4); addSerie(2,'Knapp!'); }   // close by, or dodged in the last 0.7 s
-        else if(safe===0 && gap<0.25 && y>=eh && k.h>=0.45){ addSerie(1,'Drüber!'); }
-      }
-      if(t.kind==='root' && !t.hit && p.z>-0.3){   // roots only jolt, they never hurt
-        t.hit = true;
-        if(Math.abs(p.x-x)<(t.carpet ? 1.2 : 1.7) && y<0.3){ if(y<=floorY+0.001) vy = 1.8; dustAt(x,0,2,0.4); if(t.carpet) pkJolt(t.carpet); }
-      }
-      if(t.kind==='hay' && t.fall===undefined && Math.abs(p.z)<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && y>=eh-0.1){   // drübergesprungen: der Stapel kippt um
-        t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10;
-      }
-      if(t.kind==='ditch'){
-        if(!t.w1 && p.z>-26 && p.z<-6){ t.w1 = 1; tone(740,0.08,{type:'triangle',vol:0.05,verb:0}); if(!net.race && ditchHints<3){ ditchHints++; try{ localStorage.setItem('almradl-ditchhint',ditchHints); }catch{} pop('⬆ Graben: hoch wischen oder tippen',1700); } }
-        if(!t.w2 && p.z>-15 && p.z<-5){ t.w2 = 1; tone(1000,0.08,{type:'triangle',vol:0.05,verb:0}); tone(1000,0.08,{type:'triangle',vol:0.05,delay:0.14,verb:0}); }
-      }
-      if(k.duck && !t.hinted && !net.race && duckHints<4 && p.z>-16 && p.z<-8 && Math.abs(p.x-x)<sw+0.6){ t.hinted = true; duckHints++; try{ localStorage.setItem('almradl-duckhint',duckHints); }catch{} pop('⬇ Nach unten wischen: ducken',1700); }
-      if(t.fall!==undefined){ t.fall = Math.min(1,t.fall+dt*2.2); const e = t.fall*t.fall*(3-2*t.fall);
-        if(t.kind==='crate'){ const sc = 1+e*0.6; t.g.scale.set(sc,Math.max(0.06,1-e),sc); } else { t.g.rotation.z = -t.dir*e*1.45; p.y = Math.sin(t.fall*Math.PI)*(t.kind==='can' ? 0.2 : 0.35); } }
-      else if(t.kind==='puddle' || t.kind==='bigpuddle'){   // a puddle never hurts, it only slows the ride down
-        if(!t.slowed && Math.abs(p.z)<0.6 && Math.abs(p.x-x)<sw && y<0.25){ t.slowed = true; slowT = 0.9; }
-      }
-      else if(safe===0 && p.z>-(sd+0.5) && p.z-step-dz<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && (k.duck ? !duck && y<2.4 : (y<(t.base||0)+eh && (!t.base || y>=t.base-0.5)))){ lastHit = t.kind;
-        if(t.kind==='hay' || t.kind==='can' || t.kind==='crate'){ t.fall = 0; t.dir = Math.sign(p.x-x)||1; dustAt(p.x,0,t.kind==='crate' ? 10 : 5,0.5); }   // the stack topples when hit
-        hurt();
-      }
-    }
+    } else obstacleTick(t,p,dt,move);
     if(gone){ scene.remove(t.g); t.see?.dispose(); things.splice(i,1); }
   }
-  fill();
-
+}
+// wheels, pedals, ponytail and the lean of the bike
+function bikeTick(move,dt,dx,under){
   fwK += ((wheelie>0 ? 0 : 1)-fwK)*Math.min(1,dt*(wheelie>0 ? 0.9 : 6));   // the lifted front wheel slowly spins down during a wheelie, and picks up again on landing
   for(const w of wheels) w.rotation.x -= (3+speed*0.22)*dt*(w===wheels[0] ? fwK : 1);
   const grounded = y<=floorY+0.001;
@@ -423,6 +463,30 @@ function update(dt){
   bike.rotation.z = leanS + bermLean - curve*0.07 + Math.sin(time*7.5)*(0.1+0.12*rainLevel)*logWob + Math.sin(time*28)*0.5*wobT;   // balancing sway on the log
   shake = grounded ? Math.random()*under.shake : 0;
   bike.visible = stumble===0 || Math.floor(stumble*10)%2===0;
+}
+function update(dt){
+  // Hügel und Belag ändern nur das Aussehen: das Tempo steigt gleichmäßig
+  time += dt;
+  speed += ((net.race?racePace():pace()*(1-0.08*fogLevel))*(stumble>0.8?(net.race?0.5:0.65):1)*(slowT>0 ? 0.55 : 1)*(1+0.3*boostK)*(1+0.12*bermK)*(1+0.12*pumpK)*(landT>0 ? 1.15 : 1) - speed)*Math.min(1,dt*3);   // nach einem Sturz kurz langsamer
+  const move = speed*dt;
+  if(startArch.visible){ startArch.position.z += move; if(startArch.position.z>8) startArch.visible = false; }
+  dist += move*0.6; s += move;
+  if(net.rec) recTick();
+  smax += ((trailLevel ? 1.5 : 2.9)-smax)*Math.min(1,dt*4);
+  terrain(move,dt); weather(dt);
+  steer = Math.max(-smax,Math.min(smax,steer+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*7*dt));
+  if(autoDrive && state==='run') autoSteer(dt);
+  steer = Math.max(-smax,Math.min(smax,steer));
+  if(wheelie) steer = x;   // no steering during a wheelie: the bike holds its line
+  const dx = (steer-x)*Math.min(1,dt*12); x += dx;
+  const {below,onMilk} = groundTick(dt);
+  puddleTick(dt);
+  verticalTick(dt,onMilk);
+  trickTick(dt,below);
+  const under = worldTick(move,dt);
+  thingsTick(move,dt);
+  fill();
+  bikeTick(move,dt,dx,under);
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
   else if(descending() && dist>=DESC) finishDescent();
@@ -433,18 +497,18 @@ function finishDescent(){
   stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
   pkDeliver(); const heil = lives; points += heil*50;
   const part = startAt>0 || daily, flawless = hurtN===0 && !part;
-  const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
+  const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = +readStore(tk)||0;
   const record = !part && !helps && (!bt || time<bt), hadBt = bt>0;
-  if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
-  if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} confetti(80,['#f5d20c','#ffd86b','#e8a710','#fff3b0']); }
+  if(record){ bt = time; writeStore(tk,time); }
+  if(flawless){ points += 100; flawN++; writeStore('almradl-flawless',flawN); confetti(80,['#f5d20c','#ffd86b','#e8a710','#fff3b0']); }
   const dl = daily ? dailyDone(true) : '';
   const rp = runPoints(); bank();
   if(!part){
-    try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
-    if(helps<=1) tier = Math.min(MAXTIER,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
-    wins++; try{ localStorage.setItem('almradl-wins',wins); }catch{}
-    loseStreak = helps>=3 ? 2 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{}   // many breakdowns: the next ride gets the alpine help (fewer obstacles, lower top speed)
-    if(DESC>best){ best = DESC; try{ localStorage.setItem(bestKey(),DESC); }catch{} }
+    writeStore('almradl-stamps',Math.min(5,(+readStore('almradl-stamps')||0)+1));
+    if(helps<=1) tier = Math.min(MAXTIER,tier+1); writeStore('almradl-tier',tier);
+    wins++; writeStore('almradl-wins',wins);
+    loseStreak = helps>=3 ? 2 : 0; writeStore('almradl-lose',loseStreak);   // many breakdowns: the next ride gets the alpine help (fewer obstacles, lower top speed)
+    if(DESC>best){ best = DESC; writeStore(bestKey(),DESC); }
   }
   const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
   showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
@@ -459,8 +523,8 @@ function crash(){
   state = 'over'; boostT = 0; boostK = 0;
   const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && m>best, played0 = Math.floor(dist/7);
   if(daily && m>=500) dailyDone(false);
-  if(!net.race && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{} }
-  if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
+  if(!net.race && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; writeStore('almradl-lose',loseStreak); }
+  if(record){ best = m; writeStore(bestKey(),m); }
   bike.visible = true;
   const lastHut = HUT_D.filter((d,i)=>hutTaken[i] && d>startAt).pop() || (startAt||0); const canResume = descending() && !net.race && !daily && lastHut>0;   // the daily ride counts only from the top
   const rp = runPoints(); bank();
@@ -476,9 +540,9 @@ function crash(){
 }
 function finishTrail(){
   stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
-  const flawless = hurtN===0; points += lives*50; if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} }
-  const rp = runPoints(); bank(); trailWins++; try{ localStorage.setItem('almradl-trailwins',trailWins); }catch{}
-  if(TRAIL_D>best){ best = TRAIL_D; try{ localStorage.setItem(bestKey(),TRAIL_D); }catch{} }
+  const flawless = hurtN===0; points += lives*50; if(flawless){ points += 100; flawN++; writeStore('almradl-flawless',flawN); }
+  const rp = runPoints(); bank(); trailWins++; writeStore('almradl-trailwins',trailWins);
+  if(TRAIL_D>best){ best = TRAIL_D; writeStore(bestKey(),TRAIL_D); }
   showMenu(flawless ? '🏅 Makelloser Trail!' : 'Trail geschafft!','',resultHtml({
     badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
     lead: `${TRAIL_D} m geschafft · Trail-Ziel ${trailWins}`,

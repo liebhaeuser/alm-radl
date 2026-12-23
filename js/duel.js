@@ -36,8 +36,8 @@ function card(title,html,button,act){
 }
 const newSeed = () => Math.floor(Math.random()*1e9);
 const leadOn = () => $('leadon').checked;
-{ let on = true; try{ on = localStorage.getItem('almradl-lead')!=='0'; }catch{} $('leadon').checked = on; }
-$('leadon').onchange = ()=>{ try{ localStorage.setItem('almradl-lead',leadOn() ? '1' : '0'); }catch{} };
+$('leadon').checked = readStore('almradl-lead')!=='0';
+$('leadon').onchange = ()=>{ writeStore('almradl-lead',leadOn() ? '1' : '0'); };
 
 let backArm = 0;   // leaving a round in the middle throws away everybody's points: ask first
 $('back').onclick = ()=>{
@@ -49,7 +49,7 @@ function modes(){ goAct = null; screenText('Gegeneinander','Wie wollt ihr fahren
 $('duo').onclick = modes; $('mDuo').onclick = lobby; $('mRound').onclick = players; $('mLink').onclick = linkStart;
 
 // ---------- Reihum auf einem Handy: gleiche Strecke, Geist des bisher Schnellsten, drei Runden ----------
-let names = ['','']; try{ const n = JSON.parse(localStorage.getItem('almradl-names')||'null'); if(Array.isArray(n) && n.length>1) names = n.slice(0,6).map(t=>String(t).slice(0,12)); }catch{}
+let names = readList('almradl-names').slice(0,6).map(t=>String(t).slice(0,12)); if(names.length<2) names = ['',''];
 function namesDraw(){
   const box = $('plist'); box.textContent = '';
   names.forEach((t,i)=>{ const e = document.createElement('input'); e.maxLength = 12; e.value = t; e.placeholder = 'Name '+(i+1); e.setAttribute('aria-label','Name '+(i+1)); e.autocomplete = 'off'; e.oninput = ()=>{ names[i] = e.value; }; box.append(e); });
@@ -59,7 +59,7 @@ $('pmore').onclick = ()=>{ if(names.length<6) names.push(''); namesDraw(); }; $(
 function players(){
   screenText('Reihum',`Alle fahren nacheinander dieselben ${ROUND_M} m, jeder gegen den Geist des Schnellsten. ${ROUND_LEGS} Runden, die Punkte zählen zusammen.`);
   note(''); namesDraw(); labels('Los geht’s'); view('players');
-  goAct = ()=>{ try{ localStorage.setItem('almradl-names',JSON.stringify(names)); }catch{} roundNew(names.map((t,i)=>t.trim() || 'Spieler '+(i+1))); };
+  goAct = ()=>{ writeStore('almradl-names',JSON.stringify(names)); roundNew(names.map((t,i)=>t.trim() || 'Spieler '+(i+1))); };
 }
 function roundNew(list,lead){ round = {names:list,pts:list.map(()=>0),lead:lead || list.map(()=>0),leg:0}; roundLeg(); }
 function roundLeg(){
@@ -91,9 +91,9 @@ function roundEnd(){
 // Layout (bytes): 1 format, 4 course fingerprint, 4 seed, 2 time in 1/100 s, 1 name length, name (UTF-8), then every half second two bytes:
 // distance since the last sample in 0.1, and 7 bits lane + 1 bit "in the air". It stays behind the # of the address, so it never reaches a server.
 const LSTEP = 0.5;
-let nick = ''; try{ nick = (localStorage.getItem('almradl-nick')||'').slice(0,12); }catch{}
+let nick = (readStore('almradl-nick')||'').slice(0,12);
 $('nick').value = nick;
-function nickSave(){ nick = $('nick').value.trim().slice(0,12); try{ localStorage.setItem('almradl-nick',nick); }catch{} }
+function nickSave(){ nick = $('nick').value.trim().slice(0,12); writeStore('almradl-nick',nick); }
 function chalEncode(seed,run,name){
   const nm = new TextEncoder().encode(name).slice(0,40), b = [1]; for(const v of [COURSE,seed]) b.push(v>>>24&255,v>>>16&255,v>>>8&255,v&255);
   const cs = Math.round(run.time*100); b.push(cs>>8&255,cs&255,nm.length,...nm);

@@ -149,7 +149,7 @@ function syncScene(){
   for(const c of scene.children) visit(c);
 }
 // graphics quality: 0 automatic (adaptive resolution), 1 economical (no shadows, coarser pixels); saves battery and helps older phones
-let gfxMode = 0; try{ gfxMode = localStorage.getItem('almx-gfx')==='1' ? 1 : 0; }catch{}
+let gfxMode = readStore('almx-gfx')==='1' ? 1 : 0;
 let scaleLevel = 1/Math.min(devicePixelRatio,2);
 function applyGfx(){
   bs.shadowsEnabled = gfxMode!==1;
