@@ -6,7 +6,7 @@ let saved = 0, shown = 0;
 try{ saved = Number(localStorage.getItem('almradl-pts')) || 0; }catch{}
 const TRICKS = [['wheelie','Wheelie',100],['frei','Freihändig',500],['spin','Drehung',1200],['salto','Salto',2500],['back','Rückwärtssalto',5000]];
 const TRICKHOW = {wheelie:'Zweimal schnell hoch wischen',frei:'Im Rampensprung runter wischen',spin:'In der Luft seitlich wischen',salto:'Im Rampensprung hoch wischen',back:'Nach Freihändig zweimal runter wischen'};
-let serie = 0, applePts = 0, hurtN = 0, startAt = 0, pendingStart = 0, daily = false, variant = '', sprintOn = false, trailGoalShown = false;
+let serie = 0, applePts = 0, hurtN = 0, startAt = 0, pendingStart = 0, daily = false, variant = '', sprintOn = false;
 try{ variant = localStorage.getItem('almradl-variant')||''; if(variant!=='daily' && variant!=='short') variant = ''; }catch{}
 const MAXTIER = 9, TRAIL_D = 1500;
 const serieMult = () => 1+Math.min(4,Math.floor(serie/3));
@@ -56,7 +56,7 @@ const blobG = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const henRingMat = bendable(new THREE.MeshBasicMaterial({color:0xff8f1f,transparent:true,opacity:0.7,depthWrite:false}));   // marks hens on the bridge: they have to be jumped
 const haloMat = bendable(new THREE.MeshBasicMaterial({color:0xff8a5a,transparent:true,opacity:0.13,depthWrite:false}));   // bent with the world like the apples, otherwise it drifts away from them
 const BLOB = {cow:[2.3,1.25],bull:[2.6,1.45],sheep:[1.4,0.95],goat:[1.3,0.85],pig:[1.5,0.9],hen:[0.8,0.7],rooster:[1.0,0.9],hiker:[0.95,0.95],hikerdog:[2.1,0.9],roe:[1.6,0.8],stag:[2.3,1.0],chamois:[1.5,0.75],ibex:[1.9,0.9],hunter:[0.95,0.95],hay:[2,1.5],tractor:[2.2,3.2],trailer:[2.2,6.2],log:[2.8,0.9],stone:[1.4,1.3],rock:[1.6,1.5],apple:[0.75,0.75],milk:[2.4,9.8]};
-let jumpBuf = 0, logWob = 0, wasHigh = false, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
+let jumpBuf = 0, logWob = 0, lastPowerAt = -999, lastTokenAt = -9999, tokenN = 0;
 const NOT_OBST = new Set(['perch','capercaillie','bear','lynx','cowsign','gamesign','landmark','apple','edel','power','token','deck','ramp','egg','marmot','roller','pump','root','berm','drop']);
 function activeKinds(){   // which kinds of obstacle are currently on the stretch ahead (at most 5 at a time keeps a run readable)
   if(sameCourse()) return new Set(courseLog.filter(o=>o.at>curAt-100).map(o=>o.kind));
@@ -165,7 +165,7 @@ function mp(id,v){
   } else if(m.k==='sum') saveM();
 }
 renderMissions();
-let rainLevel = 0, rainTarget = 0, nextRain = 100, rainUntil = 0, rainRnd = Math.random, rainSnd = 0, rainDrawn = false, snowNow = false;   // snowNow: the precipitation falls as snow above SNOW_LINE
+let rainLevel = 0, rainTarget = 0, nextRain = 100, rainUntil = 0, rainRnd = Math.random, rainDrawn = false, snowNow = false;   // snowNow: the precipitation falls as snow above SNOW_LINE
 const rainCv = document.getElementById('rain'), rainCx = rainCv.getContext('2d'), DROPS = Array.from({length:80},()=>({x:Math.random(),y:Math.random(),v:0.9+Math.random()*0.6,l:0.5+Math.random()*0.6})), FLAKES = Array.from({length:190},()=>({x:Math.random(),y:Math.random(),v:0.5+Math.random()*0.7,s:0.5+Math.random()*1.0,p:Math.random()*6.3}));
 function rain(dt){   // rain like the fog comes by distance from a seeded generator (look only, no effect on the track)
   snowNow = descending() && !net.race && altNow(dist)>SNOW_LINE;
@@ -202,7 +202,7 @@ const ALT_MEADOW = [[0.82,0.88,0.92],[1,1,1],[1,1,0.9]], ALT_FOG = [[0.79,0.85,0
 function altMix(tab,f){ const k = Math.min(1.999,f*2), i = Math.floor(k), t = k-i, a = tab[i], b = tab[i+1]; return a.map((v,j)=>v+(b[j]-v)*t); }
 const hex = c => (Math.round(c[0]*255)<<16)|(Math.round(c[1]*255)<<8)|Math.round(c[2]*255);
 function altitudeLook(dt){
-  const fz = !descending() ? -1 : Math.floor(Math.min(0.999,(dist+20)/DESC*1)*100/1)*0 + [0,1,2,3].filter(n=>floraOn(n)).join('');
+  const fz = !descending() ? -1 : [0,1,2,3].filter(n=>floraOn(n)).join('');
   if(fz!==altDecor.key){ altDecor.key = fz; for(const m of movers) altDecor(m); }
   const target = descending() ? Math.min(1,dist/DESC) : 0.5;
   altS += (target-altS)*Math.min(1,dt*(state==='menu' ? 8 : 1.2));

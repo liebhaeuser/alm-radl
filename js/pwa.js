@@ -13,7 +13,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(readVersion,200));
   let pending = null, dismissed = false, reloading = false, want = false;
   const box = document.getElementById('upd'), menu = document.getElementById('menu');
-  const show = () => { if(!pending || dismissed){ box.hidden = true; return; } box.hidden = menu.hidden; };
+  const show = () => { if(!pending || dismissed){ box.hidden = true; return; } box.hidden = menu.hidden || menu.classList.contains('pausing'); };   // reloading would lose a paused ride
   setInterval(show,1000);
   document.getElementById('updgo').onclick = () => { want = true; box.hidden = true; if(pending) pending.postMessage('SKIP_WAITING'); else location.reload(); };
   document.getElementById('updno').onclick = () => { dismissed = true; box.hidden = true; };

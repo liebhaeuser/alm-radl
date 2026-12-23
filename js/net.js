@@ -30,15 +30,14 @@ const loaded = {};
 const loadOne = url => new Promise((ok,fail)=>{
   const el = document.createElement('script'); el.src = url; el.onload = ok; el.onerror = fail; document.head.append(el);
 });
-// zuerst die mitgelieferte Datei, nur im Notfall das CDN
-const load = url => loaded[url] ||= loadOne(url.split('/').pop()).catch(()=>loadOne(url)).catch(e=>{ delete loaded[url]; throw e; });
+const load = url => loaded[url] ||= loadOne(url).catch(e=>{ delete loaded[url]; throw e; });
 // Die voreingestellten TURN-Adressen von PeerJS sind nicht erreichbar, darum nur STUN
 const ICE = {config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
 async function newPeer(id){
   log(`WebRTC ${window.RTCPeerConnection?'vorhanden':'FEHLT'}, ${isSecureContext?'sichere Seite':'KEINE sichere Seite'}, ${navigator.onLine?'online':'OFFLINE'}`);
   log(`Browser: ${navigator.userAgent}`);
   if(!window.RTCPeerConnection) throw 0;
-  await load('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js').catch(e=>{ log('PeerJS konnte nicht geladen werden'); throw e; });
+  await load('peerjs.min.js').catch(e=>{ log('PeerJS konnte nicht geladen werden'); throw e; });
   log('PeerJS geladen, melde beim Vermittler an …');
   const peer = new window.Peer(id,window.PEER_OPTS||ICE);   // PEER_OPTS nur zum Testen
   peer.on('open',()=>log('beim Vermittler angemeldet'));
@@ -102,7 +101,7 @@ function leave(){
   const old = net; net = {}; goAct = null; round = chal = null; autoDrive = false; setFinish(600);
   clearTimeout(old.timer); old.conn?.close(); old.peer?.destroy();
   if(ghost) ghost.visible = false;
-  state = 'menu'; reset(); lvlDirty = false; pendingStart = 0; $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
+  state = 'menu'; reset(); pendingStart = 0; $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; $('big').textContent = ''; $('pause').innerHTML = SVG_PAUSE;
   screenText('Alm-X-Press',''); $('text').innerHTML = INTRO; labels('Start'); note(''); view('main');
 }
 function lobby(){
@@ -125,7 +124,7 @@ async function host(tries=0,test=false){
       log(`Rennen ${code} eröffnet, warte auf Mitspieler`);
       screenText('Dein Rennen','Mit der Kamera des zweiten Handys scannen oder dort „Gegeneinander“, „Zwei Handys“ wählen und den Code eingeben:');
       $('codeshow').textContent = code; $('qr').textContent = ''; view('host'); note('Warte auf den Mitspieler …');
-      load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(()=>{
+      load('qrcode.js').then(()=>{
         const qr = window.qrcode(0,'M'); qr.addData(me.url); qr.make();
         $('qr').innerHTML = qr.createSvgTag({cellSize:4,margin:8,scalable:true});
       }).catch(()=>{});
@@ -133,6 +132,7 @@ async function host(tries=0,test=false){
     peer.on('connection',c=>{ if(net!==me || linked()) return c.on('open',()=>c.close()); bind(c); });
     peer.on('error',e=>{
       if(net!==me || me.conn) return;
+        clearTimeout(me.timer);
       if(e.type==='unavailable-id' && tries<(test?8:3)){ peer.destroy(); if(test) note('Test: warte auf freien Platz …'); setTimeout(()=>{ if(net===me) host(tries+1,test); },test?2500:0); } else note(NO_LINK);
     });
   }catch{ if(net===me){ note(NO_LINK); $('joinbox').hidden = false; } }
@@ -150,7 +150,7 @@ async function join(code,test=false,tries=0){
     peer.on('open',()=>{ if(net===me && !me.conn) { log(`suche Rennen ${code}`); bind(peer.connect('almradl-'+code,{reliable:true})); } });
     peer.on('error',e=>{
       if(net!==me || linked()) return;
-      me.conn = null;
+      me.conn = null; clearTimeout(me.timer);
       if(test && e.type==='peer-unavailable' && tries<30){ note('Test: suche Gerät A …'); peer.destroy(); setTimeout(()=>{ if(net===me) join(code,true,tries+1); },2000); return; }
       note(e.type==='peer-unavailable' ? 'Kein Rennen mit diesem Code gefunden.' : NO_LINK);
     });
@@ -175,7 +175,7 @@ function bind(conn){
 }
 // Fingerprint of the code that builds the course and sets the race pace: two phones with different game versions would ride different courses.
 // Made from the source text, so nobody has to remember to raise a number.
-const COURSE = (()=>{ let h = 7; const src = [seeded,newCast,activeKinds,coursePace,racePace,rowGap,fill,powBlocked,on,gate,spawnRow,spawnRow0,add,addSeesaw,addFlock,addTractor,addMilk,addGame,addWalker,addBrook,addStone,addLogBridge,addRamp,addDeck,JSON.stringify([FEATS,MOVERS,LOGLEN,'race protocol 2'])].join('\n');
+const COURSE = (()=>{ let h = 7; const src = [seeded,newCast,activeKinds,coursePace,racePace,rowGap,fill,powBlocked,on,gate,spawnRow,spawnRow0,add,addSeesaw,addFlock,addTractor,addMilk,addGame,addWalker,addBrook,addStone,addLogBridge,addRamp,addDeck,addAmbient,JSON.stringify([FEATS,MOVERS,LOGLEN,PACE,PROG,[...FULLW],[...NOT_OBST],Object.entries(KINDS).map(([k,v])=>[k,v.w,v.d,v.h,v.long]),'race protocol 2'])].join('\n');
   for(let i=0;i<src.length;i++) h = Math.imul(h^src.charCodeAt(i),16777619); return h>>>0; })();
 function versionClash(){
   const me = net; if(me.clash) return; me.clash = true; $('touch').hidden = true;
@@ -220,19 +220,25 @@ function maybeStart(){
 }
 function beginRace(seed,isGirl,fin=600){
   setFinish(fin);
-  Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false}});
+  Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false},away:0});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;
   ctlShow = !!net.hint; if(ctlShow){ $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   if(!net.local && net.lead){ ctlShow = true; $('ctlhint').innerHTML = net.lead>0 ? `Du startest <b>${seconds(net.lead)}</b> früher` : `Dein Mitspieler startet <b>${seconds(-net.lead)}</b> früher`; }
   state = 'count'; count = 2.4+(net.local ? 0 : Math.max(0,-(net.lead||0))); $('menu').hidden = true; if(net.local) $('pause').innerHTML = SVG_PAUSE; else $('pause').textContent = '✕'; note(''); startArch.position.z = startArch.userData.z; startArch.visible = true;
 }
+// the game freezes in the background: in a two-phone race that time still counts
+let hiddenAt = 0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) hiddenAt = net.race && !net.local && (state==='run' || state==='count') ? performance.now() : 0;
+  else if(hiddenAt){ net.away += (performance.now()-hiddenAt)/1000; hiddenAt = 0; }
+});
 const seconds = t => t.toFixed(1).replace('.',',')+' s';
 function finish(){
   popQ.length = 0; $('big').textContent = '';
   state = 'over'; SFX.win(); bank();
   if(net.local){ bike.visible = true; return localFinish(); }
-  net.myTime = time-Math.max(0,net.lead||0);   // game time, so slow phones are not punished twice; minus the own head start
+  net.myTime = time+net.away-Math.max(0,net.lead||0);   // game time, so slow phones are not punished twice; minus the own head start
   send({t:'finish',time:net.myTime});
   bike.visible = true; $('big').textContent = '';
   if(net.otherTime) return result();

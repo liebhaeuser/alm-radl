@@ -39,8 +39,11 @@ const ICONIMG = {}; for(const b of BOOK){ const im = new Image(); im.src = iconS
 
 const BOOKK = {marmot:'f_murmel',chamois:'f_gams',ibex:'f_steinbock',roe:'f_reh',stag:'f_hirsch',cow:'f_kuh',sheep:'f_schaf',goat:'f_ziege',capercaillie:'f_auerhahn',bear:'f_baer',lynx:'f_luchs'};
 const ZONEFLORA_ALL = [['frue','aster'],['gent','arnica','kuh','silber','verg','rose'],['troll','martag','nigri'],['butter','marg','gera']];
-const floraVisible = () => new Set(FLORA.flatMap(z=>z.slice(0,2+wins).map(a=>a[0])));
-const zoneFlora = n => { const v = floraVisible(); return ZONEFLORA_ALL[n].filter(i=>i==='rose' || v.has(i)); };
+let zoneCache, zoneWins;   // rebuilt only when wins changes: zoneFlora() runs every frame
+const zoneFlora = n => {
+  if(zoneWins!==wins){ zoneWins = wins; const v = new Set(FLORA.flatMap(z=>z.slice(0,2+wins).map(a=>a[0]))); zoneCache = ZONEFLORA_ALL.map(l=>l.filter(i=>i==='rose' || v.has(i))); }
+  return zoneCache[n];
+};
 let bookSeen = new Set(), eagleT = 0; try{ bookSeen = new Set(JSON.parse(localStorage.getItem('almradl-book')||'[]')); }catch{}
 function bookDone(){ return BOOK.filter(b=>b.id.startsWith('f_') ? (bookStars()[b.id]||0)>=3 : bookSeen.has(b.id)).length; }
 function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.innerHTML = '📖 Sammelbuch ('+bookDone()+'/'+BOOK.length+')'+(bookNew.size ? ' <i class="dot"></i>' : ''); }

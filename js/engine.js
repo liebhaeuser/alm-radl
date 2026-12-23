@@ -7,7 +7,7 @@
 const canvas = document.createElement('canvas'); document.body.prepend(canvas);
 const engine = new B.Engine(canvas,devicePixelRatio<2,{stencil:false,powerPreference:'high-performance'}); canvas.tabIndex = 0;   // bei hoher Pixeldichte braucht es kein Antialiasing
 engine.setHardwareScalingLevel(1/Math.min(devicePixelRatio,2));
-const bs = new B.Scene(engine); window.__bs = bs; window.__engine = engine;
+const bs = new B.Scene(engine); window.__engine = engine;
 bs.useRightHandedSystem = true;
 bs.autoClear = false; bs.autoClearDepthAndStencil = true;   // the sky layer covers the whole screen
 bs.skipPointerMovePicking = true; bs.pointerMovePredicate = ()=>false;
@@ -148,7 +148,6 @@ function syncScene(){
   bcam.setTarget(new B.Vector3(camera.target.x,camera.target.y,camera.target.z));
   for(const c of scene.children) visit(c);
 }
-window.__sync = () => syncScene();
 // graphics quality: 0 automatic (adaptive resolution), 1 economical (no shadows, coarser pixels); saves battery and helps older phones
 let gfxMode = 0; try{ gfxMode = localStorage.getItem('almx-gfx')==='1' ? 1 : 0; }catch{}
 let scaleLevel = 1/Math.min(devicePixelRatio,2);

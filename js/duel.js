@@ -23,7 +23,7 @@ function replayTick(){   // a head start (lead) shifts the ride: whoever has mor
 }
 function localRace(o){   // o: seed, m, girl, who, lead, replay, hint, done(run)
   net = {local:true,rec:[],lead:o.lead||0,replay:o.replay||null,who:o.who||'',hint:!!o.hint,done:o.done};
-  sound(); keepAwake(); mode = 'touch'; view('card'); goAct = null; armBack();
+  sound(); keepAwake(); view('card'); goAct = null; armBack();
   beginRace(o.seed,o.girl,o.m);
 }
 function localFinish(){

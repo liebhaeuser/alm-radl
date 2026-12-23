@@ -12,7 +12,7 @@ renderer.setAnimationLoop(now=>{
     if(shown!==$('big').textContent){ if(shown==='…') ; else if(shown) SFX.beep(false); else SFX.beep(true); }
     $('big').classList.add('cnt'); $('big').textContent = shown;
     $('ctlhint').hidden = !ctlShow;
-    if(count<=0){ state = 'run'; runStarted = true; resuming = false; net.t0 = now; pop('Los!',600); $('big').classList.add('cnt'); }
+    if(count<=0){ state = 'run'; runStarted = true; resuming = false; pop('Los!',600); $('big').classList.add('cnt'); }
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   if(state!=='run') ambStop();

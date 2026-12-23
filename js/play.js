@@ -64,9 +64,8 @@ async function start(){
   if(!linked() && !$('lobby').hidden) view('main');   // never carry the race lobby into a solo ride   // a double tap on Weiter must not restart
   sound(); keepAwake();
   $('note').textContent = '';
-  mode = 'touch';
   if(linked()) return getReady();
-  if(state!=='pause' || lvlDirty){ lvlDirty = false; reset(); }
+  if(state!=='pause') reset();
   resuming = runStarted;   // after a pause in mid-ride: short countdown, no start banner, no balancing in place
   ctlShow = !resuming && ctlRuns<3 && !net.race; if(ctlShow){ ctlRuns++; try{ localStorage.setItem('almradl-ctlhint',ctlRuns); }catch{} $('ctlhint').innerHTML = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken'; }
   armBack(); state = 'count'; count = resuming ? 1.6 : 2.4; $('menu').hidden = true;
@@ -97,30 +96,26 @@ function showMenu(title,text,html){
   $('title').textContent = title; if(html) $('text').innerHTML = html; else $('text').textContent = text; $('menu').hidden = false; $('menubtn').hidden = !!net.race && !net.local; $('menubtn').textContent = state==='pause' ? '☰ Fahrt beenden' : '☰ Menü'; menuArm = 0; $('menu').classList.toggle('over',state==='over'); $('menu').classList.toggle('pausing',state==='pause'); { const win = state==='over' && /^(🏅 )?(Makell|Im Tal|Tagesfahrt|Kurzfahrt|Trail geschafft|Neue Bestzeit|Neuer Rekord)/.test(title); $('menu').classList.toggle('win',win); $('menu').classList.toggle('lose',state==='over' && !win); } renderMissions();
 }
 let menuArm = 0;   // pause: first tap on 'Fahrt beenden' only asks
-let lvlDirty = false;   // course changed while paused: the next start must build a fresh run
 function setLevel(n){
-  if(state==='pause' && n!==level) lvlDirty = true;
   level = n; try{ localStorage.setItem('almradl-level',n); }catch{}
   $('lvl0').classList.toggle('on',n===0 && !variant); $('lvl1').classList.toggle('on',n===1); $('lvl0').setAttribute('aria-pressed',n===0 && !variant); $('lvl1').setAttribute('aria-pressed',n===1); loadBest();
 }
 const VNOTE = {daily:'📅 Tagesfahrt: Heute ist die Strecke für alle gleich. Bonus +200 bei Ziel erreicht.',short:'⏱ Kurzfahrt: nur die letzten 1000 m, ein Teilstück zählt nicht als erreichtes Ziel.'};
 function setVariant(v){
-  if(state==='pause' && v!==variant) lvlDirty = true;
   variant = v; try{ localStorage.setItem('almradl-variant',v); }catch{}
   if(v && level!==0) setLevel(0);
   $('vdaily').classList.toggle('on',v==='daily'); $('vshort').classList.toggle('on',v==='short'); $('vdaily').setAttribute('aria-pressed',v==='daily'); $('vshort').setAttribute('aria-pressed',v==='short');
   $('lvl0').classList.toggle('on',level===0 && !v); $('lvl0').setAttribute('aria-pressed',level===0 && !v);
   $('note').textContent = VNOTE[v]||'';
 }
-$('lvl0').onclick = ()=>{ setLevel(0); setVariant(''); }; $('lvl1').onclick = ()=>{ setLevel(1); setVariant(''); setLevel(1); };
+$('lvl0').onclick = ()=>{ setLevel(0); setVariant(''); }; $('lvl1').onclick = ()=>{ setLevel(1); setVariant(''); };
 $('vdaily').onclick = ()=>setVariant(variant==='daily' ? '' : 'daily'); $('vshort').onclick = ()=>setVariant(variant==='short' ? '' : 'short');
 $('menubtn').onclick = ()=>{
   if(state==='pause' && !menuArm){ const b = $('menubtn'); b.textContent = 'Wirklich beenden? Nochmal tippen'; menuArm = setTimeout(()=>{ menuArm = 0; if(state==='pause') b.textContent = '☰ Fahrt beenden'; },4000); return; }
-  clearTimeout(menuArm); menuArm = 0; leave();
+  clearTimeout(menuArm); menuArm = 0; if(state==='pause') bank(); leave();
 };
-$('resume').onclick = ()=>{ pendingStart = resumeAt; start(mode); };
+$('resume').onclick = ()=>{ pendingStart = resumeAt; start(); };
 setLevel(level); if(level===0) setVariant(variant); else setVariant('');
-// TEMPORARY test button: wipes points, unlocked tricks, missions and settings
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
 if(/[?&]debug/.test(location.search)) $('testrow').hidden = false;
 $('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; try{ localStorage.setItem('almx-gfx',gfxMode); }catch{} applyGfx(); };
@@ -144,15 +139,15 @@ const el = renderer.domElement;
 el.addEventListener('pointerdown',e=>{ down = {x:e.clientX,y:e.clientY,last:e.clientX,t:performance.now(),jumped:false,acc:0}; el.setPointerCapture(e.pointerId); });
 el.addEventListener('pointermove',e=>{
   if(!down) return;
-  if(mode==='touch' && state==='run' && !down.nosteer){ const d = (e.clientX-down.last)*9/innerWidth; down.acc += d; steer = Math.max(-smax,Math.min(smax,steer+d)); }
+  if(state==='run' && !down.nosteer){ const d = (e.clientX-down.last)*9/innerWidth; down.acc += d; steer = Math.max(-smax,Math.min(smax,steer+d)); }
   down.last = e.clientX;
   const up = down.y-e.clientY;
   if(wheelie && !down.jumped && state==='run' && Math.abs(e.clientX-down.x)>30 && Math.abs(e.clientX-down.x)>Math.abs(up)){ stopWheelie(true); lastJump = -9; steer = x; }   // pulling sideways sets the front wheel down and steers at once
   if(!down.jumped && state==='run' && highUp() && unlocked('spin') && Math.abs(e.clientX-down.x)>45 && Math.abs(e.clientX-down.x)>Math.abs(up)){
-    if(mode==='touch'){ steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0; }
+    steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0;
     spinTrick(Math.sign(e.clientX-down.x)); down.jumped = down.nosteer = true; return;
   }
-  if(!down.jumped && Math.abs(up)>35 && Math.abs(up)>Math.abs(e.clientX-down.x)){ if(mode==='touch' && state==='run'){ steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0; } up>0 ? jump() : crouch(); down.jumped = true; down.acc = 0; }   // a jump swipe must not move the lane, but steering goes on with the same finger afterwards (e.g. during a wheelie)
+  if(!down.jumped && Math.abs(up)>35 && Math.abs(up)>Math.abs(e.clientX-down.x)){ if(state==='run'){ steer = Math.max(-smax,Math.min(smax,steer-down.acc)); down.acc = 0; } up>0 ? jump() : crouch(); down.jumped = true; down.acc = 0; }   // a jump swipe must not move the lane, but steering goes on with the same finger afterwards (e.g. during a wheelie)
 });
 el.addEventListener('pointerup',e=>{
   if(down && !down.jumped){ const d = Math.hypot(e.clientX-down.x,e.clientY-down.y), t = performance.now()-down.t;
@@ -248,8 +243,6 @@ function update(dt){
     safe = Math.max(safe,1); SFX.jump(); big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1;
     if(!onMilk.paid){ onMilk.paid = true; points += 30; pop('🥛 Milchlaster +30',900); }
   }
-  // rolling off an elevated surface (deck, tanker) is not a jump: no trick time, so a spin needs a real jump from up there
-  wasHigh = floorY>=DECK_H-0.1;
   if(big && vy<=0 && y<=floorY+0.001){   // landing after a trick jump: finished in time = clean, still turning = wobbly
     big = false; const open = flip>=0 || free>=0 || spinT>=0;
     if(open){ sloppy = true; wobT = 0.4; SFX.clack(); }
@@ -432,62 +425,65 @@ function update(dt){
   bike.visible = stumble===0 || Math.floor(stumble*10)%2===0;
   hud();
   if(net.race){ if(s>=FINISH_S){ stopWheelie(true); finish(); } }
-  else if(descending() && dist>=DESC){
-    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
-    pkDeliver(); const heil = lives; points += heil*50;
-    const part = startAt>0 || daily, flawless = hurtN===0 && !part;
-    const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
-    const record = !part && !helps && (!bt || time<bt), hadBt = bt>0;
-    if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
-    if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} confetti(80,['#f5d20c','#ffd86b','#e8a710','#fff3b0']); }
-    const dl = daily ? dailyDone(true) : '';
-    const rp = runPoints(); bank();
-    if(!part){
-      try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
-      if(helps<=1) tier = Math.min(MAXTIER,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
-      wins++; try{ localStorage.setItem('almradl-wins',wins); }catch{}
-      loseStreak = helps>=3 ? 2 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{}   // many breakdowns: the next ride gets the alpine help (fewer obstacles, lower top speed)
-      if(DESC>best){ best = DESC; try{ localStorage.setItem(bestKey(),DESC); }catch{} }
-    }
-    const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-    showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
-      badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
-      lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
-      chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
-      subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), nextTrick().trim()],
-      tip: FACTS[wins%FACTS.length]}));
-    { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
+  else if(descending() && dist>=DESC) finishDescent();
+  else if(trailLevel && dist>=TRAIL_D) finishTrail();   // both finishes come first: arriving counts, even with the last heart gone
+  else if(lives===0) crash();
+}
+function finishDescent(){
+  stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
+  pkDeliver(); const heil = lives; points += heil*50;
+  const part = startAt>0 || daily, flawless = hurtN===0 && !part;
+  const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = 0; try{ bt = +localStorage.getItem(tk)||0; }catch{}
+  const record = !part && !helps && (!bt || time<bt), hadBt = bt>0;
+  if(record){ bt = time; try{ localStorage.setItem(tk,time); }catch{} }
+  if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} confetti(80,['#f5d20c','#ffd86b','#e8a710','#fff3b0']); }
+  const dl = daily ? dailyDone(true) : '';
+  const rp = runPoints(); bank();
+  if(!part){
+    try{ localStorage.setItem('almradl-stamps',Math.min(5,(+localStorage.getItem('almradl-stamps')||0)+1)); }catch{}
+    if(helps<=1) tier = Math.min(MAXTIER,tier+1); try{ localStorage.setItem('almradl-tier',tier); }catch{}
+    wins++; try{ localStorage.setItem('almradl-wins',wins); }catch{}
+    loseStreak = helps>=3 ? 2 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{}   // many breakdowns: the next ride gets the alpine help (fewer obstacles, lower top speed)
+    if(DESC>best){ best = DESC; try{ localStorage.setItem(bestKey(),DESC); }catch{} }
   }
-  else if(lives===0){
-    state = 'over'; boostT = 0; boostK = 0;
-    const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && m>best, played0 = Math.floor(dist/7);
-    if(daily && m>=500) dailyDone(false);
-    if(!net.race && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{} }
-    if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
-    bike.visible = true;
-    const lastHut = HUT_D.filter((d,i)=>hutTaken[i] && d>startAt).pop() || (startAt||0); const canResume = descending() && !net.race && !daily && lastHut>0;   // the daily ride counts only from the top
-    const rp = runPoints(); bank();
-    const nh = [500,1000,1500].find(h=>h>m);
-    showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : 'Gestürzt!') : record && m>=500 ? 'Neuer Rekord!' : 'Gestürzt!','',resultHtml({
-      lead: lastHit ? 'Gestürzt über: '+(HITNAME[lastHit]||lastHit) : '',
-      chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte']].concat(descending() ? [['📦',pkDel+'/'+pkMax,'zugestellt']] : []),
-      goal: descending() ? (nh ? `Nächste Almhütte in ${nh-m} m (gibt ein Herz zurück)` : `Nur noch ${DESC-m} m bis ins Tal!`) : trailLevel ? `Ziel bei ${TRAIL_D} m – noch ${Math.max(0,TRAIL_D-m)} m` : `Schaffst du mehr als ${best} m?`,
-      subs: [nextTrick().trim(), wishLine()],
-      tip: TIPS[lastHit] || FACTS[(played0+wins)%FACTS.length]}));
-    $('touch').textContent = 'Nochmal';
-    resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; $('resume').classList.toggle('show',canResume);
-  }
-  else if(trailLevel && !net.race && dist>=TRAIL_D){
-    stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
-    const flawless = hurtN===0; points += lives*50; if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} }
-    const rp = runPoints(); bank(); trailWins++; try{ localStorage.setItem('almradl-trailwins',trailWins); }catch{}
-    if(TRAIL_D>best){ best = TRAIL_D; try{ localStorage.setItem(bestKey(),TRAIL_D); }catch{} }
-    showMenu(flawless ? '🏅 Makelloser Trail!' : 'Trail geschafft!','',resultHtml({
-      badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
-      lead: `${TRAIL_D} m geschafft · Trail-Ziel ${trailWins}`,
-      chips: [['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
-      subs: [`gesamt ${saved} Punkte`, wishLine()],
-      tip: FACTS[(trailWins+wins)%FACTS.length]}));
-    $('touch').textContent = 'Nochmal'; $('resume').classList.remove('show');
-  }
+  const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+  showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
+    badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
+    lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
+    chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
+    subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), nextTrick().trim()],
+    tip: FACTS[wins%FACTS.length]}));
+  { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
+}
+function crash(){
+  state = 'over'; boostT = 0; boostK = 0;
+  const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && m>best, played0 = Math.floor(dist/7);
+  if(daily && m>=500) dailyDone(false);
+  if(!net.race && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; try{ localStorage.setItem('almradl-lose',loseStreak); }catch{} }
+  if(record){ best = m; try{ localStorage.setItem(bestKey(),m); }catch{} }
+  bike.visible = true;
+  const lastHut = HUT_D.filter((d,i)=>hutTaken[i] && d>startAt).pop() || (startAt||0); const canResume = descending() && !net.race && !daily && lastHut>0;   // the daily ride counts only from the top
+  const rp = runPoints(); bank();
+  const nh = [500,1000,1500].find(h=>h>m);
+  showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : 'Gestürzt!') : record && m>=500 ? 'Neuer Rekord!' : 'Gestürzt!','',resultHtml({
+    lead: lastHit ? 'Gestürzt über: '+(HITNAME[lastHit]||lastHit) : '',
+    chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte']].concat(descending() ? [['📦',pkDel+'/'+pkMax,'zugestellt']] : []),
+    goal: descending() ? (nh ? `Nächste Almhütte in ${nh-m} m (gibt ein Herz zurück)` : `Nur noch ${DESC-m} m bis ins Tal!`) : trailLevel ? `Ziel bei ${TRAIL_D} m – noch ${Math.max(0,TRAIL_D-m)} m` : `Schaffst du mehr als ${best} m?`,
+    subs: [nextTrick().trim(), wishLine()],
+    tip: TIPS[lastHit] || FACTS[(played0+wins)%FACTS.length]}));
+  $('touch').textContent = 'Nochmal';
+  resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; $('resume').classList.toggle('show',canResume);
+}
+function finishTrail(){
+  stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
+  const flawless = hurtN===0; points += lives*50; if(flawless){ points += 100; flawN++; try{ localStorage.setItem('almradl-flawless',flawN); }catch{} }
+  const rp = runPoints(); bank(); trailWins++; try{ localStorage.setItem('almradl-trailwins',trailWins); }catch{}
+  if(TRAIL_D>best){ best = TRAIL_D; try{ localStorage.setItem(bestKey(),TRAIL_D); }catch{} }
+  showMenu(flawless ? '🏅 Makelloser Trail!' : 'Trail geschafft!','',resultHtml({
+    badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
+    lead: `${TRAIL_D} m geschafft · Trail-Ziel ${trailWins}`,
+    chips: [['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
+    subs: [`gesamt ${saved} Punkte`, wishLine()],
+    tip: FACTS[(trailWins+wins)%FACTS.length]}));
+  $('touch').textContent = 'Nochmal'; $('resume').classList.remove('show');
 }

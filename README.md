@@ -1,9 +1,9 @@
 # Alm-Radl
 
-3D-Radlspiel fürs Handy (Babylon.js). Alles steckt in `index.html`; Babylon.js wird von jsDelivr geladen. Die frühere three.js-Fassung liegt als `index-three.html` daneben.
+3D-Radlspiel fürs Handy (Babylon.js).
 
 ## Steuerung
-- Neigen oder Wischen: lenken
+- Wischen: lenken
 - Tippen oder nach oben wischen: springen
 - Nach unten wischen: ducken
 - Zweimal kurz nacheinander nach oben wischen: Wheelie, es bleibt bis zum nächsten Wischen oder bis man seitlich lenkt
@@ -201,9 +201,10 @@ Die Neigungssteuerung funktioniert nur über HTTPS.
 17.12 1.2.6: ein wackelndes Paket faellt auch bei einem Sturz herunter (ausser in Stufe 1); ein noch liegendes Paket geht verloren, wenn ein weiteres faellt
 17.12 1.2.7: neuer Knopf "Menue" auf Sieg- und Sturzkarte und "Fahrt beenden" in der Pause (mit Nachfrage) fuehrt zurueck ins Hauptmenue
 22.12 1.9.2: Rennen und Tagesfahrt haben fuer alle wirklich dieselbe Strecke (unabhaengig von Fortschritt, Tempo und Stuerzen; Tagesfahrt immer mit der Welt nach 2 erreichten Zielen); Tagesserie und Aufgaben wechseln auch bei offener App um Mitternacht; ein einzelner Ruckler senkt die Aufloesung nicht mehr; Meldung 'Zugestellt!' wieder da; Aufgabe 'Fahre n m' zaehlt erst ab dem Startpunkt; Gegner im Rennen halb durchsichtig; Speicher von Stegen und Revanchen wird frei; Flamme am Monatsersten; Endspurt-Meldung in richtiger Farbe
+23.12 1.12.2: Test prueft den aktuellen Code und die Herausforderungs-Links; falscher Rennen-Code behaelt seine Meldung; Zeit im Hintergrund zaehlt im Rennen zu zweit; 'Fahrt beenden' behaelt die Punkte; keine Update-Meldung in der Pause; Versionspruefung im Rennen deckt mehr ab; im Trail zaehlt die Ankunft auch mit dem letzten Herz; kein CDN mehr
 
 ### Streckentest
-Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern. Nach Aenderungen an `rules.js` oder `life.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
+Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern und ob Herausforderungs-Links sich wieder lesen lassen. Nach Aenderungen an `rules.js` oder `life.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
 
 ### Leistung messen
 Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.
