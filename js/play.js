@@ -306,7 +306,7 @@ function marmotTick(t,p,dt){
     if(t.flee>0) t.flee -= dt;
     let want = t.road ? (d<50 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
     if(t.vo || t.hideT>0 || t.flee>0) want = 0;
-    if(t.road && t.mk>0.5 && Math.abs(p.z)<0.45 && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ lastHit = t.kind; hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
+    if(t.road && t.mk>0.5 && crossed(p,0.45,speed*dt) && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ lastHit = t.kind; hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
     t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
     if(t.mk>0.5) t.seen = true;
     if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }
@@ -378,7 +378,7 @@ function obstacleTick(t,p,dt,step){
     t.hit = true;
     if(Math.abs(p.x-x)<(t.carpet ? 1.2 : 1.7) && y<0.3){ if(y<=floorY+0.001) vy = 1.8; dustAt(x,0,2,0.4); if(t.carpet) pkJolt(t.carpet); }
   }
-  if(t.kind==='hay' && t.fall===undefined && Math.abs(p.z)<sd+0.5 && Math.abs(p.x-x)<sw+0.25 && y>=eh-0.1){   // drübergesprungen: der Stapel kippt um
+  if(t.kind==='hay' && t.fall===undefined && crossed(p,sd+0.5,step) && Math.abs(p.x-x)<sw+0.25 && y>=eh-0.1){   // drübergesprungen: der Stapel kippt um
     t.fall = 0; t.dir = Math.sign(p.x-x)||1; SFX.land(); dustAt(p.x,0,5,0.6); points += 10;
   }
   if(t.kind==='ditch'){
@@ -397,7 +397,7 @@ function obstacleTick(t,p,dt,step){
   }
 }
 // little acts of the animals: snorting, laying and crushing eggs, crowing, mooing
-function actTick(t,p){
+function actTick(t,p,dt){
   if(t.kind==='bull' && p.z>-28 && p.z<8){
     if(t.smoky===undefined){ t.smoky = Math.random()<0.7; t.nextSnort = time+Math.random()*1.5; }
     if(t.smoky && time>=t.nextSnort){ snort(t); t.nextSnort = time+1.6+Math.random()*2.4; }
@@ -407,7 +407,7 @@ function actTick(t,p){
     if(t.layT){ const k = time-t.layT; t.figure.scale.y = k<1.1 ? 0.8 : 1; t.figure.position.y = k<1.1 ? -0.04 : 0;
       if(k>=1.1 && !t.laid){ t.laid = true; add('egg',p.x+0.1,p.z); } }
   }
-  if(t.kind==='egg' && !t.broke && Math.abs(p.z)<0.4 && Math.abs(p.x-x)<0.4 && y<0.25){ t.broke = true; t.g.scale.set(1.6,0.2,1.6); dustAt(p.x,0,3,0.3); tone(300,0.07,{to:180,type:'triangle',vol:0.05}); }
+  if(t.kind==='egg' && !t.broke && crossed(p,0.4,speed*dt) && Math.abs(p.x-x)<0.4 && y<0.25){ t.broke = true; t.g.scale.set(1.6,0.2,1.6); dustAt(p.x,0,3,0.3); tone(300,0.07,{to:180,type:'triangle',vol:0.05}); }
   if(t.kind==='rooster' && !t.crowed && p.z>-16){ t.crowed = true; if(Math.random()<0.6) SFX.crow(); }
   if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
 }
@@ -432,7 +432,7 @@ function thingsTick(move,dt){
   for(let i=things.length-1;i>=0;i--){
     const t = things[i], p = t.g.position;
     moveThing(t,p,move,dt);
-    actTick(t,p);
+    actTick(t,p,dt);
     let gone = p.z>10;
     if(t.kind==='apple' || t.kind==='power' || t.kind==='token' || t.kind==='edel'){ if(collectTick(t,p,dt,move)) gone = true; }
     else if(t.kind==='marmot') marmotTick(t,p,dt);
