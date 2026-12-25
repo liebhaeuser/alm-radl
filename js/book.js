@@ -123,7 +123,7 @@ function bookRender(){
     return '<div class="bk"><span class="ic'+(im?' ph':'')+'"'+(b.c ? ' style="background:'+b.c+'"' : '')+'>'+ic+photo+'</span><span><b>'+b.n+nu+(an ? ' <span class="st">★★★</span>' : '')+'</b>'+b.f+'<small>'+b.w+'</small>'+credit+'</span></div>'; };
   const fa = BOOK.filter(isAn), fl = BOOK.filter(b=>!isAn(b));
   const aDone = fa.filter(b=>(sts[b.id]||0)>=3).length, aSeen = fa.filter(b=>bookSeen.has(b.id)||(sts[b.id]||0)>0).length-aDone, pDone = fl.filter(b=>bookSeen.has(b.id)).length, pSeen = fl.filter(b=>!bookSeen.has(b.id) && (plantSeen.has(b.id)||(sts[b.id]||0)>0)).length;
-  document.getElementById('bookcnt').innerHTML = '🐾 Tiere <b>'+aDone+'/'+fa.length+'</b>'+(aSeen>0 ? ' (+'+aSeen+' gesehen)' : '')+' · 🌼 Pflanzen <b>'+pDone+'/'+fl.length+'</b>'+(pSeen>0 ? ' (+'+pSeen+' gesehen)' : '');
+  document.getElementById('bookcnt').innerHTML = 'Tiere <b>'+aDone+'/'+fa.length+'</b>'+(aSeen>0 ? ' (+'+aSeen+' gesehen)' : '')+'<br>Pflanzen <b>'+pDone+'/'+fl.length+'</b>'+(pSeen>0 ? ' (+'+pSeen+' gesehen)' : '');
   document.getElementById('booklist').innerHTML = '<h3 class="bkh">Tiere</h3>'+fa.map(row).join('')+'<h3 class="bkh">Pflanzen</h3>'+fl.map(row).join('');
   bookNew.clear(); bookNewSave(); bookBtn();
   document.querySelectorAll('#booklist .wish').forEach(e=>{ e.onclick = ()=>{ wishSet(wish===e.dataset.id ? '' : e.dataset.id); document.querySelectorAll('#booklist .wish').forEach(o=>{ const on = o.dataset.id===wish; o.classList.toggle('on',on); o.setAttribute('aria-pressed',on); o.textContent = on ? '🔍 Wird gesucht' : 'Das suche ich'; }); }; });

@@ -49,7 +49,8 @@ function tip(o,a,px,py){
   o.position.set(px+back*Math.sin(turn),py+0.45-(0.45*Math.cos(a)-0.65*Math.sin(a)),back*Math.cos(turn));
 }
 
-const CTL_HINT = '👆 <b>Ziehen</b> links/rechts: lenken · <b>⬆ Wisch hoch</b> oder tippen: springen · <b>⬇ Wisch runter</b>: ducken';
+const swipe = d => `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const CTL_HINT = `<div class="ways"><span>${swipe('M4 20H36M12 12l-8 8 8 8M28 12l8 8-8 8')}<b>Lenken</b>links oder rechts ziehen</span><span>${swipe('M20 36V5M12 13l8-8 8 8')}<b>Springen</b>hoch wischen oder tippen</span><span>${swipe('M20 4V35M12 27l8 8 8-8')}<b>Ducken</b>nach unten wischen</span></div>`;
 async function start(){
   if(state==='count' || state==='run') return;
   if(goAct && state!=='pause') return goAct();   // a screen of js/duel.js is open
@@ -92,7 +93,7 @@ function setLevel(n){
   level = n; writeStore('almradl-level',n);
   $('lvl0').classList.toggle('on',n===0 && !variant); $('lvl1').classList.toggle('on',n===1); $('lvl0').setAttribute('aria-pressed',n===0 && !variant); $('lvl1').setAttribute('aria-pressed',n===1); loadBest();
 }
-const VNOTE = {daily:'📅 Tagesfahrt: Heute ist die Strecke für alle gleich. Bonus +200 bei Ziel erreicht.',short:'⏱ Kurzfahrt: nur die letzten 1000 m, ein Teilstück zählt nicht als erreichtes Ziel.'};
+const VNOTE = {daily:'Heute fahren alle dieselbe Strecke. Im Ziel gibt es 200 Punkte extra.',short:'Ein Teilstück zählt nicht als erreichtes Ziel.'};
 function setVariant(v){
   variant = v; writeStore('almradl-variant',v);
   if(v && level!==0) setLevel(0);
@@ -113,9 +114,9 @@ $('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; writeStore('almx-gfx',gf
 $('parentbtn').onclick = ()=>{ $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
 $('px').onclick = ()=>{ $('parent').hidden = true; };
 $('vol').oninput = ()=>{ volume = $('vol').value/100; writeStore('almradl-vol',volume); if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
-let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = '⟲ Fortschritt löschen'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
+let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = 'Fortschritt löschen'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('touch').onclick = ()=>start();
-function pause(){ if((!net.race || net.local) && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause','Zum Weiterfahren tippen.'); labels('Weiter'); } }
+function pause(){ if((!net.race || net.local) && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause',''); labels('Weiter'); } }
 $('pause').onclick = ()=> net.race && !net.local ? leave() : pause();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ pause(); ambStop(); } else if(state==='run') keepAwake(); });
 // Android back gesture (swipe in from the edge): it cannot be switched off, but during a ride it only pauses.
@@ -522,7 +523,7 @@ function finishDescent(){
     badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
     lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
     chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
-    subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','🌟'.repeat(1+pkDel)+'☆'.repeat(pkMax-pkDel)+' · 1 Stern fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), nextTrick().trim()],
+    subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','Sterne: 1 fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), nextTrick().trim()],
     tip: FACTS[wins%FACTS.length]}));
   { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
 }

@@ -16,19 +16,18 @@
 <body>
 <canvas id="rain"></canvas><div id="hud"><div id="hudrow"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><div id="trick"></div><span class="btns"><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div><div id="pw"></div></div>
 <div id="flash"></div><div id="big" role="status" aria-live="polite"></div>
-<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">✕ Schließen</button></div><p id="bookcnt"></p><p style="font-size:14px;margin:0 0 6px;line-height:1.35"><b>So füllst du das Buch:</b> Tiere oder Pflanzen erst sehen – dann liegen Marken mit ihrem Bild auf dem Weg. Sammle 3 Marken, und der Eintrag füllt sich. Mit jeder geschafften Fahrt wachsen mehr Arten.</p><p style="font-size:13px;opacity:.8;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
-<div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2600 m → 700 m<em>3 Pakete</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><small>Tippen zum Starten</small><i class="wm" aria-hidden="true"></i></div></div>
+<div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">✕ Schließen</button></div><p id="bookcnt"></p><p style="font-size:15px;margin:0 0 6px;line-height:1.4"><b>So füllst du das Buch:</b> Tiere oder Pflanzen erst sehen – dann liegen Marken mit ihrem Bild auf dem Weg. Sammle 3 Marken, und der Eintrag füllt sich. Mit jeder geschafften Fahrt wachsen mehr Arten.</p><p style="font-size:14px;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
+<div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2600 m → 700 m<em>3 Pakete</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><i class="wm" aria-hidden="true"></i></div></div>
 <div id="ctlhint" hidden></div><div id="confetti"></div><div id="lines"></div><div id="sun"></div><div id="photo"></div>
 <div id="parent" hidden><div id="parentin"><h2>⚙ Einstellungen</h2>
-  <div id="ppanel"><label>🔊 Lautstärke <input id="vol" type="range" min="0" max="100" step="5"></label>
-    <button id="gfx" class="plain">Grafik: Automatisch</button>
-    <button id="resetall" class="plain">⟲ Fortschritt löschen</button><a href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a><small class="appver"></small></div>
+  <div id="ppanel"><label><span>🔊 Lautstärke</span><input id="vol" type="range" min="0" max="100" step="5"></label>
+    <button id="gfx" class="plain">Grafik: Automatisch</button><a href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a><button id="resetall" class="plain">Fortschritt löschen</button><small class="appver"></small></div>
   <button id="px" class="plain">✕ Schließen</button></div></div>
 <div id="upd" role="status" hidden><span id="updtxt">Neue Version bereit</span><button id="updgo">Aktualisieren</button><button id="updno" aria-label="Später">✕</button></div>
 <div id="menu"><div id="card">
   <h1 id="title">Alm-X-Press</h1>
   <p id="rank"></p>
-  <p id="text">Bring 3 Pakete zu den Hütten und ins Dorf. Wischen: springen, ducken, lenken.</p>
+  <p id="text">Bring 3 Pakete zu den Hütten und ins Dorf.</p>
   <div id="lobby" hidden>
     <div id="modes"><button id="mRound">Reihum auf einem Handy</button><button id="mDuo">Zwei Handys gleichzeitig</button><button id="mLink">Herausfordern per Link</button>
       <label class="lead"><input type="checkbox" id="leadon" checked> Wer verliert, startet nächstes Mal früher</label></div>
@@ -38,7 +37,8 @@
       <div class="hrow"><input id="code" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Code"><button id="join" class="alt">Beitreten</button></div></div>
     <div id="invite"><div id="qr"></div><div id="codeshow"></div><button id="share" class="alt">Link teilen</button></div>
   </div>
-  <div id="levels"><button id="lvl0" aria-pressed="true">Alm · breit</button><button id="lvl1" aria-pressed="false">Trail · schmal</button><button id="vdaily" aria-pressed="false" aria-label="Tagesfahrt: jeden Tag dieselbe Strecke">📅 Tag</button><button id="vshort" aria-pressed="false" aria-label="Kurzfahrt: nur die letzten 1000 Meter">⏱ Kurz</button></div>
+  <div id="levels"><button id="lvl0" aria-pressed="true">Alm<small>breiter Weg</small></button><button id="lvl1" aria-pressed="false">Trail<small>viele Sprünge</small></button><button id="vdaily" aria-pressed="false">Tagesfahrt<small>jeden Tag neu</small></button><button id="vshort" aria-pressed="false">Kurzfahrt<small>letzte 1000 m</small></button></div>
+  <p id="note"></p>
   <button id="chalshare" class="duo" hidden>Herausforderung schicken</button>
   <button id="touch" class="alt">Start</button>
   <button id="resume" class="alt">⛰ Ab Hütte weiter</button>
@@ -47,9 +47,8 @@
   <button id="back" class="plain" hidden>Zurück</button>
   <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
-  <button id="bookbtn" class="alt">📖 Sammelbuch</button>
+  <button id="bookbtn">📖 Sammelbuch</button>
   <button id="parentbtn" class="plain" aria-label="Einstellungen">⚙</button>
-  <p id="note"></p>
   <small class="appver"></small>
   <pre id="log" hidden></pre>
 </div></div>
