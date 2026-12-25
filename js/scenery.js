@@ -540,7 +540,7 @@ for(let zn=0; zn<4; zn++){
 for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   const g = new THREE.Group();
   const r = Math.random();   // now and then a different kind of fence
-  if(r<0.55){
+  if(r<0.55 || (r>=0.92 && r<0.96)){
     part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
     for(const y of [0.4,0.75]) part(g,boxG,0x9c6638,0.08,0.09,3.6,0,y,-1.8,false);
   } else if(r<0.7){   // three rails, taller post
@@ -553,9 +553,6 @@ for(const x of [-4.25,4.25]){ for(let i=0;i<30;i++){ // Weidezaun
   } else if(r<0.92){   // low dry-stone wall
     for(let j=0;j<7;j++) part(g,rockG,j%2?0x8b8d86:0x7a7c76,0.65,0.45+(j%3)*0.08,0.75,0,0.2,-0.25-j*0.52,false);
     part(g,ballG,0x5f8f35,0.5,0.1,3.4,0,0.45,-1.8,false);
-  } else if(r<0.96){   // plain again
-    part(g,boxG,0x7a5a36,0.18,0.95,0.18,0,0.47,0);
-    for(const y of [0.4,0.75]) part(g,boxG,0x9c6638,0.08,0.09,3.6,0,y,-1.8,false);
   } else {   // weathered fence with a fallen rail
     part(g,boxG,0x6c5030,0.18,0.9,0.18,0,0.45,0).rotation.z = 0.08;
     part(g,boxG,0x9c6638,0.08,0.09,3.6,0,0.75,-1.8,false);

@@ -118,7 +118,7 @@ async function host(tries=0){
     me.peer = peer;
     me.timer = setTimeout(()=>note(NO_LINK),15000);
     peer.on('open',()=>{
-      if(net!==me) return;
+      if(net!==me || me.conn) return;   // also fires after a reconnect to the broker: never put the lobby over a race
       clearTimeout(me.timer);
       me.url = `${location.origin}${location.pathname}?r=${code}${DEBUG?'&debug':''}`;
       log(`Rennen ${code} eröffnet, warte auf Mitspieler`);

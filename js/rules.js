@@ -65,7 +65,7 @@ function activeKinds(){   // which kinds of obstacle are currently on the stretc
 const PROG = 2.5;
 const DESC = 2000, DESC_S = DESC/0.6, ALT_TOP = 2600, ALT_BOT = 700, SNOW_LINE = 1900;   // finite descent: metres, as a track position, altitude from/to
 const HUT_D = [500,1000,1500];
-let hutTaken = [false,false,false], hutsGot = 0;
+let hutTaken = [false,false,false];
 let runStarted = false, resuming = false;   // runStarted: the countdown has ended once; resuming: the short countdown after a pause
 const descending = () => !net.race && !trailLevel;
 const treesUp = () => !descending() || (dist+60)/DESC>0.2;   // treeline at about 1900 m, i.e. 400 m into the descent

@@ -177,13 +177,13 @@ function reset(seed){
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
   shown = runBase = TRICKS.filter(t=>saved>=t[2]).length;
   for(const m of movers) altDecor(m);
-  cargoReset(); runStarted = resuming = false; hutTaken = [false,false,false]; hutsGot = 0;
+  cargoReset(); runStarted = resuming = false; hutTaken = [false,false,false];
   if(startAt){ s = startAt/0.6; dist = startAt; nextAt = s+60; nextRain += startAt; nextFog += startAt; HUT_D.forEach((d,i)=>{ if(d<=startAt) hutTaken[i] = true; }); }
   fill();
   hud();
 }
 const hudC = {};
-const ICO = {'📦':['box-seam-fill','#b07a45'],'❤':['heart-fill',null],'⭐':['star-fill','#f2b705'],'⬆':['arrow-up-circle-fill',null],'⬇':['arrow-down-circle-fill',null],'🏅':['award-fill','#e8a710'],'📖':['book-fill',null],'🔥':['fire','#f26b21'],'✕':['x-lg',null],'🌼':['flower1','#e8a710'],'☰':['list',null],'🛡':['shield-fill','#4fb8e8'],'📅':['calendar3',null],'⏱':['stopwatch-fill',null],'🏠':['house-fill',null],'⚙':['gear-fill',null],'🧲':['magnet-fill','#d62f2f'],'🦘':['chevron-double-up','#f2c53d'],'💨':['wind','#8fd3f4'],'✅':['check-circle-fill','#3a9a4f'],'👀':['eye-fill',null],'☀':['sun-fill','#f2b705'],'⚠':['exclamation-triangle-fill','#e8a710'],'🎉':['stars','#f2b705'],'👆':['hand-index-thumb-fill',null],'🏁':['flag-fill',null],'🌟':['stars','#f2b705'],'🔊':['volume-up-fill',null],'🌳':['tree-fill','#3a8a4f'],'❄':['snow','#9fd8ff'],'🌧':['cloud-rain-fill','#8fb4d8'],'🌫':['cloud-fog2-fill','#b8c4cc'],'🍃':['leaf-fill','#3a9a4f'],'⛔':['slash-circle-fill','#d33'],'💡':['lightbulb-fill','#f2b705'],'🥛':['cup-straw',null],'📏':['rulers',null],'🏆':['trophy-fill','#e8a710'],'→':['arrow-right',null]};
+const ICO = {'📦':['box-seam-fill','#b07a45'],'❤':['heart-fill',null],'⭐':['star-fill','#f2b705'],'⬆':['arrow-up-circle-fill',null],'⬇':['arrow-down-circle-fill',null],'🏅':['award-fill','#e8a710'],'📖':['book-fill',null],'🔥':['fire','#f26b21'],'✕':['x-lg',null],'🌼':['flower1','#e8a710'],'☰':['list',null],'🛡':['shield-fill','#4fb8e8'],'📅':['calendar3',null],'⏱':['stopwatch-fill',null],'🏠':['house-fill',null],'⚙':['gear-fill',null],'🧲':['magnet-fill','#d62f2f'],'🦘':['chevron-double-up','#f2c53d'],'💨':['wind','#8fd3f4'],'✅':['check-circle-fill','#3a9a4f'],'👀':['eye-fill',null],'⚠':['exclamation-triangle-fill','#e8a710'],'🎉':['stars','#f2b705'],'👆':['hand-index-thumb-fill',null],'🏁':['flag-fill',null],'🌟':['stars','#f2b705'],'🔊':['volume-up-fill',null],'🌳':['tree-fill','#3a8a4f'],'🍃':['leaf-fill','#3a9a4f'],'💡':['lightbulb-fill','#f2b705'],'🥛':['cup-straw',null],'📏':['rulers',null],'🏆':['trophy-fill','#e8a710'],'→':['arrow-right',null]};
 const ICORE = new RegExp('('+Object.keys(ICO).join('|')+')\\ufe0f?','g');   // Bootstrap Icons (MIT) instead of emoji: every text node that gets an emoji from the table is turned into an icon
 function icoText(t){
   const re = ICORE; re.lastIndex = 0; if(!re.test(t.data)) return;

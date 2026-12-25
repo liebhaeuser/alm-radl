@@ -11,7 +11,8 @@ function rampAhead(){
   });
 }
 let sloppy = false, trickSum = 0, trickAt = -9, landT = 0, wobT = 0;   // landing after a trick
-function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; }
+const trickReset = () => { big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; };   // a new jump in which tricks count
+function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; trickReset(); }
 // Tricks: Wheelie zählt 6 Punkte pro Sekunde (höchstens 60) und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
   if(!wheelie) return;
@@ -29,7 +30,7 @@ function jump(tap){   // tap: a tap only ever jumps, a wheelie needs two swipes
   if(wheelie){ stopWheelie(true); lastJump = -9; if(canJump()){ vy = jv(); duck = 0; lastJump = time; } return; }
   // zweimal kurz hintereinander = Wheelie (der erste Wisch ist ein normaler Sprung)
   if(!tap && time-lastJump<0.45 && unlocked('wheelie')){ wheelie = 1; held = 0; lastJump = -9; pop('Wheelie!',700); return; }
-  if(canJump()){ vy = jv(); duck = 0; lastJump = tap ? -9 : time; SFX.jump(); if(floorY>=DECK_H-0.1){ big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; } }   // from the deck tricks are possible
+  if(canJump()){ vy = jv(); duck = 0; lastJump = tap ? -9 : time; SFX.jump(); if(floorY>=DECK_H-0.1) trickReset(); }   // from the deck tricks are possible
   else { jumpBuf = performance.now(); bufTap = !!tap; }   // tapped a moment too early: jump as soon as we land
 }
 function crouch(){
@@ -103,7 +104,7 @@ $('lvl0').onclick = ()=>{ setLevel(0); setVariant(''); }; $('lvl1').onclick = ()
 $('vdaily').onclick = ()=>setVariant(variant==='daily' ? '' : 'daily'); $('vshort').onclick = ()=>setVariant(variant==='short' ? '' : 'short');
 $('menubtn').onclick = ()=>{
   if(state==='pause' && !menuArm){ const b = $('menubtn'); b.textContent = 'Wirklich beenden? Nochmal tippen'; menuArm = setTimeout(()=>{ menuArm = 0; if(state==='pause') b.textContent = '☰ Fahrt beenden'; },4000); return; }
-  clearTimeout(menuArm); menuArm = 0; if(state==='pause') bank(); leave();
+  clearTimeout(menuArm); menuArm = 0; if(state==='pause'){ if(!net.race) saveRide(); bank(); } leave();
 };
 $('resume').onclick = ()=>{ pendingStart = resumeAt; start(); };
 setLevel(level); if(level===0) setVariant(variant); else setVariant('');
@@ -257,7 +258,7 @@ function verticalTick(dt,onMilk){
     { const rel = Math.max(1,speed+(onMilk.vz||0)), want = 3.4-onMilk.g.position.z; let best = 11, bd = 1e9;   // hop so that the landing is on the cab roof (if the speed allows it), otherwise just over it
       for(let v=5.6; v<=11.01; v+=0.2){ const h = v*v/44, T = v/22+Math.sqrt(2*Math.max(0,h-0.65)/22), d = Math.abs(rel*T-want); if(d<bd){ bd = d; best = v; } }
       vy = best; }
-    safe = Math.max(safe,1); SFX.jump(); big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1;
+    safe = Math.max(safe,1); SFX.jump(); trickReset();
     if(!onMilk.paid){ onMilk.paid = true; points += 30; pop('🥛 Milchlaster +30',900); }
   }
 }
@@ -282,6 +283,12 @@ function trickTick(dt,below){
   if(y<=floorY+0.001) lastGround = time;
   duck = Math.max(0,duck-dt);
 }
+// stages of a ride: final sprint, safe moment before the valley, rewards at the huts
+function stageTick(){
+  if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
+  if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
+  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6, got = PK_STATIONS.includes(HUT_D[i]) && pkDeliver(true); if(heart) lives = rescueOn() ? 3 : lives+1; popQ.length = 0; popFree = 0; pop('🏠 Almhütte! '+(got ? '📦 Zugestellt ⭐ '+pkDel+' von '+pkMax : '+40')+(heart ? (rescueOn() ? ' · alle ❤' : ' · + ❤') : ''),2000); SFX.hut(); jodel(); cowbells(); sparks(34); }
+}
 // everything around the path: scenery, huts, sounds, eagle, collection book, clouds
 function worldTick(move,dt){
   for(const m of movers){
@@ -292,10 +299,7 @@ function worldTick(move,dt){
     }
   }
   const under = surfaces(move,dt);
-  if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
   fxOn('lines',state==='run' && (boostT>0 || sprintOn));
-  if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
-  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; hutsGot++; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6, got = PK_STATIONS.includes(HUT_D[i]) && pkDeliver(true); if(heart) lives = rescueOn() ? 3 : lives+1; popQ.length = 0; popFree = 0; pop('🏠 Almhütte! '+(got ? '📦 Zugestellt ⭐ '+pkDel+' von '+pkMax : '+40')+(heart ? (rescueOn() ? ' · alle ❤' : ' · + ❤') : ''),2000); SFX.hut(); jodel(); cowbells(); sparks(34); }
   ambTick(dt,under,descending() ? 1-Math.min(1,dist/DESC) : 0.5,state==='run',y<=floorY+0.05);
   eagleTick(dt);
   if(state==='run'){   // collection book: animals that come into view, plant zones that are ridden through
@@ -482,6 +486,7 @@ function update(dt){
   puddleTick(dt);
   verticalTick(dt,onMilk);
   trickTick(dt,below);
+  stageTick();
   const under = worldTick(move,dt);
   thingsTick(move,dt);
   fill();
@@ -492,8 +497,11 @@ function update(dt){
   else if(trailLevel && dist>=TRAIL_D) finishTrail();   // both finishes come first: arriving counts, even with the last heart gone
   else if(lives===0) crash();
 }
-function finishDescent(){
+function arrive(){   // both finishes begin like this
   stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
+}
+function finishDescent(){
+  arrive();
   pkDeliver(); const heil = lives; points += heil*50;
   const part = startAt>0 || daily, flawless = hurtN===0 && !part;
   const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = +readStore(tk)||0;
@@ -518,12 +526,16 @@ function finishDescent(){
     tip: FACTS[wins%FACTS.length]}));
   { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
 }
+function saveRide(){   // a ride that ends before the finish (fall or 'Fahrt beenden'): best distance and daily streak
+  const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && !daily && m>best;
+  if(daily && m>=500) dailyDone(false);
+  if(record){ best = m; writeStore(bestKey(),m); }
+  return {m,record};
+}
 function crash(){
   state = 'over'; boostT = 0; boostK = 0;
-  const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && !daily && m>best, played0 = Math.floor(dist/7);
-  if(daily && m>=500) dailyDone(false);
+  const {m,record} = saveRide(), played0 = Math.floor(dist/7);
   if(!daily && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; writeStore('almradl-lose',loseStreak); }
-  if(record){ best = m; writeStore(bestKey(),m); }
   bike.visible = true;
   const lastHut = HUT_D.filter((d,i)=>hutTaken[i] && d>startAt).pop() || (startAt||0); const canResume = descending() && !net.race && !daily && lastHut>0;   // the daily ride counts only from the top
   const rp = runPoints(); bank();
@@ -538,7 +550,7 @@ function crash(){
   resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; $('resume').classList.toggle('show',canResume);
 }
 function finishTrail(){
-  stopWheelie(true); boostT = 0; boostK = 0; state = 'over'; holdMenu = true; popQ.length = 0; $('big').textContent = ''; SFX.win(); SFX.cheer(); confetti(120); bike.visible = true;
+  arrive();
   const flawless = hurtN===0; points += lives*50; if(flawless){ points += 100; flawN++; writeStore('almradl-flawless',flawN); }
   const rp = runPoints(); bank(); trailWins++; writeStore('almradl-trailwins',trailWins);
   if(TRAIL_D>best){ best = TRAIL_D; writeStore(bestKey(),TRAIL_D); }

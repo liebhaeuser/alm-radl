@@ -77,7 +77,7 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 3. Die angezeigte HTTPS-Adresse am Handy öffnen.
 
 ### Streckentest
-Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen, ob Ziel und Sturz den Fortschritt richtig speichern, und ob Schild, Panne, Pakete, Verbindungsabbruch im Rennen, Reihum-Wertung und Auflösungs-Anpassung stimmen. Nach Aenderungen an `rules.js`, `life.js` oder `play.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
+Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen, ob Ziel und Sturz den Fortschritt richtig speichern, und ob Schild, Panne, Pakete, Verbindungsaufbau und -abbruch im Rennen, Tagesserie, Fahrtabbruch, Reihum-Wertung und Auflösungs-Anpassung stimmen. Nach Aenderungen an `rules.js`, `life.js`, `play.js`, `net.js` oder `duel.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
 
 ### Leistung messen
 Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.
@@ -86,5 +86,5 @@ Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kl
 - `index.html`: nur das Gerüst (Menüs, Anzeige), lädt die Dateien unten der Reihe nach.
 - `style.css`: alle Stile des Spiels.
 - `js/*.js`: klassische Skripte, die sich einen Namensraum teilen. **Die Reihenfolge in `index.html` zählt.**
-  `icon-data` (Sammelbuch-Bilder) · `scene` (Szenen-Schicht) · `engine` (Babylon.js) · `scenery` (Landschaft) · `models` (Rad, Tiere, Hindernisse) · `rules` (Regeln, Power-ups, Trail, Spawnen) · `book` (Sammelbuch) · `life` (Adler, Wild, Strecke, Tempo) · `audio` · `play` (Steuerung, Tricks, Menü) · `net` (Zu zweit) · `loop` (Hauptschleife) · `pwa` (Offline und Update).
+  `icon-data` (Sammelbuch-Bilder) · `scene` (Szenen-Schicht) · `engine` (Babylon.js) · `scenery` (Landschaft) · `models` (Rad, Tiere, Hindernisse) · `rules` (Regeln, Power-ups, Trail, Spawnen) · `book` (Sammelbuch) · `life` (Adler, Wild, Strecke, Tempo) · `audio` · `play` (Steuerung, Tricks, Menü) · `net` (Zu zweit) · `duel` (Reihum, Herausfordern per Link) · `loop` (Hauptschleife) · `pwa` (Offline und Update).
 - `sw.js`: Offline-Speicher. Neue Dateien dort in `ASSETS` eintragen und `VERSION` erhöhen.
