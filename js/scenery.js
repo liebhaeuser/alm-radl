@@ -243,46 +243,6 @@ for(const x of [-4.15,4.15]){   // Grasränder
 
 // Bergketten im Hintergrund (ohne Nebel, schwenken in Kurven mit)
 const range = new THREE.Group(); scene.add(range);
-// Grat: wenige breite, weich gerundete Gipfel mit sanften Flanken
-function ridge(low,high,rough){
-  const peaks = []; let px = -210;
-  while(px<210){ peaks.push([px,high*(0.7+Math.random()*0.45),24+Math.random()*18]); px += 40+Math.random()*40; }
-  const ph = Math.random()*6.28, ph2 = Math.random()*6.28;
-  let hs = [];
-  for(let x=-190;x<=190;x+=4){
-    let h = low*0.8;
-    for(const [c,ph_,w] of peaks){
-      const d = Math.abs(x-c)/w; if(d>=1) continue;
-      const cosine = (1+Math.cos(Math.PI*d))/2;
-      h = Math.max(h, low+(ph_-low)*(0.4*cosine+0.6*Math.pow(1-d,1.5)));
-    }
-    hs.push([x,h+rough*0.1*(Math.sin(x*0.07+ph)+0.5*Math.sin(x*0.19+ph2))]);
-  }
-  for(let k=0;k<2;k++) hs = hs.map((p,i)=>[p[0],((hs[i-1]||p)[1]+p[1]*2+(hs[i+1]||p)[1])/4]);
-  return hs.map((p,i)=>[p[0],p[1],!!hs[i+1] && hs[i+1][1]>p[1]]);
-}
-function mix(a,b,t){ const A = new THREE.Color(a), B = new THREE.Color(b), c = new THREE.Color(a); c.r = A.r+(B.r-A.r)*t; c.g = A.g+(B.g-A.g)*t; c.b = A.b+(B.b-A.b)*t; return c; }
-function mountains(pts,z,lit,dark,snowline){
-  const pos = [], col = [];
-  const quad = (a,b,c,d,color)=>{
-    const k = typeof color==='number' ? new THREE.Color(color) : color;
-    for(const [x,y,dz] of [a,b,c,a,c,d]){ pos.push(x,y,z+dz); col.push(k.r,k.g,k.b); }
-  };
-  const nz = i => 0.55+0.45*Math.sin(i*1.7+z)*Math.cos(i*0.63)+0.25*Math.sin(i*4.1);   // ragged lower edge: snow tongues in gullies, bare rock ribs
-  const depth = pts.map((p,i)=>{ if(p[1]<=snowline) return 0; const slope = Math.abs(((pts[i+1]||p)[1]-(pts[i-1]||p)[1])*0.5); return (p[1]-snowline)*0.55*Math.max(0.15,nz(i))*(slope>1.6 ? 0.55 : 1); });
-  for(let i=0;i<pts.length-1;i++){
-    const [x1,y1,up] = pts[i], [x2,y2] = pts[i+1];
-    const t = Math.max(0,Math.min(1,0.5+(y2-y1)*0.28));   // slope decides light: soft transition instead of hard halves
-    quad([x1,-60,0],[x2,-60,0],[x2,y2,0],[x1,y1,0], mix(dark,lit,t));
-    if(depth[i] || depth[i+1])
-      quad([x1,y1-depth[i],0.2],[x2,y2-depth[i+1],0.2],[x2,y2,0.2],[x1,y1,0.2], mix(0xa8bfd4,0xf4f7fa,Math.min(1,t*1.15)));
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
-  const m = new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide}));
-  m.frustumCulled = false; range.add(m);
-}
 function facetRange(o){
   const {nx,nz,peaks,snow,green,two,seed=1} = o, X0=-285, X1=285, ZF=-150, ZB=-205;
   const hash=(a,b)=>{ const v = Math.sin(a*127.1+b*311.7+seed*74.7)*43758.5453; return v-Math.floor(v); };

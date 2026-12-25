@@ -12,7 +12,7 @@ function rampAhead(){
 }
 let sloppy = false, trickSum = 0, trickAt = -9, landT = 0, wobT = 0;   // landing after a trick
 function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; }
-// Tricks: Wheelie zählt 20 Punkte pro Sekunde und wird erst beim sauberen Absetzen gutgeschrieben
+// Tricks: Wheelie zählt 6 Punkte pro Sekunde (höchstens 60) und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
   if(!wheelie) return;
   const n = Math.min(60,Math.round(held*6)); wheelie = 0; held = 0;
@@ -128,7 +128,9 @@ addEventListener('popstate',()=>{
   if(!net.local && (net.ready || (net.race && riding))) return armBack();   // a two-phone race cannot pause: swallow the gesture and set the trap again
   if(riding) pause();
 });
-function keepAwake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch{} }   // screen stays on while riding
+let wake = null;   // promise of the screen lock
+function keepAwake(){ letSleep(); try{ wake = navigator.wakeLock?.request('screen').catch(()=>{}); }catch{} }   // screen stays on while riding
+function letSleep(){ wake?.then(l=>l?.release()).catch(()=>{}); wake = null; }
 
 let down = null, bufTap = false;
 const el = renderer.domElement;
@@ -307,22 +309,14 @@ function marmotTick(t,p,dt){
   t.up ||= t.figure.children.find(c=>c.userData.marm);
   if(t.up){
     const d = -p.z;
-    if(t.visit && t.vo===undefined) t.vo = t.visit*(5.6+Math.abs(p.x));   // comes from the meadow beside the track
-    if(t.vo){ if(d<48){ t.vo -= Math.sign(t.vo)*Math.min(Math.abs(t.vo),dt*3.6); if(!t.vo){ t.hideT = 0.9; tone(1900,0.1,{to:1500,type:'square',vol:0.025}); } } }
-    if(t.hideT>0) t.hideT -= dt;
     if(t.flee>0) t.flee -= dt;
     let want = t.road ? (d<50 && d>-2 ? 1 : 0) : (d<26 && d>7 ? 1 : 0);
-    if(t.vo || t.hideT>0 || t.flee>0) want = 0;
+    if(t.flee>0) want = 0;
     if(t.road && t.mk>0.5 && crossed(p,0.45,speed*dt) && Math.abs(p.x-x)<0.6 && y<0.85 && safe===0){ lastHit = t.kind; hurt(); tone(1900,0.12,{to:1300,type:'square',vol:0.04}); }
     t.mk = (t.mk||0)+(want-(t.mk||0))*Math.min(1,dt*(want ? 3 : 14));
     if(t.mk>0.5) t.seen = true;
     if(!want && t.seen && !t.whistled && d<=7){ t.whistled = true; tone(1900,0.12,{to:1300,type:'square',vol:0.03}); }
-    t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.1+t.phase)*0.25*t.mk; t.up.position.x = 0;
-    if(t.vo){   // runs over the grass to the hole in the track
-      t.up.visible = Math.abs(p.x+t.vo)<7.2; t.up.position.x = t.vo; t.up.position.y = Math.abs(Math.sin(time*14+t.phase))*0.12; t.up.rotation.y = t.vo>0 ? -Math.PI/2 : Math.PI/2;
-      const w = time*26+t.phase; t.up.rotation.x = 1.3+Math.sin(w*2)*0.07; t.up.rotation.z = Math.sin(w)*0.07; t.up.position.y = 0.62+Math.abs(Math.sin(w))*0.05;
-      (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach((lg,i)=>{ lg.visible = true; lg.rotation.x = Math.sin(w+((i===0||i===3) ? 0 : Math.PI))*0.75; });
-    } else if(t.up.rotation.x){ t.up.rotation.x = 0; t.up.rotation.z = 0; (t.legs ||= t.up.children.filter(c=>c.userData.leg)).forEach(lg=>lg.visible = false); }
+    t.up.visible = t.mk>0.03; t.up.position.y = -0.95+0.95*t.mk; t.up.rotation.y = Math.sin(time*1.1+t.phase)*0.25*t.mk;
   }
 }
 // Did the thing come within `half` of the bike during this frame? Checks the whole way it moved: at speed on a slow phone it is more than the window.
@@ -420,9 +414,8 @@ function actTick(t,p,dt){
 }
 // rolling, scrolling towards the rider, walking and animating
 function moveThing(t,p,move,dt){
-  const step = move;
-  if(t.kind==='stone' && p.z>-(net.race ? racePace() : speed)*(Math.abs(t.tx-t.x0)/5.5)){   // starts rolling so that it crosses its lane just when the rider gets there
-    const rv = 4;
+  const step = move, rv = 4;   // rv: how fast the stone rolls
+  if(t.kind==='stone' && p.z>-(net.race ? racePace() : speed)*(Math.abs(t.tx-t.x0)/rv)){   // starts rolling so that it crosses its lane just when the rider gets there
     if(Math.abs(p.x)<7.5){ p.x += t.rd*rv*dt; t.figure.rotation.z -= t.rd*rv*dt/0.6; }
     p.y = 0.58+Math.abs(Math.sin(p.x*0.9))*0.1;
     t.g.userData.blob.position.y = 0.03-p.y; t.g.userData.blob.scale.setScalar(1.35-(p.y-0.58)*2);
@@ -527,9 +520,9 @@ function finishDescent(){
 }
 function crash(){
   state = 'over'; boostT = 0; boostK = 0;
-  const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && m>best, played0 = Math.floor(dist/7);
+  const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && !daily && m>best, played0 = Math.floor(dist/7);
   if(daily && m>=500) dailyDone(false);
-  if(!net.race && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; writeStore('almradl-lose',loseStreak); }
+  if(!daily && level===0){ loseStreak = m<300 ? loseStreak+1 : 0; writeStore('almradl-lose',loseStreak); }
   if(record){ best = m; writeStore(bestKey(),m); }
   bike.visible = true;
   const lastHut = HUT_D.filter((d,i)=>hutTaken[i] && d>startAt).pop() || (startAt||0); const canResume = descending() && !net.race && !daily && lastHut>0;   // the daily ride counts only from the top

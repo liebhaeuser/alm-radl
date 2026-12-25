@@ -123,13 +123,12 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #vol::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--sign);border:3px solid var(--ink)}
 #pa,#code{border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font-family:var(--disp);font-weight:700}
 #px,#back{font:600 15px var(--disp);color:var(--ink);background:transparent;text-decoration:underline;text-underline-offset:3px}
-#pok{border:3px solid var(--ink)}
 #codeshow{font-family:var(--disp);font-weight:700;color:var(--ink)}
 #note{font-family:var(--disp)}
 #rank:empty{display:none}
 #bookbtn{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 #0006}
 #missions{border:2px solid #0002}
-#big.warn{--ac:#c8321f}#big.good{--ac:#2f6b45}#big.trk{--ac:#f5d20c}
+#big.warn{--ac:#c8321f}#big.good{--ac:#2f6b45}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e53935;border:2px solid #fff;vertical-align:1px;box-shadow:0 0 0 1px #0004}
 @media (min-height:421px){#levels button{min-height:44px;padding:8px 2px}}
 #px,#back,#parentbtn{border:2px solid var(--ink);border-radius:12px;padding:10px 18px;min-height:44px;text-decoration:none!important;background:transparent;box-sizing:border-box}
@@ -157,7 +156,6 @@ button.plain,#tricks{color:var(--ink)}button.plain,#bookhead button{box-shadow:n
 #big:not(.cnt){padding-top:11px}
 #parentin{background:var(--paper)}
 #parentin h2{background:var(--sign);margin:-18px -18px 4px;padding:11px;border-radius:15px 15px 0 0;border-bottom:3px solid var(--ink)}
-#parentin>#pgate p{font:600 24px var(--disp);color:var(--ink)}
 #pw span,#trick{background:var(--paper)}
 #card{background:var(--paper);overflow:auto}
 #card>h1{background:var(--sign);margin:-20px -20px 4px;padding:12px;border-bottom:3px solid var(--ink);border-radius:15px 15px 0 0}

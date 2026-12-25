@@ -16,6 +16,7 @@ renderer.setAnimationLoop(now=>{
   }
   for(let rest=real; state==='run' && rest>0.001; rest-=0.05) update(Math.min(0.05,rest));
   if(state!=='run') ambStop();
+  if(state!=='run' && state!=='count') letSleep();
   duoFrame(now);
   const sp = state==='splash';
   if(sp){ const tt0 = now/1000; pedal(tt0*4.2); for(let i=1;i<wheels.length;i++) wheels[i].rotation.x -= 7*dt; wheels[0].rotation.x -= 0.4*dt; }

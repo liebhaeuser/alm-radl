@@ -656,8 +656,6 @@ const KINDS = {
     
     part(up,ballG,0xc4a066,0.42,0.4,0.42,0,1.0,0.08,false); part(up,ballG,0xcfc6b4,0.2,0.16,0.18,0,0.94,0.3,false); part(up,ballG,0x3a2a20,0.07,0.06,0.06,0,0.99,0.4,false);
     for(const sx of [-1,1]){ part(up,ballG,0xa88a5a,0.1,0.12,0.06,sx*0.17,1.2,0,false); part(up,ballG,0x111111,0.05,0.05,0.05,sx*0.12,1.06,0.26,false); part(up,ballG,0xd2b07a,0.12,0.12,0.12,sx*0.2,0.62,0.25,false); }
-    up.rotation.order = 'YXZ'; const legs = [];
-    for(const [lx,ly] of [[-0.17,0.28],[0.17,0.28],[-0.17,0.78],[0.17,0.78]]){ const lg = new THREE.Group(); lg.position.set(lx,ly,0.12); part(lg,cylG,0xc4a066,0.1,0.42,0.1,0,0,0.2,false).rotation.x = Math.PI/2; part(lg,ballG,0x5c4a38,0.13,0.1,0.15,0,0,0.43,false); lg.visible = false; lg.userData.leg = true; up.add(lg); }
     up.scale.set(1.3,1.3,1.3);
     g.userData.extra = [up];
   }},

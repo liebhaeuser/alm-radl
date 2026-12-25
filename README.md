@@ -17,6 +17,7 @@ Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahr
 
 ## Tricks
 - Wheelie: 6 Punkte pro Sekunde (höchstens 60), gutgeschrieben beim Absetzen per Wisch; bei einem Sturz sind sie weg
+- Im hohen Rampensprung seitlich wischen: Drehung (+80)
 - Im hohen Rampensprung nach oben wischen: Salto vorwärts (+100)
 - Im hohen Rampensprung nach unten wischen: freihändig (+50)
 - Im hohen Rampensprung zweimal nach unten wischen: Rückwärtssalto (+150)
@@ -76,7 +77,7 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 3. Die angezeigte HTTPS-Adresse am Handy öffnen.
 
 ### Streckentest
-Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen ob Ziel und Sturz den Fortschritt richtig speichern, und ob Schild, Panne, Pakete, Reihum-Wertung und Auflösungs-Anpassung stimmen. Nach Aenderungen an `rules.js`, `life.js` oder `play.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
+Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen, ob Ziel und Sturz den Fortschritt richtig speichern, und ob Schild, Panne, Pakete, Verbindungsabbruch im Rennen, Reihum-Wertung und Auflösungs-Anpassung stimmen. Nach Aenderungen an `rules.js`, `life.js` oder `play.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
 
 ### Leistung messen
 Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.

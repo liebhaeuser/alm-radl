@@ -108,6 +108,7 @@ function lobby(){
   note(''); view('lobby');
 }
 async function host(tries=0){
+  clearTimeout(net.timer); net.peer?.destroy();
   const me = net = {host:true};
   const code = String(10000+Math.floor(Math.random()*90000));
   note('Rennen wird eröffnet …'); $('joinbox').hidden = true;
@@ -185,7 +186,7 @@ function lost(){
   log('Verbindung beendet oder 10 s nichts gehört');
   if(net.clash) return;
   if(net.race && net.otherTime){   // the other time is known: keep the result card, or let the rider finish the race
-    const old = net; net = {race:true,gone:true,opp:old.opp,myTime:old.myTime,otherTime:old.otherTime};
+    const old = net; net = {...old,conn:null,peer:null,ready:false,gone:true};
     clearTimeout(old.timer); old.conn.close(); old.peer?.destroy();
     if(net.myTime) goneNote();
     return;
@@ -216,7 +217,7 @@ function maybeStart(){
   send({t:'start',c:COURSE,seed,girl:!me,lead:net.leadOn,h:-(net.lead||0)}); beginRace(seed,me);
 }
 function beginRace(seed,isGirl,fin=600){
-  setFinish(fin);
+  setFinish(fin); keepAwake();
   Object.assign(net,{shownS:undefined,shownX:undefined,shownY:undefined,drawn:0,race:true,ready:false,otherReady:false,myTime:0,otherTime:0,opp:{s:0,x:0,y:0,d:false},away:0});
   reset(seed);
   setRider(!isGirl); makeGhost(); setRider(isGirl); finishArch.visible = true;

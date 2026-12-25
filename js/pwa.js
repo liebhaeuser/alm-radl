@@ -25,6 +25,5 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     const check = () => { reg.update().catch(()=>{}); };
     document.addEventListener('visibilitychange',() => { if(!document.hidden) check(); });
     setInterval(check,20*60*1000);
-    window.__swCheck = check;
   }).catch(()=>{}));
 }

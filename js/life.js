@@ -22,7 +22,7 @@ function eagleTick(dt){
   if(!eagleAtk){ eagle.rotation.x = 0; eagle.rotation.z = 0.18*Math.cos(a); }
   eagle.userData.wings[0].rotation.z = -f; eagle.userData.wings[1].rotation.z = f;
   if(!eagleAtk){ eagleNext -= dt; if(eagleNext<=0){ eagleNext = 0.4;
-      const tg = things.find(t=>t.kind==='marmot' && t.up && (t.mk||0)>0.4 && !t.vo && t.g.position.z<-18 && t.g.position.z>-55 && Math.abs(t.g.position.x)<7);
+      const tg = things.find(t=>t.kind==='marmot' && t.up && (t.mk||0)>0.4 && t.g.position.z<-18 && t.g.position.z>-55 && Math.abs(t.g.position.x)<7);
       if(tg){ eagleNext = 16+Math.random()*14; eagleAtk = {tg,t:0,sx:eagle.position.x,sy:eagle.position.y,sz:eagle.position.z,whistled:false}; } } }
   else{
     const A = eagleAtk; A.t += dt; const tp = A.tg.g.position, s = Math.min(1,A.t/1.5), u = Math.max(0,(A.t-1.5)/1.6);
@@ -170,7 +170,7 @@ function reset(seed){
   trailLevel = level===1 && !net.race; smax = trailLevel ? 1.5 : 2.9; bendDir = 1;
   for(const m of movers) if(m.tag) m.o.visible = trailLevel ? m.tag==='forest' : m.tag!=='forest';
   setSurface(trailLevel ? 4 : net.race ? 0 : 1); nextSurface = 90; shake = 0; coats = hikers = hens = hays = 0; fogLevel = fogTarget = 0;  scene.fog.near = 55; scene.fog.far = 105;
-  lastTokenAt = -9999; tokenN = wishN = 0; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && !daily && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
+  lastTokenAt = -9999; tokenN = wishN = 0; eagleT = 0; KINDS.tree.n = 0; things = []; rnd = seeded(seed); trackRnd = seeded(seed+1); groundRnd = seeded(seed+2); fogRnd = seeded(seed+3); rainRnd = seeded(seed+5); nextRain = (110+rainRnd()*130)*(!net.race && level===0 && !daily && tier>=5 ? 0.45 : 1); rainLevel = rainTarget = 0; rainCx.clearRect(0,0,rainCv.width,rainCv.height); rainDrawn = false; magnetT = shoesT = shield = shieldHits = boostT = boostK = 0; lastPowerAt = -999; newCast(seed); nextFog = 120+fogRnd()*100; jumpBuf = 0; popQ.length = 0;
   sloppy = false; trickSum = landT = wobT = 0; helps = 0; pulseTxt = ''; popFree = 0; popCur = null; lastHit = ''; dist = apples = x = y = vy = safe = stumble = duck = skip = steer = slowT = 0; lives = 3; speed = 11;
   pumpK = pumpHints = 0;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = leanS = 0; lastJump = -9;

@@ -2,7 +2,7 @@
 // Raise VERSION with every release (1.2.0 -> 1.2.1 for fixes, 1.3.0 for new features): the browser compares
 // this file byte by byte, so a new VERSION is what makes the game offer "Neue Version bereit".
 // The game shows it in the menu and in the settings, so the phone tells exactly which release it runs.
-const VERSION = '1.12.5';
+const VERSION = '1.12.6';
 const CACHE = 'almx-' + VERSION;
 const ASSETS = ['./', 'index.html', 'style.css', 'js/icon-data.js', 'js/scene.js', 'js/engine.js', 'js/scenery.js', 'js/models.js', 'js/rules.js', 'js/book.js', 'js/life.js', 'js/audio.js', 'js/play.js', 'js/net.js', 'js/duel.js', 'js/loop.js', 'js/pwa.js',
    'babylon.js', 'peerjs.min.js', 'qrcode.js', 'fredoka.woff2', 'tricks.html', 'icons.woff2',

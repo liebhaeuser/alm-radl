@@ -113,5 +113,5 @@ function hush(m){
   }catch{}
 }
 function setMute(m){ muted = m; hush(m); $('mute').innerHTML = m ? SVG_OFF : SVG_ON; $('mute').setAttribute('aria-pressed',m?'true':'false'); writeStore('almradl-mute',m?'1':'0'); }
-$('mute').onclick = ()=>{ setMute(!muted); if(!muted) SFX.apple(); };
+$('mute').onclick = ()=>{ $('mute').blur(); setMute(!muted); if(!muted) SFX.apple(); };
 setMute(muted);
