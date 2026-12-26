@@ -7,7 +7,7 @@ const TRICKS = [['wheelie','Wheelie',100],['frei','Freihändig',500],['spin','Dr
 const TRICKHOW = {wheelie:'Zweimal schnell hoch wischen',frei:'Im hohen Sprung runter wischen',spin:'Im hohen Sprung seitlich wischen',salto:'Im hohen Sprung hoch wischen',back:'Nach Freihändig zweimal runter wischen'};
 let serie = 0, applePts = 0, hurtN = 0, startAt = 0, pendingStart = 0, daily = false, variant = '', sprintOn = false;
 variant = readStore('almradl-variant')||''; if(variant!=='daily' && variant!=='short') variant = '';
-const MAXTIER = 9, TRAIL_D = 1500;
+const MAXTIER = 9, TRAIL_D = 1500, TRAIL_S = TRAIL_D/0.6;   // trail: metres and track position of the finish
 const serieMult = () => 1+Math.min(4,Math.floor(serie/3));
 const runPoints = () => Math.floor((dist-startAt)/5)+applePts+points;
 function addSerie(n,label){ if(net.race) return; const m0 = serieMult(); serie += n; const m = serieMult(); if(label) pop(label+(m>1 ? ' · Serie ×'+m : ''),700); if(m>m0){ SFX.trick(); pop('🔥 Serie ×'+m+'! Äpfel zählen mehr',1300); } }
@@ -240,7 +240,8 @@ const lanes3 = [-2.5,0,2.5];
 // trail level: narrow path, lots of jumps, no ducking
 function spawnTrail(z,at,lanes,free,dist){
   const r = rnd();
-  if(dist>15 && r<0.22) return addRamp(z,lanes[free],at);
+  if(at>TRAIL_S-60) return;   // the last 35 m before the finish arch stay free
+  if(dist>15 && r<0.22 && at<TRAIL_S-170) return addRamp(z,lanes[free],at);
   if(enabled.game && dist>50 && rnd()<0.08) return addGame(z,dist);
   if(enabled.brook && dist>20 && rnd()<0.07) return addBrook(z,lanes,true);
   if(dist>25 && rnd()<0.07) return addDrop(z);
@@ -433,7 +434,7 @@ function addWatcher(z){   // now and then somebody watches a jump from behind th
   if(sameCourse() || trailLevel || Math.random()>0.45) return;
   const sd = Math.random()<0.5 ? -1 : 1, kind = gate('hiker') && Math.random()<0.65 ? (gate('hunter') && Math.random()<0.25 ? 'hunter' : 'hiker') : 'cow';
   if(!zoneOk(kind,curAt*0.6)) return;
-  const t = add(kind,sd*(5.2+Math.random()*0.4),z-15-speed*0.9); t.amb = true; t.g.rotation.y = sd>0 ? Math.PI : 0;   // everybody faces the path; far enough ahead to stay in the picture during the jump
+  const t = add(kind,sd*(5.2+Math.random()*0.4),z-15-speed*0.9); t.amb = true; t.g.rotation.y = Math.atan2(-0.8,-sd*0.6);   // turned towards the rider who is coming; far enough ahead to stay in the picture during the jump
 }
 function addRamp(z,lx,at){
   addWatcher(z);

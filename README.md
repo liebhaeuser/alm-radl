@@ -22,7 +22,7 @@ Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahr
 - Im hohen Rampensprung nach unten wischen: freihändig (+50)
 - Im hohen Rampensprung zweimal nach unten wischen: Rückwärtssalto (+150)
 - Hohe Sprünge gibt es von Rampe, Holzsteg, Milchlaster und Wippe (hoch wischen, wenn das Brett kippt)
-- Jeder Trick zählt beim ersten Mal in einer Fahrt doppelt. Neben Wanderer, Jäger oder Kuh zählt er auch doppelt, die Wanderer winken; beides zusammen dreifach
+- Jeder Trick zählt beim ersten Mal in einer Fahrt doppelt. Neben einer Kuh oder vor Wanderern und Jägern, die zum Fahrer schauen, zählt er auch doppelt, die Leute winken; beides zusammen dreifach
 
 Fertig vor dem Aufsetzen = saubere Landung (+25 % Punkte, 0,8 s lang 15 % mehr Tempo), sonst wackelig (halbe Punkte). In Rennen sind alle Tricks frei; dort zählt nur das Tempo der sauberen Landung.
 
@@ -54,7 +54,7 @@ Jede Fahrt würfelt neu aus, welche Tiere, Fahrzeuge, Leute und Hindernisse übe
 - Später werden manche Holzstege schmal (nur etwa 1 m breit). Rutscht man seitlich hinunter, kostet das ein Herz.
 
 ## Levels
-Im Menü wählt man „Alm“ (Wiesenweg) oder „Trail“. Der Trail ist ein Waldweg mit engeren Kurven, ohne Ducken und mit mehr Sprüngen (Wurzeln, Felsen, Rampen, Gräben, Holzstamm über einem Bach). Jedes Level hat seine eigene Bestweite.
+Im Menü wählt man „Alm“ (Wiesenweg) oder „Trail“. Der Trail ist ein Waldweg, der nach 1500 m unter dem Zielbogen endet, mit engeren Kurven, ohne Ducken und mit mehr Sprüngen (Wurzeln, Felsen, Rampen, Gräben, Holzstamm über einem Bach). Jedes Level hat seine eigene Bestweite.
 
 ## Pannenhilfe
 Auf Stufe 1 bis 3 endet eine Fahrt nie: Beim letzten Herz wird das Rad geflickt. Ab Stufe 4 gibt es das auf Wunsch: Nach einem Sturz steht auf der Karte „Mit Pannenhilfe nochmal“. Sie gilt für eine Fahrt. Die Bestzeit zählt nur ohne Hilfe, die nächste Stufe gibt es bei höchstens einer Panne.

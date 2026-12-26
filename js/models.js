@@ -366,8 +366,11 @@ function makeHiker(g,x=0,shirt=0xd1432c,swing=true,poles=true,hat=0x6b4a2b){
   part(g,cylG,hat,0.8,0.05,0.8,x,1.93,0); part(g,cylG,hat,0.46,0.2,0.46,x,2.04,0);   // wide brim and crown
   part(g,cylG,hat===0x6b4a2b ? 0xd1432c : 0xf0e8d0,0.48,0.05,0.48,x,1.98,0);       // hat band
   [-0.34,0.34].forEach((z,i)=>{   // Arme schwingen gegengleich zu den Beinen, mit Hundeleine bleiben sie ruhig
-    const arm = t=>{ tube(t,shirt,[x,1.38,z*0.6],[x+0.22,1.05,z],0.12); part(t,ballG,0xf0c29a,0.17,0.17,0.17,x+0.22,1.03,z); if(poles) tube(t,0xbbbbbb,[x+0.22,1.07,z],[x+0.4,0.06,z],0.05); };
-    if(swing) limb(g,[x,1.38,z*0.6],(1-i)*Math.PI,0.22,arm,0.88*1.9); else arm(g);
+    const arm = t=>{ tube(t,shirt,[x,1.38,z*0.6],[x+0.22,1.05,z],0.12); part(t,ballG,0xf0c29a,0.17,0.17,0.17,x+0.22,1.03,z); };
+    const pole = t=>tube(t,0xbbbbbb,[x+0.22,1.07,z],[x+0.4,0.06,z],0.05);   // a part of its own that swings with the arm: when he waves, it stays on the ground
+    const joint = [[x,1.38,z*0.6],(1-i)*Math.PI,0.22];
+    if(swing) limb(g,...joint,arm,0.88*1.9); else arm(g);
+    if(poles){ if(swing){ limb(g,...joint,pole,0.88*1.9); g.userData.limbs[g.userData.limbs.length-1].userData.pole = true; } else pole(g); }
   });
 }
 function makeDeer(g,stag,opt={}){   // roe deer (small, white rump) and red deer stag (big, antlers); faces +x

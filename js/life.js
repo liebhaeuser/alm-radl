@@ -190,8 +190,9 @@ const PROF = [[0,3],[4,1.5],[8,5],[12,6],[16,10.5],[20,11.5],[24,15],[29,15],[32
 const profY = px => { const i = Math.max(1,PROF.findIndex(p=>p[0]>=px)), [a,b] = PROF[i-1], [c,d] = PROF[i]; return b+(d-b)*(px-a)/(c-a); };
 const PROFILE = (()=>{ const d = 'M'+PROF.map(p=>p.join(' ')).join('L')+'L112 38H0Z';
   return `<svg class="prof" viewBox="0 0 112 38" role="img" aria-label="Höhenprofil"><defs><clipPath id="ridden"><rect id="prof-r" width="0" height="38"/></clipPath></defs><path class="ahead" d="${d}"/><path class="done" clip-path="url(#ridden)" d="${d}"/>`
-    +HUT_D.map(h=>`<circle class="hut" cx="${h/DESC*112}" cy="${profY(h/DESC*112)}" r="3.4"/>`).join('')+`<path class="village" d="M103 32v-7l4.500-5 4.500 5v7z"/><circle id="prof-me" r="6"/></svg>`; })();
+    +HUT_D.map(h=>`<circle class="hut" cx="${h/DESC*112}" cy="${profY(h/DESC*112)}" r="3.4"/>`).join('')+`<path class="village" d="M103 32v-7l4.500-5 4.500 5v7z"/><circle id="prof-me" r="6"/><text id="prof-l" x="112" y="13" text-anchor="end"></text></svg>`; })();
 function profileTick(){
+  const lv = 'L'+(tierK()+1); if($('prof-l').textContent!==lv) $('prof-l').textContent = lv;   // stage, in the free corner above the valley
   const px = Math.round(Math.min(1,dist/DESC)*224)/2, me = $('prof-me'); if(me.px===px) return;   // half a unit is one step on the screen
   me.px = px; me.setAttribute('cx',px); me.setAttribute('cy',profY(px)); $('prof-r').setAttribute('width',px);
 }
@@ -219,7 +220,7 @@ function hud(){
     else hudSet('lives','textContent',ahead>0 ? `Gegner ${ahead} m vorn` : `Du ${-ahead} m vorn`);
   } else {
     if(descending()) { hudSet('score','innerHTML',PROFILE); profileTick(); }
-    else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
+    else hudSet('score','innerHTML',`${Math.min(TRAIL_D,Math.floor(dist))} / ${TRAIL_D} m · 🍎 ${apples}`);
     hudSet('lives','innerHTML','<span class="hs">'+'❤'.repeat(Math.max(0,lives)) + '<span class="d">❤</span>'.repeat(Math.max(0,3-lives))+'</span>' + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'✅'.repeat(pkDel)+'📦'.repeat(cargoN)+'<span class="d">📦</span>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+`</b><span class="ap">🍎 ${apples}</span>` : ''));
   }
 }

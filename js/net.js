@@ -354,7 +354,7 @@ function duoFrame(now){
   if(!net.race){
     if(descending()){ finishArch.position.z = -(DESC_S-s); finishArch.visible = state!=='menu' && finishArch.position.z>-100 && finishArch.position.z<6; village.position.z = finishArch.position.z; village.visible = state!=='menu' && finishArch.position.z>-190 && finishArch.position.z<45;
       huts.forEach((g,i)=>{ g.position.z = -(HUT_D[i]/0.6-s); g.visible = state!=='menu' && g.position.z>-110 && g.position.z<8; }); }
-    else { huts.forEach(g=>{ g.visible = false; }); village.visible = false; }
+    else { huts.forEach(g=>{ g.visible = false; }); village.visible = false; finishArch.position.z = s-TRAIL_S; finishArch.visible = trailLevel && state!=='menu' && finishArch.position.z>-100 && finishArch.position.z<6; }
     return;
   }
   finishArch.position.z = -(FINISH_S-s);

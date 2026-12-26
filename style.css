@@ -23,7 +23,7 @@ canvas{display:block;width:100%;height:100%;outline:none}
 #text{white-space:pre-line}
 #rank{margin:0 0 6px;font-size:14px;color:#456;font-weight:600}
 @media (max-width:260px){#hud{flex-wrap:wrap;row-gap:4px}}
-@media (max-width:380px){.km{display:none}#pause{padding:0;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#big{top:98px!important}}
+@media (max-width:380px){#pause{padding:0;min-width:44px;min-height:44px}#score,#lives{padding:3px 8px}#big{top:98px!important}}
 @media (max-height:420px){#hud{top:6px}#big{top:84px!important}#score,#lives{padding:2px 8px}#pause{padding:0;min-width:44px;min-height:44px}}
 #pause{pointer-events:auto}
 #score,#lives{background:#fffaf0e6;color:#1d2b1f;border-radius:999px;padding:6px 14px;box-shadow:0 1px 4px #0003}
@@ -383,3 +383,4 @@ button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:
 #hud #lives .hs{letter-spacing:2px}
 @media (max-height:420px) and (orientation:landscape){#menu.pausing #card>#menubtn{grid-column:span 2}}
 #menu.win #card>#bookbtn{position:relative;padding-left:10px}#menu.win #bookbtn .dot{position:absolute;top:4px;right:4px;margin:0}   /* inside the button: the sticky button above covers everything over its edge */
+#prof-l{fill:#fff8d0;font:700 15px var(--disp)}

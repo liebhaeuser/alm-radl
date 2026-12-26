@@ -20,20 +20,31 @@ function seesawAhead(){
 }
 function seesawLeap(t){ t.launched = t.boost = true; y = Math.max(y,SW_H); leap(11); dustAt(x,y,6,0.6); }
 // What a finished trick is worth: double the first time in a ride, and double with somebody watching (both: three times)
-const FANS = new Set(['hiker','hikerdog','hunter','cow','bull']);
-const fanNear = (from,to) => things.find(t=>FANS.has(t.kind) && !t.cheered && t.g.position.z>from && t.g.position.z<to && Math.abs(t.g.position.x-x)<8);
+const PEOPLE = new Set(['hiker','hikerdog','hunter']), CATTLE = new Set(['cow','bull']);
+// Does this one look up the path, towards the rider who is coming? Figures are built facing +x; whoever crosses the path or looks away does not count
+const looksHere = t => (t.g.scale.x<0 ? 1 : -1)*Math.sin(t.g.rotation.y)>0.5;
+const fanNear = (from,to) => things.find(t=>!t.cheered && (CATTLE.has(t.kind) || PEOPLE.has(t.kind) && looksHere(t)) && t.g.position.z>from && t.g.position.z<to && Math.abs(t.g.position.x-x)<8);
 function trickWorth(key,n){
   if(net.race) return [n,''];
   const first = !tricked.has(key), fan = fanNear(-26,6); tricked.add(key);
-  if(fan){ fan.cheered = true; if(fan.kind==='cow' || fan.kind==='bull') SFX.moo(fan.kind==='bull'); else { fan.wave = 1.6; fan.waved = true; tone(659,0.1,{type:'triangle',vol:0.05}); tone(880,0.16,{type:'triangle',vol:0.05,delay:0.1}); } }
-  return [n*(1+first+!!fan),(fan ? (fan.kind==='cow' || fan.kind==='bull' ? ' · Muh!' : ' · Grüß Gott!') : '')+(first ? ' · zum ersten Mal' : '')];
+  if(fan){ fan.cheered = true; if(CATTLE.has(fan.kind)) SFX.moo(fan.kind==='bull'); else { fan.wave = 1.6; fan.waved = true; tone(659,0.1,{type:'triangle',vol:0.05}); tone(880,0.16,{type:'triangle',vol:0.05,delay:0.1}); } }
+  return [n*(1+first+!!fan),(fan ? (CATTLE.has(fan.kind) ? ' · Muh!' : ' · Grüß Gott!') : '')+(first ? ' · zum ersten Mal' : '')];
 }
-function waveTick(t,dt){   // people greet as soon as a trick starts in front of them
-  if(!t.wave && !t.waved && !net.race && (wheelie || highUp()) && t.g.position.z>-45 && t.g.position.z<2) t.wave = 1.6;
+function trailCrowd(){   // people at the finish of the trail, waving until the rider is there
+  const z = s-TRAIL_S;
+  [[-2.9,1.5],[2.9,2.5],[-3.1,6],[3.1,8]].forEach(([px,dz],i)=>{ const t = add(i===3 ? 'hunter' : 'hiker',px,z+dz); t.amb = true; t.wave = 99; t.g.rotation.y = Math.atan2(-0.8,px<0 ? 0.5 : -0.5); });
+}
+function waveTick(t,dt){   // people who look towards the rider greet as soon as a trick starts; the others just walk on
+  if(!t.wave && !t.waved && !net.race && (wheelie || highUp()) && looksHere(t) && t.g.position.z>-45 && t.g.position.z<2) t.wave = 1.6;
   if(!t.wave) return;
   t.waved = true; t.wave = Math.max(0,t.wave-dt);
-  t.limbs.filter(l=>l.position.y>1.2).forEach((l,i)=>{ l.rotation.z = t.wave ? 1.9+0.35*Math.sin(time*14+i*2) : 0; l.rotation.x = t.wave ? (i ? 0.7 : -0.7) : 0; l.scale.setScalar(t.wave ? 1.5 : 1); });   // both arms up, a little longer so that it can be seen
-  t.figure.position.y = t.wave ? Math.abs(Math.sin(time*8))*0.14 : 0;
+  const arms = t.limbs.filter(l=>l.position.y>1.2 && !l.userData.pole), poles = t.limbs.filter(l=>l.userData.pole), near = Math.cos(t.g.rotation.y)<0 ? 0 : 1;
+  arms.forEach((l,i)=>{   // with poles he waves with the arm on the rider's side, without poles he cheers with both; a little longer so that it can be seen
+    const up = t.wave && (!poles.length || i===near);
+    l.rotation.z = up ? 2.35+0.4*Math.sin(time*12+i*2) : 0; l.rotation.x = up ? (i ? 0.5 : -0.5) : 0; l.scale.setScalar(up ? 1.75 : 1);
+  });
+  for(const l of poles) l.rotation.z = 0;
+  t.figure.position.y = t.wave && !poles.length ? Math.abs(Math.sin(time*8))*0.14 : 0;   // nobody hops with poles in the ground
 }
 // Tricks: Wheelie zählt 6 Punkte pro Sekunde (höchstens 60) und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
@@ -322,7 +333,7 @@ function trickTick(dt,below){
 }
 // stages of a ride: final sprint, safe moment before the valley, rewards at the huts
 function stageTick(){
-  if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
+  if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; if(trailLevel) trailCrowd(); pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
   if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
   if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6, got = PK_STATIONS.includes(HUT_D[i]) && pkDeliver(true); if(heart) lives = rescueOn() ? 3 : lives+1; popQ.length = 0; popFree = 0; pop('🏠 Almhütte! '+(got ? '📦 Zugestellt '+pkDel+' von '+pkMax : '+40')+(heart ? (rescueOn() ? ' · alle ❤' : ' · + ❤') : ''),2000); SFX.hut(); jodel(); cowbells(); sparks(34); }
 }
@@ -450,7 +461,7 @@ function actTick(t,p,dt){
       if(k>=1.1 && !t.laid){ t.laid = true; add('egg',p.x+0.1,p.z); } }
   }
   if(t.kind==='egg' && !t.broke && crossed(p,0.4,speed*dt) && Math.abs(p.x-x)<0.4 && y<0.25){ t.broke = true; t.g.scale.set(1.6,0.2,1.6); dustAt(p.x,0,3,0.3); tone(300,0.07,{to:180,type:'triangle',vol:0.05}); }
-  if(t.kind==='hiker' || t.kind==='hikerdog' || t.kind==='hunter') waveTick(t,dt);
+  if(PEOPLE.has(t.kind)) waveTick(t,dt);
   if(t.kind==='seesaw' && !t.told && seeHints<3 && p.z>-speed*1.3 && p.z<-speed*0.4 && Math.abs(p.x-x)<0.8){ t.told = true; seeHints++; writeStore('almradl-seehint',seeHints); pop('⬆ Wippe kippt: hoch wischen',1500); }
   if(t.kind==='rooster' && !t.crowed && p.z>-16){ t.crowed = true; if(Math.random()<0.6) SFX.crow(); }
   if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
