@@ -175,7 +175,7 @@ function reset(seed){
   pumpK = pumpHints = 0;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = leanS = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
-  shown = runBase = TRICKS.filter(t=>saved>=t[2]).length;
+  trickNew = -1; helpRide = helpNext && descending() && !daily; helpNext = false;
   for(const m of movers) altDecor(m);
   cargoReset(); runStarted = resuming = false; hutTaken = [false,false,false];
   if(startAt){ s = startAt/0.6; dist = startAt; nextAt = s+60; nextRain += startAt; nextFog += startAt; HUT_D.forEach((d,i)=>{ if(d<=startAt) hutTaken[i] = true; }); }
@@ -199,7 +199,7 @@ function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop
 function hud(){
   checkUnlock();
   const running = wheelie ? Math.min(60,Math.round(held*6)) : 0;
-  const stg = descending() && !net.race ? (daily ? 'Tagesfahrt' : 'Stufe '+(tierK()+1)) : '';
+  const stg = descending() && !net.race ? (daily ? 'Tagesfahrt' : 'Stufe '+(tierK()+1)+(helpRide ? ' 🔧' : '')) : '';
   hudSet('trick','textContent',[stg,(points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : ''].filter(Boolean).join(' · '));
   hudSet('pw','innerHTML',(pulseTxt && time<pulseEnd ? `<span class="pls">${pulseTxt}</span>` : '')+(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(serieMult()>1 ? `<span>🔥 Serie ×${serieMult()}</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
   if(net.race){

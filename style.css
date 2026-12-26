@@ -45,7 +45,7 @@ button.alt{background:#2f6b45}
 @media (prefers-reduced-motion:reduce){#rain{display:none}}
 @media (max-height:420px){#card{padding:10px 16px;gap:6px;max-width:460px;font-size:14px}#card h1{font-size:22px}#card button{padding:9px}}
 #card p{margin:0}
-#levels{display:flex;gap:6px}#levels button{flex:1;background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:9px 2px;font-size:13px;white-space:nowrap}#resume{display:none}#menu.over #resume.show{display:block}
+#levels{display:flex;gap:6px}#levels button{flex:1;background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:9px 2px;font-size:13px;white-space:nowrap}#resume,#withhelp{display:none}#menu.over #resume.show,#menu.over #withhelp.show{display:block}#withhelp small{display:block;font-size:12px;font-weight:400;opacity:.85}
 #lines{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;z-index:3;background:repeating-linear-gradient(90deg,#fff0 0 19px,#ffffff44 19px 21px,#fff0 21px 47px,#ffffff22 47px 48px);-webkit-mask-image:radial-gradient(ellipse at 50% 55%,#0000 42%,#000 92%);mask-image:radial-gradient(ellipse at 50% 55%,#0000 42%,#000 92%);animation:lns .25s linear infinite}#lines.on{opacity:1}@keyframes lns{to{background-position-x:48px}}
 #sun{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(ellipse at 82% 6%,#fff6b8cc 0,#ffe98a66 24%,#fff0 60%)}#photo{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff;z-index:6}@media (prefers-reduced-motion:reduce){#lines{display:none}}#levels button.on{background:#2f6b45;color:#fff}
 #book{position:fixed;inset:0;z-index:20;background:#fffaf0;overflow:auto;-webkit-overflow-scrolling:touch}#book[hidden]{display:none}#bookin{max-width:560px;margin:0 auto;padding:calc(max(12px,env(safe-area-inset-top)) + 4px) 14px 40px;box-sizing:border-box}#bookhead{display:flex;align-items:center;justify-content:space-between;gap:10px}#bookhead h2{margin:0;font:800 22px system-ui,sans-serif}#bookhead button{width:auto;padding:8px 18px}#bookcnt{color:#456;font:600 14px system-ui,sans-serif;margin:6px 0 4px}.bkh{margin:14px 0 6px;font:800 15px system-ui,sans-serif;color:#2f6b45}.bk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e6dcc4;border-radius:14px;padding:9px 11px;margin:6px 0;font:14px/1.35 system-ui,sans-serif;text-align:left}.bk .ic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#e9dcc0}.bk b{display:block;font-size:15px}.bk small{display:block;color:#6a6a5a;margin-top:2px}.bk.lock{opacity:.6;background:#f1ece0}.bk .ic.ph{position:relative;overflow:hidden;width:88px;height:66px;border-radius:10px}.bk .ic.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bk small.cr{font-size:11px;color:#8a8a7a}.bk .st{color:#d9a21a;font-size:13px;margin-left:6px}.bk .st i{font-style:normal;color:#d9d2c0}.bk small.cr a{color:#5a7d63}
@@ -330,7 +330,7 @@ button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:
 @media (max-width:340px){#hud #score{font-size:13px;min-width:7.6em}#hud #lives{font-size:13px}#hud #score,#hud #lives{padding-right:6px!important}#hud #lives{padding-left:6px!important}#hud #lives .cg{margin-left:4px}}
 @media (max-height:420px) and (orientation:landscape){
 #menu.over #card>#touch{box-shadow:0 0 0 4px var(--ground)}
-#card #duo,#card #resume{font-size:15px;padding:9px 14px;min-height:44px}
+#card #duo,#card #resume,#card #withhelp{font-size:15px;padding:9px 14px;min-height:44px}
 #ctlhint{left:12px;transform:none;padding:8px 10px}#ctlhint .ways{width:250px;font-size:13px}#ctlhint .ways b{font-size:15px}#ctlhint svg{height:26px}
 #card>h1,#menu.win #card>h1,#menu.lose #card>h1{padding:6px 16px!important}
 #card #touch,#card #host,#card #modes button{font-size:17px;padding:10px 36px 10px 16px}
@@ -342,3 +342,5 @@ button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:
 #menu.pausing #card>#menubtn{grid-column:span 3}
 #splash #sgo{font-size:20px;padding:11px 46px 11px 22px}
 }
+/* card after a fall, landscape phone: breakdown help and "from the hut" side by side */
+@media (max-height:420px) and (orientation:landscape){#menu.over #card>#withhelp{grid-column:1/-1}#menu.over #card:has(>#resume.show)>#withhelp,#menu.over #card>#withhelp.show+#resume{grid-column:span 2}}

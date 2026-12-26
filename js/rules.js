@@ -2,7 +2,7 @@
 // Alm-X-Press · Spielregeln: Tricks, Zufall, Power-ups, Trail-Level, Spawnen, Gelände
 // Gehört zu einem Programm: alle js/*.js teilen sich einen Namensraum (klassische Skripte, Reihenfolge in index.html).
 // Tricks are unlocked step by step with lifetime points (metres, apples and trick points of all runs)
-let saved = Number(readStore('almradl-pts')) || 0, shown = 0;
+let saved = Number(readStore('almradl-pts')) || 0;
 const TRICKS = [['wheelie','Wheelie',100],['frei','Freihändig',500],['spin','Drehung',1200],['salto','Salto',2500],['back','Rückwärtssalto',5000]];
 const TRICKHOW = {wheelie:'Zweimal schnell hoch wischen',frei:'Im Rampensprung runter wischen',spin:'In der Luft seitlich wischen',salto:'Im Rampensprung hoch wischen',back:'Nach Freihändig zweimal runter wischen'};
 let serie = 0, applePts = 0, hurtN = 0, startAt = 0, pendingStart = 0, daily = false, variant = '', sprintOn = false;
@@ -11,12 +11,16 @@ const MAXTIER = 9, TRAIL_D = 1500;
 const serieMult = () => 1+Math.min(4,Math.floor(serie/3));
 const runPoints = () => Math.floor((dist-startAt)/5)+applePts+points;
 function addSerie(n,label){ if(net.race) return; const m0 = serieMult(); serie += n; const m = serieMult(); if(label) pop(label+(m>1 ? ' · Serie ×'+m : ''),700); if(m>m0){ SFX.trick(); pop('🔥 Serie ×'+m+'! Äpfel zählen mehr',1300); } }
-let runBase = 0;   // tricks already unlocked when the run began: a run unlocks at most one new trick
-const unlocked = k => { if(net.race) return true; const i = TRICKS.findIndex(t=>t[0]===k); return i<=runBase && saved+runPoints() >= TRICKS[i][2]; };
+// Unlocked tricks are counted on their own: a ride unlocks at most one, and never without its sign. Points beyond that wait for the next ride.
+let trickN = Math.min(TRICKS.length,Number(readStore('almradl-tricks') ?? TRICKS.filter(t=>saved>=t[2]).length) || 0), trickNew = -1;   // trickNew: the one unlocked in this ride
+writeStore('almradl-tricks',trickN);   // first start with this version: everything the points had unlocked so far stays
+const unlocked = k => net.race || TRICKS.findIndex(t=>t[0]===k)<trickN;
 function checkUnlock(){
   if(net.race) return;   // in races every trick is free anyway
-  const n = Math.min(runBase+1,TRICKS.filter(t=>saved+runPoints()>=t[2]).length);
-  if(n>shown){ if(state==='run'){ pop('Neuer Trick: '+TRICKS[n-1][1]+'! '+TRICKHOW[TRICKS[n-1][0]],3800); SFX.trick(); } shown = n; }
+  if(state!=='run' || trickNew>=0 || trickN>=TRICKS.length || saved+runPoints()<TRICKS[trickN][2]) return;
+  if(dist-startAt<60 || popQ.length || performance.now()<popFree) return;   // wait until the sign can be shown at once
+  trickNew = trickN++; writeStore('almradl-tricks',trickN);
+  pop('Neuer Trick: '+TRICKS[trickNew][1]+'! '+TRICKHOW[TRICKS[trickNew][0]],3800); SFX.trick();
 }
 function trickDone(){   // several tricks in one jump earn a combo bonus
   mp('trick',1); addSerie(1);
@@ -34,7 +38,10 @@ function dailyDone(win){   // Tagesfahrt: Serie zählt jeden Tag mit mindestens 
 }
 const storedPts = () => Math.max(saved,Number(readStore('almradl-pts'))||0);   // a second open tab may have added points since this one started
 function bank(){ saveM(); saved = storedPts()+runPoints(); writeStore('almradl-pts',saved); }
-function nextTrick(){ const t = TRICKS.find(t=>saved<t[2]); return t ? ` Nächster Trick: ${t[1]} ab ${t[2]} Punkten.` : ''; }
+function trickLines(){   // result card: the trick of this ride and the next one
+  const n = TRICKS[trickNew], t = TRICKS[trickN];
+  return [n ? `🎉 Neuer Trick: ${n[1]} – ${TRICKHOW[n[0]]}` : '', t ? `Nächster Trick: ${t[1]} ${saved>=t[2] ? 'auf der nächsten Fahrt' : `ab ${t[2]} Punkten`}.` : ''];
+}
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
   t=(t+Math.imul(t^t>>>7,61|t))^t; return ((t^t>>>14)>>>0)/4294967296; };
@@ -73,7 +80,8 @@ const floraOn = n => { if(!descending()) return n===1; const d = dist/DESC, B = 
 const altDecor = m => { if(!m.alt) return; m.o.visible = m.alt[0]==='f' ? floraOn(+m.alt[1]) : m.alt==='trees' ? treesUp() : !treesUp(); };
 let tier = Math.min(9,+readStore('almradl-tier')||0);   // every arrival in the valley makes the next descent harder (faster, more obstacles)
 const tierK = () => descending() ? (daily ? 2 : tier) : 0;   // the daily ride is the same for everyone: always stage 3
-const rescueOn = () => descending() && !daily && tierK()<=2;   // breakdown help: everybody reaches the valley on stages 1-3
+let helpNext = false, helpRide = false;   // breakdown help chosen on the card after a fall: for the next ride / in this ride
+const rescueOn = () => descending() && !daily && (tierK()<=2 || helpRide);   // breakdown help: everybody reaches the valley on stages 1-3, above that by choice
 const secAt = d => { const f = d/DESC; return f<0.22 ? 1 : f<0.55 ? 3 : f<0.8 ? 0 : 2; };   // gravel, meadow path, dirt, asphalt
 // Each run draws its own cast: which animals, vehicles, people and obstacles appear at all, and when they join in
 const FULLW = new Set(['ditch','gate','brook','tree','narrow']);

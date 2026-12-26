@@ -56,7 +56,7 @@ ul,ol{list-style:none;margin:0;padding:0}
 </ul>
 
 <h2>Mit Punkten freischalten</h2>
-<p>Gezählt wird über alle Fahrten: 1 Punkt pro 5 Meter, 2 Punkte pro Apfel (mit Almserie mehr) und die Trickpunkte.</p>
+<p>Gezählt wird über alle Fahrten: 1 Punkt pro 5 Meter, 2 Punkte pro Apfel (mit Almserie mehr) und die Trickpunkte. Je Fahrt kommt höchstens ein neuer Trick dazu.</p>
 <ol class="trail">
 <li data-need="100"><div class="sign"><div><span class="swipe" aria-hidden="true"><svg class="up" viewBox="0 0 24 40"><use href="#sw"/></svg><svg class="up" viewBox="0 0 24 40"><use href="#sw"/></svg></span><h3>Wheelie</h3><p class="state"></p></div></div><p class="how">Zweimal schnell hintereinander nach oben wischen (tippen zählt nicht)</p><p>Du fährst auf dem Hinterrad. Es bleibt bis zum nächsten Wisch oder bis du seitlich lenkst. 6 Punkte pro Sekunde (höchstens 60), gutgeschrieben beim sauberen Absetzen. Bei einem Sturz sind sie weg.</p></li>
 <li data-need="500"><div class="sign"><div><span class="swipe" aria-hidden="true"><svg class="down" viewBox="0 0 24 40"><use href="#sw"/></svg></span><h3>Freihändig</h3><p class="state"></p></div></div><p class="how">Im Sprung nach unten wischen</p><p>Im hohen Rampensprung: Hände weg vom Lenker. +50 Punkte.</p></li>
@@ -73,17 +73,17 @@ ul,ol{list-style:none;margin:0;padding:0}
 </div>
 </main>
 <script>
-let pts = 0;
-try{ pts = Number(localStorage.getItem('almradl-pts')) || 0; }catch{}
-const stops = [...document.querySelectorAll('[data-need]')];
-for(const s of stops){
-  const need = Number(s.dataset.need), ok = pts>=need;
+let pts = 0, got = null;
+try{ pts = Number(localStorage.getItem('almradl-pts')) || 0; got = localStorage.getItem('almradl-tricks'); }catch{}
+const stops = [...document.querySelectorAll('[data-need]')], free = got===null ? stops.filter(s=>pts>=s.dataset.need).length : Number(got);   // the game counts unlocked tricks: at most one new one per ride
+for(const [i,s] of stops.entries()){
+  const need = Number(s.dataset.need), ok = i<free;
   s.classList.toggle('done',ok);
-  s.querySelector('.state').textContent = ok ? 'Frei' : 'Ab '+need+' Punkten';
+  s.querySelector('.state').textContent = ok ? 'Frei' : pts<need ? 'Ab '+need+' Punkten' : i===free ? 'Auf der nächsten Fahrt' : 'Eine Fahrt später';
 }
-const next = stops.find(s=>pts<Number(s.dataset.need)), here = document.createElement('li'), left = next && next.dataset.need-pts;
+const next = stops[free], here = document.createElement('li'), left = next && next.dataset.need-pts;
 here.className = 'here';
-here.textContent = 'Du bist hier: '+pts+(pts===1 ? ' Punkt' : ' Punkte')+(next ? ', noch '+left+' bis '+next.querySelector('h3').textContent : ', alle Tricks frei');
+here.textContent = 'Du bist hier: '+pts+(pts===1 ? ' Punkt' : ' Punkte')+(!next ? ', alle Tricks frei' : left>0 ? ', noch '+left+' bis '+next.querySelector('h3').textContent : ', '+next.querySelector('h3').textContent+' kommt auf der nächsten Fahrt');
 document.querySelector('.trail').insertBefore(here,next || null);
 </script>
 </body>

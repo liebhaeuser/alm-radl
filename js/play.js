@@ -108,6 +108,8 @@ $('menubtn').onclick = ()=>{
   clearTimeout(menuArm); menuArm = 0; if(state==='pause'){ if(!net.race) saveRide(); bank(); } leave();
 };
 $('resume').onclick = ()=>{ pendingStart = resumeAt; start(); };
+$('withhelp').onclick = ()=>{ helpNext = true; start(); };
+function moreRides(hut,help){ $('resume').classList.toggle('show',hut); $('withhelp').classList.toggle('show',help); }   // extra buttons on the card after a fall
 setLevel(level); if(level===0) setVariant(variant); else setVariant('');
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
 $('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; writeStore('almx-gfx',gfxMode); applyGfx(); };
@@ -172,7 +174,7 @@ function hurt(){
   if(shield>0){ shieldHits--; safe = 1.2; shieldFlash = 0.5; if(shieldHits<=0){ shield = 0; pop('🛡 Schild weg',900); } else pop('🛡 Schild hält, noch '+shieldHits,900); SFX.crash(); dustAt(x,y,10,0.9); return; }
   SFX.crash(); dustAt(x,y,10,0.9);
   if(!net.race){ lives--; hurtN++; serie = Math.max(0,(serieMult()-2)*3); }   // a fall costs one step of the series, not all of it   // im Rennen kostet ein Sturz nur Zeit
-  if(lives===0 && rescueOn()){   // stages 1-3: the ride does not end, the bike is repaired and goes on
+  if(lives===0 && rescueOn()){   // the ride does not end, the bike is repaired and goes on
     helps++; lives = 2; safe = 4; stumble = 1.8; stopWheelie(false); pop('🔧 Panne geflickt – weiter geht’s!',1700); bell(1047,0.06,0.25,0.7); bell(1319,0.05,0.4,0.8);
     if(pkWob && cargoN>0 && tierK()>0) pkDrop();
     hurtFx(); return;
@@ -506,7 +508,7 @@ function finishDescent(){
   pkDeliver(); const heil = lives; points += heil*50;
   const part = startAt>0 || daily, flawless = hurtN===0 && !part;
   const tk = 'almradl-besttal'+(tier||''), played = tier+1; let bt = +readStore(tk)||0;
-  const record = !part && !helps && (!bt || time<bt), hadBt = bt>0;
+  const record = !part && !helps && !helpRide && (!bt || time<bt), hadBt = bt>0;
   if(record){ bt = time; writeStore(tk,time); }
   if(flawless){ points += 100; flawN++; writeStore('almradl-flawless',flawN); confetti(80,['#f5d20c','#ffd86b','#e8a710','#fff3b0']); }
   const dl = daily ? dailyDone(true) : '';
@@ -523,9 +525,9 @@ function finishDescent(){
     badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
     lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
     chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
-    subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : '','Sterne: 1 fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), nextTrick().trim()],
+    subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : helpRide ? '🔧 Mit Pannenhilfe gefahren · Bestzeit zählt nur ohne' : '','Sterne: 1 fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), ...trickLines()],
     tip: FACTS[wins%FACTS.length]}));
-  { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } $('resume').classList.remove('show');
+  { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } moreRides(false,false);
 }
 function saveRide(){   // a ride that ends before the finish (fall or 'Fahrt beenden'): best distance and daily streak
   const m = Math.min(descending() ? DESC : 1e9,Math.floor(dist)), record = !startAt && !daily && m>best;
@@ -545,10 +547,10 @@ function crash(){
     lead: lastHit ? 'Gestürzt über: '+(HITNAME[lastHit]||lastHit) : '',
     chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte']].concat(descending() ? [['📦',pkDel+'/'+pkMax,'zugestellt']] : []),
     goal: descending() ? (nh ? `Nächste Almhütte in ${nh-m} m (gibt ein Herz zurück)` : `Nur noch ${DESC-m} m bis ins Tal!`) : trailLevel ? `Ziel bei ${TRAIL_D} m – noch ${Math.max(0,TRAIL_D-m)} m` : `Schaffst du mehr als ${best} m?`,
-    subs: [nextTrick().trim(), wishLine()],
+    subs: [...trickLines(), wishLine()],
     tip: TIPS[lastHit] || FACTS[(played0+wins)%FACTS.length]}));
   $('touch').textContent = 'Nochmal';
-  resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; $('resume').classList.toggle('show',canResume);
+  resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; moreRides(canResume,descending() && !daily);
 }
 function finishTrail(){
   arrive();
@@ -559,7 +561,7 @@ function finishTrail(){
     badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
     lead: `${TRAIL_D} m geschafft · Trail-Ziel ${trailWins}`,
     chips: [['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
-    subs: [`gesamt ${saved} Punkte`, wishLine()],
+    subs: [`gesamt ${saved} Punkte`, ...trickLines(), wishLine()],
     tip: FACTS[(trailWins+wins)%FACTS.length]}));
-  $('touch').textContent = 'Nochmal'; $('resume').classList.remove('show');
+  $('touch').textContent = 'Nochmal'; moreRides(false,false);
 }

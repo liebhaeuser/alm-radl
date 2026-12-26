@@ -30,7 +30,7 @@ Kurz vor der Rampenkante nach oben wischen (oder tippen), sonst gibt es nur eine
 ## Gegeneinander
 - **Reihum auf einem Handy:** 2 bis 6 Personen fahren nacheinander dieselben 300 m, jeder gegen den Geist des Schnellsten. 3 Runden, Punkte 3/2/1.
 - **Herausfordern per Link:** 600 m fahren und den Link schicken. Der andere fährt dieselbe Strecke gegen den Geist, ohne Verbindung zueinander. Beide brauchen dieselbe Spielversion.
-- **Vorsprung:** Wer verliert, startet beim nächsten Mal 0,5 s früher (höchstens 3 s, abschaltbar).
+- **Vorsprung:** Wer verliert, startet beim nächsten Mal 0,5 s früher (höchstens 3 s, abschaltbar). Beim Reihum merkt sich das Handy den Vorsprung je Name.
 - **Zwei Handys gleichzeitig:**
 1. Auf einem Handy „Gegeneinander“ > „Zwei Handys gleichzeitig“ > „Rennen eröffnen“.
 2. Mit dem zweiten Handy den QR-Code scannen oder dort „Zwei Handys gleichzeitig“ wählen und den Code eingeben.
@@ -54,8 +54,11 @@ Jede Fahrt würfelt neu aus, welche Tiere, Fahrzeuge, Leute und Hindernisse übe
 ## Levels
 Im Menü wählt man „Alm“ (Wiesenweg) oder „Trail“. Der Trail ist ein Waldweg mit engeren Kurven, ohne Ducken und mit mehr Sprüngen (Wurzeln, Felsen, Rampen, Gräben, Holzstamm über einem Bach). Jedes Level hat seine eigene Bestweite.
 
+## Pannenhilfe
+Auf Stufe 1 bis 3 endet eine Fahrt nie: Beim letzten Herz wird das Rad geflickt. Ab Stufe 4 gibt es das auf Wunsch: Nach einem Sturz steht auf der Karte „Mit Pannenhilfe nochmal“. Sie gilt für eine Fahrt. Die Bestzeit zählt nur ohne Hilfe, die nächste Stufe gibt es bei höchstens einer Panne.
+
 ## Tricks freischalten
-Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesammelt) nach und nach frei: Wheelie 100, Freihändig 500, Drehung 1200, Salto 2500, Rückwärtssalto 5000. Die Erklärung steht auf `tricks.html` (aus dem Menü verlinkt).
+Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesammelt) nach und nach frei, höchstens einer je Fahrt: Wheelie 100, Freihändig 500, Drehung 1200, Salto 2500, Rückwärtssalto 5000. Die Erklärung steht auf `tricks.html` (aus dem Menü verlinkt).
 
 ## Wetter, Kühe und Wild
 - Kühe haben verschiedene Felle (gefleckt, Tiroler Grauvieh, braun, Pinzgauer). Der Bulle schnaubt manchmal Dampf aus den Nüstern.
@@ -77,7 +80,7 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 3. Die angezeigte HTTPS-Adresse am Handy öffnen.
 
 ### Streckentest
-Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen, ob Ziel und Sturz den Fortschritt richtig speichern, und ob Schild, Panne, Pakete, Verbindungsaufbau und -abbruch im Rennen, Tagesserie, Fahrtabbruch, Reihum-Wertung und Auflösungs-Anpassung stimmen. Nach Aenderungen an `rules.js`, `life.js`, `play.js`, `net.js` oder `duel.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
+Prueft, ob Rennen und Tagesfahrt fuer alle dieselbe Strecke liefern, ob Herausforderungs-Links sich wieder lesen lassen, ob Ziel und Sturz den Fortschritt richtig speichern, und ob Schild, Panne, Pakete, Verbindungsaufbau und -abbruch im Rennen, Tagesserie, Fahrtabbruch, Pannenhilfe, Trick-Freischaltung, Vorsprung je Name, Reihum-Wertung und Auflösungs-Anpassung stimmen. Nach Aenderungen an `rules.js`, `life.js`, `play.js`, `net.js` oder `duel.js` ausfuehren: im Projektordner `python3 -m http.server`, dann `http://localhost:8000/test/strecke.html` oeffnen. Oben muss "OK: alle Strecken gleich" stehen (dauert ein paar Minuten).
 
 ### Leistung messen
 Die Adresse mit `?perf` öffnen (`…/alm-radl/?perf`): unten links zeigt ein kleines Feld Bilder pro Sekunde, Frame-Zeit, aktive Meshes, Dreiecke und die Render-Auflösung. Damit lässt sich auf dem Handy vorher/nachher vergleichen.

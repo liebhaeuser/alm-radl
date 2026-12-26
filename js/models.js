@@ -95,12 +95,12 @@ const cargo = new THREE.Group(); bike.add(cargo);
 part(cargo,boxG,0x4a4a4a,0.34,0.03,0.38,0,0.93,0.68,false);
 const crate = (g,sc=1)=>{ part(g,boxG,0xb98a52,0.15*sc,0.15*sc,0.15*sc,0,0,0,false); part(g,boxG,0x8b6234,0.16*sc,0.03*sc,0.16*sc,0,0.05*sc,0,false); part(g,boxG,0xf3efe4,0.06*sc,0.06*sc,0.152*sc,0,0,0,false); };
 const crates = [[-0.09,1.03,0.7],[0.09,1.03,0.7],[0,1.18,0.7]].map(([cx,cy,cz])=>{ const g = new THREE.Group(); g.position.set(cx,cy,cz); cargo.add(g); crate(g,1.5); return g; });
-const flying = []; let cargoN = 3, pkMax = 3, pkDel = 0, pkWob = false, pkLost = 0, pkFall = null, pkWobT = 0, nextCarpet = 0, carpetId = 0, lastJoltId = 0;
+const flying = []; let cargoN = 3, pkMax = 3, pkDel = 0, pkWob = false, pkLost = 0, pkFall = null, pkWobT = 0, nextCarpet = 0, rootSigns = 0, carpetId = 0, lastJoltId = 0;
 // Parcels (test-pakete): only falls cost hearts, only root carpets cost parcels. Delivered at the huts at 500 and 1500 m and in the village.
 const PK_STATIONS = [500,1500,2000], PK_CARPETS = [220,420,700,1250,1650,1880], pkCarpets = [];
 const pkMark = new THREE.Group(); part(pkMark,boxG,0xf5d20c,1.3,0.03,1.3,0,0.04,0,false); scene.add(pkMark); pkMark.visible = false;
 function cargoReset(){
-  pkMax = PK_STATIONS.filter(d=>d>startAt).length; cargoN = pkMax; pkDel = pkLost = 0; pkWob = false; pkWobT = 0; lastJoltId = 0; pkCarpets.length = 0;
+  pkMax = PK_STATIONS.filter(d=>d>startAt).length; cargoN = pkMax; pkDel = pkLost = 0; pkWob = false; pkWobT = 0; lastJoltId = rootSigns = 0; pkCarpets.length = 0;
   if(pkFall){ scene.remove(pkFall.m); pkFall = null; } pkMark.visible = false;
   nextCarpet = PK_CARPETS.findIndex(d=>d>startAt+40); if(nextCarpet<0) nextCarpet = PK_CARPETS.length;
   crates.forEach((c,i)=>{ c.visible = i<cargoN; c.rotation.z = 0; });
@@ -138,7 +138,8 @@ function cargoTick(dt){
     f.m.position.x += f.vx*dt; f.m.position.y = Math.max(0.08,f.m.position.y+f.vy*dt); f.m.position.z += f.vz*dt; f.m.rotation.x += f.sp*dt; f.m.rotation.z += f.sp*0.6*dt;
     if(f.life<=0){ scene.remove(f.m); flying.splice(i,1); }
   }
-  if(state==='run' && on) for(const c of pkCarpets) if(!c.warned && c.t.g.position.z>-speed*1.6){ c.warned = true; if(cargoN>0){ pop('🌳 Wurzeln! ⬆ oder ausweichen',1100); SFX.clack(); } }
+  if(state==='run' && on) for(const c of pkCarpets)   // sign for the first two carpets of a ride (stage 1: all), after that only sound and HUD row
+     if(!c.warned && c.t.g.position.z>-speed*1.6){ c.warned = true; if(cargoN>0){ if(tierK()===0 || rootSigns++<2) pop('🌳 Wurzeln! ⬆ oder ausweichen',1100); else { pulseTxt = '🌳 Wurzeln!'; pulseEnd = time+1.6; } SFX.clack(); } }
   const f = pkFall; if(!f) return;
   if(state!=='run'){ return; }
   if(!f.landed){

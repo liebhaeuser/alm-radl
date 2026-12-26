@@ -31,7 +31,7 @@ function localFinish(){
   screenText('Im Ziel!',''); net.done(run);
 }
 function card(title,html,button,act){
-  $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; $('resume').classList.remove('show');
+  $('menu').classList.remove('over','win','lose','pausing'); $('menubtn').hidden = true; moreRides(false,false);
   screenText(title,''); $('text').innerHTML = html; note(''); labels(button); view('card'); goAct = act; backReset();
 }
 const newSeed = () => Math.floor(Math.random()*1e9);
@@ -61,7 +61,17 @@ function players(){
   note(''); namesDraw(); labels('Los geht’s'); view('players');
   goAct = ()=>{ writeStore('almradl-names',JSON.stringify(names)); roundNew(names.map((t,i)=>t.trim() || 'Spieler '+(i+1))); };
 }
-function roundNew(list,lead){ round = {names:list,pts:list.map(()=>0),lead:lead || list.map(()=>0),leg:0}; roundLeg(); }
+// The head start is remembered for each name, so a family does not begin at zero every evening. Players without a name are not remembered.
+const leadKey = nm => /^Spieler \d$/.test(nm) ? '' : nm.toLowerCase();
+function leadsLoad(list){
+  const m = readJSON('almradl-leads',{}), l = list.map(nm=>clamp(Number(leadKey(nm) && Object.hasOwn(m,leadKey(nm)) && m[leadKey(nm)])||0,0,3)), low = Math.min(...l);
+  return l.map(v=>v-low);   // a head start that everybody has is none
+}
+function leadsSave(r){
+  const m = readJSON('almradl-leads',{}); r.names.forEach((nm,i)=>{ const k = leadKey(nm); if(k){ delete m[k]; m[k] = r.lead[i]; } });
+  writeStore('almradl-leads',JSON.stringify(Object.fromEntries(Object.entries(m).slice(-30))));
+}
+function roundNew(list,lead){ round = {names:list,pts:list.map(()=>0),lead:lead || leadsLoad(list),leg:0}; roundLeg(); }
 function roundLeg(){
   const n = round.names.length;
   round.seed = newSeed(); round.runs = []; round.order = round.names.map((_,i)=>(i+round.leg)%n);   // another player starts every time, because the later ones have seen the course
@@ -77,7 +87,7 @@ function roundPass(before){
 function roundEnd(){
   const r = round, runs = r.runs.slice().sort((a,b)=>a.total-b.total);
   runs.forEach((q,k)=>{ q.p = [3,2,1][k]||1; r.pts[q.i] += q.p; });
-  if(leadOn()){ r.lead[runs[0].i] = Math.max(0,r.lead[runs[0].i]-0.5); { const l = runs[runs.length-1].i; r.lead[l] = Math.min(3,r.lead[l]+0.5); } }   // the last one starts half a second earlier next time
+  if(leadOn()){ r.lead[runs[0].i] = Math.max(0,r.lead[runs[0].i]-0.5); { const l = runs[runs.length-1].i; r.lead[l] = Math.min(3,r.lead[l]+0.5); } leadsSave(r); }   // the last one starts half a second earlier next time
   r.leg++;
   const end = r.leg>=ROUND_LEGS, top = Math.max(...r.pts), winners = r.names.filter((_,i)=>r.pts[i]===top);
   const rows = (end ? runs.slice().sort((a,b)=>r.pts[b.i]-r.pts[a.i]) : runs).map((q,k)=>`<tr><td>${k+1}.</td><td>${esc(q.name)}</td><td>${seconds(q.total)}</td><td>+${q.p}</td><td><b>${r.pts[q.i]}</b></td></tr>`).join('');
