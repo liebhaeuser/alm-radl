@@ -4,7 +4,7 @@
 // Tricks are unlocked step by step with lifetime points (metres, apples and trick points of all runs)
 let saved = Number(readStore('almradl-pts')) || 0;
 const TRICKS = [['wheelie','Wheelie',100],['frei','Freihändig',500],['spin','Drehung',1200],['salto','Salto',2500],['back','Rückwärtssalto',5000]];
-const TRICKHOW = {wheelie:'Zweimal schnell hoch wischen',frei:'Im Rampensprung runter wischen',spin:'In der Luft seitlich wischen',salto:'Im Rampensprung hoch wischen',back:'Nach Freihändig zweimal runter wischen'};
+const TRICKHOW = {wheelie:'Zweimal schnell hoch wischen',frei:'Im hohen Sprung runter wischen',spin:'Im hohen Sprung seitlich wischen',salto:'Im hohen Sprung hoch wischen',back:'Nach Freihändig zweimal runter wischen'};
 let serie = 0, applePts = 0, hurtN = 0, startAt = 0, pendingStart = 0, daily = false, variant = '', sprintOn = false;
 variant = readStore('almradl-variant')||''; if(variant!=='daily' && variant!=='short') variant = '';
 const MAXTIER = 9, TRAIL_D = 1500;
@@ -429,7 +429,14 @@ function addLogBridge(z){
   const th = add('logbridge',0,z,0,0); th.len = LOGLEN; skip = 1;
   for(const d of [2.5,6,9.5]) add('apple',0,z-d,LOGH+0.9);   // apples above the log
 }
+function addWatcher(z){   // now and then somebody watches a jump from behind the fence (solo rides only: random, so not part of a shared course)
+  if(sameCourse() || trailLevel || Math.random()>0.45) return;
+  const sd = Math.random()<0.5 ? -1 : 1, kind = gate('hiker') && Math.random()<0.65 ? (gate('hunter') && Math.random()<0.25 ? 'hunter' : 'hiker') : 'cow';
+  if(!zoneOk(kind,curAt*0.6)) return;
+  const t = add(kind,sd*(5.2+Math.random()*0.4),z-15-speed*0.9); t.amb = true; t.g.rotation.y = sd>0 ? Math.PI : 0;   // everybody faces the path; far enough ahead to stay in the picture during the jump
+}
 function addRamp(z,lx,at){
+  addWatcher(z);
   const ramp = add('ramp',lx,z,0,descending() ? [1,2,3,0][[1,3,0,2].indexOf(secAt(at*0.6))] : 0); skip = 2;
   // Äpfel entlang der Flugbahn
   const rampApples = [0.25,0.52,0.8].map(t=>Object.assign(add('apple',lx,z-1-(sameCourse() ? coursePace(at) : speed)*t,1.5+12*t-11*t*t),{ramp,at:t}));

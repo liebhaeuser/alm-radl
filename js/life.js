@@ -40,7 +40,10 @@ function eagleTick(dt){
   eagleLast = {x:eagle.position.x,z:eagle.position.z}; eagle.rotation.y = eagleYaw;
   eagleT += dt; if(eagleT>3) bookAdd(['f_adler']);
 }
-function addSeesaw(z,lx){ const th = add('seesaw',lx,z); th.plank.rotation.x = SW_PHI; }   // the end facing the rider starts low
+function addSeesaw(z,lx){   // apples along the jump off the tipping plank; the next row stays free for the landing
+  const th = add('seesaw',lx,z); th.plank.rotation.x = SW_PHI; skip = 1; addWatcher(z);
+  for(const t of [0.25,0.5,0.75]) Object.assign(add('apple',lx,z-1-(sameCourse() ? coursePace(curAt) : speed)*t,SW_H+0.9+11*t-11*t*t),{ramp:th,at:t});
+}   // the end facing the rider starts low
 function addFlock(z,lx,dist){   // ein Hahn mit drei bis sieben Hühnern; später laufen sie auch auf dem Weg
   const roam = dist>100 && rnd()<0.4, v = (rnd()<0.5 ? -1 : 1)*(1+rnd()*0.8), n = 3+Math.floor(rnd()*5);   // 3 to 7 hens
   const layAt = !roam && rnd()<0.4 ? 1+Math.floor(rnd()*n) : 0;   // now and then one single hen of the flock lays an egg
@@ -175,7 +178,7 @@ function reset(seed){
   pumpK = pumpHints = 0;
   floorY = deckEnd = hints = camLift = wheelie = nose = steerYaw = leanS = 0; lastJump = -9;
   points = held = spread = 0; big = didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; flip = free = -1;
-  trickNew = -1; helpRide = helpNext && descending() && !daily; helpNext = false;
+  trickNew = -1; tricked = new Set(); helpRide = helpNext && descending() && !daily; helpNext = false;
   for(const m of movers) altDecor(m);
   cargoReset(); runStarted = resuming = false; hutTaken = [false,false,false];
   if(startAt){ s = startAt/0.6; dist = startAt; nextAt = s+60; nextRain += startAt; nextFog += startAt; HUT_D.forEach((d,i)=>{ if(d<=startAt) hutTaken[i] = true; }); }

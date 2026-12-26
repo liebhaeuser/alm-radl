@@ -817,6 +817,7 @@ let helps = 0;   // breakdowns repaired in this ride (stages 1-3)
 let loseStreak = +readStore('almradl-lose')||0, helpOn = false, graceUsed = false;
 let ditchHints = +readStore('almradl-ditchhint')||0;
 let duckHints = +readStore('almradl-duckhint')||0;
+let seeHints = +readStore('almradl-seehint')||0, tricked = new Set();   // hint at the seesaw; tricks already done in this ride
 let wasNarrow = false, wheelie = 0, lastJump = -9, nose = 0, steerYaw = 0, leanS = 0, floorY = 0, deckEnd = 0, deckLane = 0, hints = 0, camLift = 0;
 let s = 0, nextAt = 0, trackRnd, groundRnd, cadence = 0, count = 0, time = 0, shake = 0, rnd, things, dist, apples, lives, speed, x, y, vy, safe, stumble = 0, duck, skip, steer = 0;
 let state = 'menu', best = 0;

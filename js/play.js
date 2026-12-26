@@ -12,19 +12,43 @@ function rampAhead(){
 }
 let sloppy = false, trickSum = 0, trickAt = -9, landT = 0, wobT = 0;   // landing after a trick
 const trickReset = () => { big = true; didFlip = didFree = didSpin = false; comboN = 0; spinT = -1; };   // a new jump in which tricks count
-function leap(){ stopWheelie(true); SFX.jump(); vy = 12; duck = 0; trickReset(); }
+function leap(v = 12){ stopWheelie(true); SFX.jump(); vy = v; duck = 0; trickReset(); }
+// Seesaw: a swipe from 0.4 s before the plank tips until the bike has left it turns the ride over into a small trick jump
+function seesawAhead(){
+  if(floorY>=1 || y>1) return null;
+  return things.find(t=>t.kind==='seesaw' && !t.launched && Math.abs(t.g.position.x-x)<0.8 && -t.g.position.z/speed<0.4 && t.g.position.z<SW_L/2+speed*0.08);
+}
+function seesawLeap(t){ t.launched = t.boost = true; y = Math.max(y,SW_H); leap(11); dustAt(x,y,6,0.6); }
+// What a finished trick is worth: double the first time in a ride, and double with somebody watching (both: three times)
+const FANS = new Set(['hiker','hikerdog','hunter','cow','bull']);
+const fanNear = (from,to) => things.find(t=>FANS.has(t.kind) && !t.cheered && t.g.position.z>from && t.g.position.z<to && Math.abs(t.g.position.x-x)<8);
+function trickWorth(key,n){
+  if(net.race) return [n,''];
+  const first = !tricked.has(key), fan = fanNear(-26,6); tricked.add(key);
+  if(fan){ fan.cheered = true; if(fan.kind==='cow' || fan.kind==='bull') SFX.moo(fan.kind==='bull'); else { fan.wave = 1.6; fan.waved = true; tone(659,0.1,{type:'triangle',vol:0.05}); tone(880,0.16,{type:'triangle',vol:0.05,delay:0.1}); } }
+  return [n*(1+first+!!fan),(fan ? (fan.kind==='cow' || fan.kind==='bull' ? ' · Muh!' : ' · Grüß Gott!') : '')+(first ? ' · zum ersten Mal' : '')];
+}
+function waveTick(t,dt){   // people greet as soon as a trick starts in front of them
+  if(!t.wave && !t.waved && !net.race && (wheelie || highUp()) && t.g.position.z>-45 && t.g.position.z<2) t.wave = 1.6;
+  if(!t.wave) return;
+  t.waved = true; t.wave = Math.max(0,t.wave-dt);
+  t.limbs.filter(l=>l.position.y>1.2).forEach((l,i)=>{ l.rotation.z = t.wave ? 1.9+0.35*Math.sin(time*14+i*2) : 0; l.rotation.x = t.wave ? (i ? 0.7 : -0.7) : 0; l.scale.setScalar(t.wave ? 1.5 : 1); });   // both arms up, a little longer so that it can be seen
+  t.figure.position.y = t.wave ? Math.abs(Math.sin(time*8))*0.14 : 0;
+}
 // Tricks: Wheelie zählt 6 Punkte pro Sekunde (höchstens 60) und wird erst beim sauberen Absetzen gutgeschrieben
 function stopWheelie(clean){
   if(!wheelie) return;
   const n = Math.min(60,Math.round(held*6)); wheelie = 0; held = 0;
   if(!n) return;
-  if(clean){ points += n; pop(`Wheelie +${n}`); SFX.trick(); } else { pop('Punkte weg'); SFX.lost(); }
+  if(clean){ const [v,note] = n<12 ? [n,''] : trickWorth('wheelie',n); points += v; pop(`Wheelie +${v}${note}`); SFX.trick(); } else { pop('Punkte weg'); SFX.lost(); }
 }
 const highUp = () => big && y>floorY+0.01;
 function jump(tap){   // tap: a tap only ever jumps, a wheelie needs two swipes
   if(state!=='run') return;
   const ramp = rampAhead();
   if(ramp){ ramp.boost = true; stopWheelie(true); if(ramp.used) leap(); return; }
+  const board = seesawAhead();
+  if(board){ board.boost = true; stopWheelie(true); if(board.tipT!==undefined) seesawLeap(board); return; }
   if(highUp()){ if(!didFlip && unlocked('salto')){ didFlip = true; flip = 0; flipDir = -1; } return; }   // Vorwärtssalto
   // ein laufendes Wheelie endet mit dem nächsten Wisch; am Boden springt man dabei gleich
   if(wheelie){ stopWheelie(true); lastJump = -9; if(canJump()){ vy = jv(); duck = 0; lastJump = time; } return; }
@@ -235,7 +259,7 @@ function groundTick(dt){
     if(Math.abs(p.x-x)<0.95 && Math.abs(p.z)<SW_L/2){
       if(y<0.6 && Math.abs(p.x-x)<0.8) t.rode = true;
       const a = SW_L/2-p.z, half = SW_L/2;   // a runs from SW_L (rider reaches the plank) down to 0
-      if(a<=half && t.tipT===undefined){ t.tipT = 0; SFX.land(); dustAt(x,0,5,0.6); shake = Math.max(shake,0.15); }
+      if(a<=half && t.tipT===undefined){ t.tipT = 0; t.used = true; if(t.boost && y<SW_H+0.5) seesawLeap(t); SFX.land(); dustAt(x,0,5,0.6); shake = Math.max(shake,0.15); }
       bump = Math.max(bump,a<half ? SW_H*a/half : SW_H*(1-(a-half)/half));
     }
   }
@@ -285,12 +309,12 @@ function trickTick(dt,below){
   }
   landT = Math.max(0,landT-dt); wobT = Math.max(0,wobT-dt);
   if(flip<0 && free<0 && spinT<0 && !big) sloppy = false;
-  const trickPay = (n,label)=>{ const v = sloppy ? n/2 : n; points += v; trickSum += sloppy ? 0 : v; trickAt = time; pop(label+' +'+v+(sloppy ? ' · wackelig' : '')); };
+  const trickPay = (key,n,label)=>{ const [v,note] = sloppy ? [n/2,' · wackelig'] : trickWorth(key,n); points += v; trickSum += sloppy ? 0 : v; trickAt = time; pop(label+' +'+v+note); };
   if(wheelie) held += dt;
   if(flip>=0 && (flip += dt*(big?1:2.5))>=0.65){ flip = -1;
-    SFX.trick(); if(flipDir>0) trickPay(150,'Rückwärtssalto'); else trickPay(100,'Salto'); trickDone(); }
-  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; trickPay(50,'Freihändig'); SFX.trick(); trickDone(); }
-  if(spinT>=0 && (spinT += dt*(big?1:2.5))>=0.7){ spinT = -1; trickPay(80,'Drehung'); SFX.trick(); trickDone(); }
+    SFX.trick(); if(flipDir>0) trickPay('back',150,'Rückwärtssalto'); else trickPay('salto',100,'Salto'); trickDone(); }
+  if(free>=0 && (free += dt*(big?1:2.5))>=0.7){ free = -1; trickPay('frei',50,'Freihändig'); SFX.trick(); trickDone(); }
+  if(spinT>=0 && (spinT += dt*(big?1:2.5))>=0.7){ spinT = -1; trickPay('spin',80,'Drehung'); SFX.trick(); trickDone(); }
   if(below && y>0.5 && vy>0) vy = 0;   // unter dem Steg stößt man sich nicht durch die Bretter
   safe = Math.max(0,safe-dt); stumble = Math.max(0,stumble-dt);
   if(y<=floorY+0.001) lastGround = time;
@@ -426,6 +450,8 @@ function actTick(t,p,dt){
       if(k>=1.1 && !t.laid){ t.laid = true; add('egg',p.x+0.1,p.z); } }
   }
   if(t.kind==='egg' && !t.broke && crossed(p,0.4,speed*dt) && Math.abs(p.x-x)<0.4 && y<0.25){ t.broke = true; t.g.scale.set(1.6,0.2,1.6); dustAt(p.x,0,3,0.3); tone(300,0.07,{to:180,type:'triangle',vol:0.05}); }
+  if(t.kind==='hiker' || t.kind==='hikerdog' || t.kind==='hunter') waveTick(t,dt);
+  if(t.kind==='seesaw' && !t.told && seeHints<3 && p.z>-speed*1.3 && p.z<-speed*0.4 && Math.abs(p.x-x)<0.8){ t.told = true; seeHints++; writeStore('almradl-seehint',seeHints); pop('⬆ Wippe kippt: hoch wischen',1500); }
   if(t.kind==='rooster' && !t.crowed && p.z>-16){ t.crowed = true; if(Math.random()<0.6) SFX.crow(); }
   if((t.kind==='cow'||t.kind==='bull') && !t.mooed && p.z>-14){ t.mooed = true; if(Math.random()<0.5) SFX.moo(t.kind==='bull'); }
 }

@@ -56,6 +56,14 @@ const INSIDE = `(()=>{
         return got!=='1.5,0' ? 'Vorsprung je Name: '+got : got2!=='0,2,0' ? 'Vorsprung mit neuem Namen: '+got2 : '';
       } finally{ P.getItem = g0; P.setItem = s0; window.pop = pop0; performance.now = now0; helpNext = helpRide = false; saved = tier = trickN = 0; state = 'menu'; }
     },
+    tricks(){   // jump off the seesaw, double points for the first time and for somebody watching
+      const calm = () => { net = {}; level = 0; variant = ''; saved = 0; trickN = 5; tier = 0; reset(1); state = 'run'; for(const t of things) scene.remove(t.g); things = []; safe = 9; speed = 15; nextAt = 1e9; };
+      const board = swipe => { calm(); addSeesaw(-4,0); let top = 0; for(let i=0;i<90;i++){ if(swipe && i===3) jump(); update(1/60); top = Math.max(top,y); } return top; };
+      if(board(false)>0.7) return 'Wippe wirft ohne Wisch ab'; if(board(true)<2.5) return 'Wippe wirft nicht ab';
+      const salto = watcher => { points = 0; if(watcher){ const t = add(watcher,2.5,-6); t.amb = true; } y = 0.1; leap(); jump(); for(let i=0;i<42;i++) update(1/60); const n = points; for(let i=0;i<60;i++) update(1/60); for(const t of things) scene.remove(t.g); things = []; return n; };
+      calm(); const got = [salto(''),salto(''),salto('hiker')]; tricked = new Set(); got.push(salto('cow')); state = 'menu'; trickN = 0;
+      return got.join()==='200,100,200,300' ? '' : 'Trickpunkte: '+got;
+    },
     streak(){   // daily streak over the turn of the year; ending a ride from the pause menu keeps record and streak
       const P = Storage.prototype, g0 = P.getItem, s0 = P.setItem, mem = {}; P.getItem = k=>mem[k]??null; P.setItem = (k,v)=>{ mem[k] = String(v); };
       const quit = d => { reset(); state = 'run'; dist = d; pause(); $('menubtn').click(); $('menubtn').click(); };
@@ -98,7 +106,7 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   await Promise.all([...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css))"/g)].map(m=>fetch('../'+m[1],{cache:'reload'})));
   const f = document.getElementById('f'); await new Promise(r=>{ f.onload = r; f.src = '../index.html'; }); await wait(1500);
   const T = f.contentWindow.eval(INSIDE); let bad = 0;
-  for(const [check,name] of [['link','Herausforderungs-Link'],['progress','Fortschritt'],['rules','Regeln'],['extras','Pannenhilfe, Tricks, Vorsprung, Schilder'],['streak','Tagesserie und Fahrtabbruch'],['connect','Verbindungsaufbau']]){ const err = await T[check](); if(err) bad++; const li = document.createElement('li'); li.className = err ? 'bad' : 'ok'; li.textContent = name+': '+(err||'in Ordnung'); document.getElementById('out').append(li); }
+  for(const [check,name] of [['link','Herausforderungs-Link'],['progress','Fortschritt'],['rules','Regeln'],['extras','Pannenhilfe, Tricks, Vorsprung, Schilder'],['tricks','Wippe und Trickpunkte'],['streak','Tagesserie und Fahrtabbruch'],['connect','Verbindungsaufbau']]){ const err = await T[check](); if(err) bad++; const li = document.createElement('li'); li.className = err ? 'bad' : 'ok'; li.textContent = name+': '+(err||'in Ordnung'); document.getElementById('out').append(li); }
   for(const [kind,name,n] of [['race','Rennen',20],['daily','Tagesfahrt',6]]) for(const [label,o] of B){
     let diff = 0, first = '';
     for(let i=1;i<=n;i++){ const a = T[kind](i,A), b = T[kind](i,o); let k = 0; while(k<a.length && a[k]===b[k]) k++; if(k<a.length || a.length!==b.length || !a.length){ diff++; first ||= ` – erste Abweichung (Strecke ${i}): ${a[k]} / ${b[k]}`; } await wait(0); }

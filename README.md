@@ -21,6 +21,8 @@ Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahr
 - Im hohen Rampensprung nach oben wischen: Salto vorwärts (+100)
 - Im hohen Rampensprung nach unten wischen: freihändig (+50)
 - Im hohen Rampensprung zweimal nach unten wischen: Rückwärtssalto (+150)
+- Hohe Sprünge gibt es von Rampe, Holzsteg, Milchlaster und Wippe (hoch wischen, wenn das Brett kippt)
+- Jeder Trick zählt beim ersten Mal in einer Fahrt doppelt. Neben Wanderer, Jäger oder Kuh zählt er auch doppelt, die Wanderer winken; beides zusammen dreifach
 
 Fertig vor dem Aufsetzen = saubere Landung (+25 % Punkte, 0,8 s lang 15 % mehr Tempo), sonst wackelig (halbe Punkte). In Rennen sind alle Tricks frei; dort zählt nur das Tempo der sauberen Landung.
 
