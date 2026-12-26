@@ -46,7 +46,7 @@ const zoneFlora = n => {
 };
 let bookSeen = new Set(readList('almradl-book')), eagleT = 0;
 function bookDone(){ return BOOK.filter(b=>b.id.startsWith('f_') ? (bookStars()[b.id]||0)>=3 : bookSeen.has(b.id)).length; }
-function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.innerHTML = '📖 Sammelbuch ('+bookDone()+'/'+BOOK.length+')'+(bookNew.size ? ' <i class="dot"></i>' : ''); }
+function bookBtn(){ const b = document.getElementById('bookbtn'); if(b) b.innerHTML = '📖 Sammelbuch<span class="cnt"> ('+bookDone()+'/'+BOOK.length+')</span>'+(bookNew.size ? ' <i class="dot"></i>' : ''); }
 let starsMem = null;
 function bookStars(){   // cached in memory (works without localStorage); values clamped to 0..3
   if(!starsMem){ starsMem = readJSON('almradl-stars',{});

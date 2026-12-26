@@ -40,7 +40,7 @@ const storedPts = () => Math.max(saved,Number(readStore('almradl-pts'))||0);   /
 function bank(){ saveM(); saved = storedPts()+runPoints(); writeStore('almradl-pts',saved); }
 function trickLines(){   // result card: the trick of this ride and the next one
   const n = TRICKS[trickNew], t = TRICKS[trickN];
-  return [n ? `🎉 Neuer Trick: ${n[1]} – ${TRICKHOW[n[0]]}` : '', t ? `Nächster Trick: ${t[1]} ${saved>=t[2] ? 'auf der nächsten Fahrt' : `ab ${t[2]} Punkten`}.` : ''];
+  return [n ? `Neuer Trick: ${n[1]} – ${TRICKHOW[n[0]]}` : '', t ? `Nächster Trick: ${t[1]} ${saved>=t[2] ? 'auf der nächsten Fahrt' : `ab ${t[2]} Punkten`}.` : ''];
 }
 // Zufall mit Startwert: später bekommen beide Handys dieselbe Strecke
 const seeded = a => () => { a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a);
