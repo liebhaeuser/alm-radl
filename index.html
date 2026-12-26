@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="rain"></canvas><div id="hud"><div id="hudrow"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><div id="trick"></div><span class="btns"><button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button> <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div><div id="pw"></div></div>
+<canvas id="rain"></canvas><div id="hud"><div id="hudrow"><span id="score">0 m · 🍎 0</span><span id="lives">❤❤❤</span><span class="btns"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button></span></div><div id="pw"></div></div>
 <div id="flash"></div><div id="big" role="status" aria-live="polite"></div>
 <div id="book" hidden><div id="bookin"><div id="bookhead"><h2>📖 Sammelbuch</h2><button id="bookx" class="plain">✕ Schließen</button></div><p id="bookcnt"></p><p style="font-size:15px;margin:0 0 6px;line-height:1.4"><b>So füllst du das Buch:</b> Tiere oder Pflanzen erst sehen – dann liegen Marken mit ihrem Bild auf dem Weg. Sammle 3 Marken, und der Eintrag füllt sich. Mit jeder geschafften Fahrt wachsen mehr Arten.</p><p style="font-size:14px;margin:0 0 8px">🌼 Viele Alpenblumen sind geschützt – nur anschauen und fotografieren!</p><div id="booklist"></div></div></div>
 <div id="splash" hidden><div class="sp-top"><div class="sgw a"><h1 class="sg"><span>Alm-X-Press</span></h1></div><div class="sgw b"><p class="sg wd"><span><b class="r"><i class="dt red"></i>Mit dem Rad von der Alm ins Tal</b><b class="r s"><i class="dt"></i>2600 m → 700 m<em>3 Pakete</em></b></span></p></div></div><div class="sp-bot"><button id="sgo">Los geht’s</button><i class="wm" aria-hidden="true"></i></div></div>
@@ -48,6 +48,7 @@
   <div id="missions"></div>
   <a id="tricks" href="tricks.html" target="_blank" rel="noopener">Tricks und Freischaltung</a>
   <button id="bookbtn">📖 Sammelbuch</button>
+  <button id="mute" aria-label="Ton"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
   <button id="parentbtn" class="plain" aria-label="Einstellungen">⚙</button>
   <small class="appver"></small>
   <pre id="log" hidden></pre>

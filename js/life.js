@@ -182,6 +182,16 @@ function reset(seed){
   fill();
   hud();
 }
+// Elevation profile of the descent in the ride display. The shape is drawn (the game itself goes down evenly), 112 x 38 units for DESC metres.
+const PROF = [[0,3],[4,1.5],[8,5],[12,6],[16,10.5],[20,11.5],[24,15],[29,15],[32,16],[36,13.5],[41,17],[45,19.5],[50,19.5],[54,22],[60,22],[63,23],[67,20.5],[71,23.5],[76,27],[80,27.5],[83,29.5],[88,29.5],[92,30],[96,28.5],[101,31],[106,32],[112,32]];
+const profY = px => { const i = Math.max(1,PROF.findIndex(p=>p[0]>=px)), [a,b] = PROF[i-1], [c,d] = PROF[i]; return b+(d-b)*(px-a)/(c-a); };
+const PROFILE = (()=>{ const d = 'M'+PROF.map(p=>p.join(' ')).join('L')+'L112 38H0Z';
+  return `<svg class="prof" viewBox="0 0 112 38" role="img" aria-label="Höhenprofil"><defs><clipPath id="ridden"><rect id="prof-r" width="0" height="38"/></clipPath></defs><path class="ahead" d="${d}"/><path class="done" clip-path="url(#ridden)" d="${d}"/>`
+    +HUT_D.map(h=>`<circle class="hut" cx="${h/DESC*112}" cy="${profY(h/DESC*112)}" r="3.4"/>`).join('')+`<path class="village" d="M103 32v-7l4.500-5 4.500 5v7z"/><circle id="prof-me" r="6"/></svg>`; })();
+function profileTick(){
+  const px = Math.round(Math.min(1,dist/DESC)*224)/2, me = $('prof-me'); if(me.px===px) return;   // half a unit is one step on the screen
+  me.px = px; me.setAttribute('cx',px); me.setAttribute('cy',profY(px)); $('prof-r').setAttribute('width',px);
+}
 const hudC = {};
 const ICO = {'📦':['box-seam-fill','#b07a45'],'❤':['heart-fill',null],'⭐':['star-fill','#f2b705'],'🔧':['wrench',null],'⬆':['arrow-up-circle-fill',null],'⬇':['arrow-down-circle-fill',null],'🏅':['award-fill','#e8a710'],'📖':['book-fill',null],'🔥':['fire','#f26b21'],'✕':['x-lg',null],'🌼':['flower1','#e8a710'],'☰':['list',null],'🛡':['shield-fill','#4fb8e8'],'📅':['calendar3',null],'⏱':['stopwatch-fill',null],'🏠':['house-fill',null],'⚙':['gear-fill',null],'🧲':['magnet-fill','#d62f2f'],'🦘':['chevron-double-up','#f2c53d'],'💨':['wind','#8fd3f4'],'✅':['check-circle-fill','#3a9a4f'],'👀':['eye-fill',null],'⚠':['exclamation-triangle-fill','#e8a710'],'🎉':['stars','#f2b705'],'👆':['hand-index-thumb-fill',null],'🏁':['flag-fill',null],'🌟':['stars','#f2b705'],'🔊':['volume-up-fill',null],'🌳':['tree-fill','#3a8a4f'],'🍃':['leaf-fill','#3a9a4f'],'💡':['lightbulb-fill','#f2b705'],'🥛':['cup-straw',null],'📏':['rulers',null],'🏆':['trophy-fill','#e8a710'],'→':['arrow-right',null]};
 const ICORE = new RegExp('('+Object.keys(ICO).join('|')+')\\ufe0f?','g');   // Bootstrap Icons (MIT) instead of emoji: every text node that gets an emoji from the table is turned into an icon
@@ -198,19 +208,16 @@ new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='characterData') icoT
 function hudSet(id,prop,v){ if(hudC[id+prop]!==v){ hudC[id+prop] = v; $(id)[prop] = v; } }   // only touch the DOM when something changed
 function hud(){
   checkUnlock();
-  const running = wheelie ? Math.min(60,Math.round(held*6)) : 0;
-  const stg = descending() && !net.race ? (daily ? 'Tagesfahrt' : 'Stufe '+(tierK()+1)+(helpRide ? ' 🔧' : '')) : '';
-  hudSet('trick','textContent',[stg,(points || running) ? `${points}${running ? ` +${running}` : ''} Pkt` : ''].filter(Boolean).join(' · '));
-  hudSet('pw','innerHTML',(pulseTxt && time<pulseEnd ? `<span class="pls">${pulseTxt}</span>` : '')+(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(serieMult()>1 ? `<span>🔥 Serie ×${serieMult()}</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
+  hudSet('pw','innerHTML',(wheelie ? `<span>Wheelie +${Math.min(60,Math.round(held*6))}</span>` : '')+(pulseTxt && time<pulseEnd ? `<span class="pls">${pulseTxt}</span>` : '')+(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(serieMult()>1 ? `<span>🔥 Serie ×${serieMult()}</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
     hudSet('score','innerHTML',`${Math.min(FINISH,Math.floor(dist))} / ${FINISH} m · 🍎 ${apples}`);
     if(net.local) hudSet('lives','textContent',!net.replay ? net.who : ahead>0 ? `Geist ${ahead} m vorn` : `Du ${-ahead} m vorn`);
     else hudSet('lives','textContent',ahead>0 ? `Gegner ${ahead} m vorn` : `Du ${-ahead} m vorn`);
   } else {
-    if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
+    if(descending()) { hudSet('score','innerHTML',PROFILE); profileTick(); }
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<span class="d">❤</span>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'✅'.repeat(pkDel)+'📦'.repeat(cargoN)+'<span class="d">📦</span>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+'</b>' : ''));
+    hudSet('lives','innerHTML','<span class="hs">'+'❤'.repeat(Math.max(0,lives)) + '<span class="d">❤</span>'.repeat(Math.max(0,3-lives))+'</span>' + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'✅'.repeat(pkDel)+'📦'.repeat(cargoN)+'<span class="d">📦</span>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+`</b><span class="ap">🍎 ${apples}</span>` : ''));
   }
 }
 let popTimer = 0;

@@ -89,8 +89,8 @@ function resultHtml(o){
     +(o.goal ? `<div class="goal">${esc(o.goal)}</div>` : '')+(o.subs||[]).filter(Boolean).map(t=>`<div class="sub">${esc(t)}</div>`).join('')
     +(o.tip ? `<div class="tip">💡 ${esc(o.tip)}</div>` : '');
 }
-{ const hudEl = $('hud'), setB = ()=>document.documentElement.style.setProperty('--hudb',Math.round(hudEl.getBoundingClientRect().bottom)+'px');
-  if(window.ResizeObserver) new ResizeObserver(setB).observe(hudEl); addEventListener('resize',setB); setB(); }   // keeps messages below the HUD
+{ const hudEl = $('hud'), pwEl = $('pw'), setB = ()=>document.documentElement.style.setProperty('--hudb',Math.round((pwEl.childElementCount ? pwEl : hudEl).getBoundingClientRect().bottom)+'px');
+  if(window.ResizeObserver) { const ro = new ResizeObserver(setB); ro.observe(hudEl); ro.observe(pwEl); } addEventListener('resize',setB); setB(); }   // keeps messages below the HUD
 let holdMenu = false;   // after a solo finish the rider stays on screen for a few seconds before the summary card appears
 function showMenu(title,text,html){
   if(holdMenu){ holdMenu = false; const args = [title,text,html]; setTimeout(()=>{ if(state==='over') showMenu(...args); },3600); return; }
@@ -123,9 +123,9 @@ function moreRides(hut,help){ $('resume').classList.toggle('show',hut); $('withh
 setLevel(level); if(level===0) setVariant(variant); else setVariant('');
 $('bookbtn').onclick = ()=>{ bookRender(); $('book').hidden = false; $('book').scrollTop = 0; }; $('bookx').onclick = ()=>{ $('book').hidden = true; }; bookBtn();
 $('gfx').onclick = ()=>{ gfxMode = gfxMode===1 ? 0 : 1; writeStore('almx-gfx',gfxMode); applyGfx(); };
-$('parentbtn').onclick = ()=>{ $('vol').value = Math.round(volume*100); $('parent').hidden = false; };
+$('parentbtn').onclick = ()=>{ $('vol').value = muted ? 0 : Math.round(volume*100); $('parent').hidden = false; };
 $('px').onclick = ()=>{ $('parent').hidden = true; };
-$('vol').oninput = ()=>{ volume = $('vol').value/100; writeStore('almradl-vol',volume); if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
+$('vol').oninput = ()=>{ if(muted) setMute(false); volume = $('vol').value/100; writeStore('almradl-vol',volume); if(bus && audio) try{ bus.master.gain.setValueAtTime(masterGain(),audio.currentTime); }catch{} tone(660,0.08,{type:'triangle',vol:0.08}); };
 let resetArm = 0; $('resetall').onclick = ()=>{ if(!resetArm){ const b = $('resetall'); b.textContent = '⚠ Alles löschen? Nochmal tippen'; resetArm = setTimeout(()=>{ resetArm = 0; b.textContent = 'Fortschritt löschen'; },4000); return; } try{ Object.keys(localStorage).filter(k=>k.startsWith('almradl')).forEach(k=>localStorage.removeItem(k)); }catch{} location.reload(); };
 $('touch').onclick = ()=>start();
 function pause(){ if((!net.race || net.local) && (state==='run' || state==='count')){ $('big').textContent = ''; state='pause'; showMenu('Pause',''); labels('Weiter'); } }
