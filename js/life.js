@@ -183,7 +183,7 @@ function reset(seed){
   hud();
 }
 const hudC = {};
-const ICO = {'📦':['box-seam-fill','#b07a45'],'❤':['heart-fill',null],'⭐':['star-fill','#f2b705'],'⬆':['arrow-up-circle-fill',null],'⬇':['arrow-down-circle-fill',null],'🏅':['award-fill','#e8a710'],'📖':['book-fill',null],'🔥':['fire','#f26b21'],'✕':['x-lg',null],'🌼':['flower1','#e8a710'],'☰':['list',null],'🛡':['shield-fill','#4fb8e8'],'📅':['calendar3',null],'⏱':['stopwatch-fill',null],'🏠':['house-fill',null],'⚙':['gear-fill',null],'🧲':['magnet-fill','#d62f2f'],'🦘':['chevron-double-up','#f2c53d'],'💨':['wind','#8fd3f4'],'✅':['check-circle-fill','#3a9a4f'],'👀':['eye-fill',null],'⚠':['exclamation-triangle-fill','#e8a710'],'🎉':['stars','#f2b705'],'👆':['hand-index-thumb-fill',null],'🏁':['flag-fill',null],'🌟':['stars','#f2b705'],'🔊':['volume-up-fill',null],'🌳':['tree-fill','#3a8a4f'],'🍃':['leaf-fill','#3a9a4f'],'💡':['lightbulb-fill','#f2b705'],'🥛':['cup-straw',null],'📏':['rulers',null],'🏆':['trophy-fill','#e8a710'],'→':['arrow-right',null]};
+const ICO = {'📦':['box-seam-fill','#b07a45'],'❤':['heart-fill',null],'⭐':['star-fill','#f2b705'],'🔧':['wrench',null],'⬆':['arrow-up-circle-fill',null],'⬇':['arrow-down-circle-fill',null],'🏅':['award-fill','#e8a710'],'📖':['book-fill',null],'🔥':['fire','#f26b21'],'✕':['x-lg',null],'🌼':['flower1','#e8a710'],'☰':['list',null],'🛡':['shield-fill','#4fb8e8'],'📅':['calendar3',null],'⏱':['stopwatch-fill',null],'🏠':['house-fill',null],'⚙':['gear-fill',null],'🧲':['magnet-fill','#d62f2f'],'🦘':['chevron-double-up','#f2c53d'],'💨':['wind','#8fd3f4'],'✅':['check-circle-fill','#3a9a4f'],'👀':['eye-fill',null],'⚠':['exclamation-triangle-fill','#e8a710'],'🎉':['stars','#f2b705'],'👆':['hand-index-thumb-fill',null],'🏁':['flag-fill',null],'🌟':['stars','#f2b705'],'🔊':['volume-up-fill',null],'🌳':['tree-fill','#3a8a4f'],'🍃':['leaf-fill','#3a9a4f'],'💡':['lightbulb-fill','#f2b705'],'🥛':['cup-straw',null],'📏':['rulers',null],'🏆':['trophy-fill','#e8a710'],'→':['arrow-right',null]};
 const ICORE = new RegExp('('+Object.keys(ICO).join('|')+')\\ufe0f?','g');   // Bootstrap Icons (MIT) instead of emoji: every text node that gets an emoji from the table is turned into an icon
 function icoText(t){
   const re = ICORE; re.lastIndex = 0; if(!re.test(t.data)) return;
@@ -200,7 +200,7 @@ function hud(){
   checkUnlock();
   const running = wheelie ? Math.min(60,Math.round(held*6)) : 0;
   const stg = descending() && !net.race ? (daily ? 'Tagesfahrt' : 'Stufe '+(tierK()+1)+(helpRide ? ' 🔧' : '')) : '';
-  hudSet('trick','textContent',[stg,(points || running) ? `⭐ ${points}${running ? `  +${running}` : ''}` : ''].filter(Boolean).join(' · '));
+  hudSet('trick','textContent',[stg,(points || running) ? `${points}${running ? ` +${running}` : ''} Pkt` : ''].filter(Boolean).join(' · '));
   hudSet('pw','innerHTML',(pulseTxt && time<pulseEnd ? `<span class="pls">${pulseTxt}</span>` : '')+(boostT>0 ? `<span>💨 ${Math.ceil(boostT)} s · Äpfel ×2</span>` : '')+(magnetT>0 ? `<span>🧲 ${Math.ceil(magnetT)} s</span>` : '')+(shoesT>0 ? `<span>🦘 ${Math.ceil(shoesT)} s</span>` : '')+(shield>0 ? `<span>🛡 ${Math.ceil(shield)} s · ${shieldHits}×</span>` : '')+(serieMult()>1 ? `<span>🔥 Serie ×${serieMult()}</span>` : '')+(comboN>1 && big ? `<span>🔥 Kombi ×${comboN}</span>` : ''));
   if(net.race){
     const ahead = Math.round((net.opp.s-s)*0.6);
@@ -210,7 +210,7 @@ function hud(){
   } else {
     if(descending()) hudSet('score','innerHTML',`⛰${Math.round(ALT_TOP-(ALT_TOP-ALT_BOT)*Math.min(1,dist/DESC))} m · 🍎 ${apples}`);
     else hudSet('score','innerHTML',`${Math.floor(dist)} m · 🍎 ${apples}<span class="km"> · ${Math.round(speed*2.16)} km/h</span>`);
-    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<span class="d">❤</span>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'⭐'.repeat(pkDel)+'📦'.repeat(cargoN)+'<span class="d">📦</span>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+'</b>' : ''));
+    hudSet('lives','innerHTML','❤'.repeat(Math.max(0,lives)) + '<span class="d">❤</span>'.repeat(Math.max(0,3-lives)) + (descending() ? '<b class="cg'+(pkWob ? ' wob' : '')+'">'+'✅'.repeat(pkDel)+'📦'.repeat(cargoN)+'<span class="d">📦</span>'.repeat(Math.max(0,pkMax-pkDel-cargoN))+'</b>' : ''));
   }
 }
 let popTimer = 0;

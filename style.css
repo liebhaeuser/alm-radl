@@ -8,7 +8,7 @@ input{margin:0;font-family:inherit;font-size:inherit;line-height:inherit}
 img,svg{vertical-align:middle}
 tbody,tr,th,td{border:0 solid}
 .lead{font-weight:300}
-@font-face{font-family:bi;src:url(icons.woff2) format('woff2');font-display:block}.bi::before{display:inline-block;font-family:bi!important;font-style:normal;font-weight:400!important;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased}.bi{font-style:normal}.bi-arrow-down-circle-fill::before{content:"\f118"}.bi-arrow-right::before{content:"\f138"}.bi-arrow-up-circle-fill::before{content:"\f139"}.bi-award-fill::before{content:"\f153"}.bi-book-fill::before{content:"\f192"}.bi-box-seam-fill::before{content:"\f7d3"}.bi-calendar3::before{content:"\f214"}.bi-check-circle-fill::before{content:"\f26a"}.bi-chevron-double-up::before{content:"\f281"}.bi-cup-straw::before{content:"\f2df"}.bi-exclamation-triangle-fill::before{content:"\f33a"}.bi-eye-fill::before{content:"\f33e"}.bi-fire::before{content:"\f7f6"}.bi-flag-fill::before{content:"\f3cb"}.bi-flower1::before{content:"\f3cd"}.bi-gear-fill::before{content:"\f3e2"}.bi-hand-index-thumb-fill::before{content:"\f401"}.bi-heart-fill::before{content:"\f415"}.bi-house-fill::before{content:"\f424"}.bi-leaf-fill::before{content:"\f90b"}.bi-lightbulb-fill::before{content:"\f468"}.bi-list::before{content:"\f479"}.bi-magnet-fill::before{content:"\f778"}.bi-rulers::before{content:"\f523"}.bi-shield-fill::before{content:"\f536"}.bi-star-fill::before{content:"\f586"}.bi-stars::before{content:"\f589"}.bi-stopwatch-fill::before{content:"\f596"}.bi-tree-fill::before{content:"\f5e1"}.bi-trophy-fill::before{content:"\f5e6"}.bi-volume-up-fill::before{content:"\f610"}.bi-wind::before{content:"\f61d"}.bi-x-lg::before{content:"\f659"}.d{opacity:.28}#ppanel label .bi{font-size:1.35em;margin-right:4px}#text .chip .ic .bi{font-size:1.1em}
+@font-face{font-family:bi;src:url(icons.woff2) format('woff2');font-display:block}.bi::before{display:inline-block;font-family:bi!important;font-style:normal;font-weight:400!important;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased}.bi{font-style:normal}.bi-arrow-down-circle-fill::before{content:"\f118"}.bi-arrow-right::before{content:"\f138"}.bi-arrow-up-circle-fill::before{content:"\f139"}.bi-award-fill::before{content:"\f153"}.bi-book-fill::before{content:"\f192"}.bi-box-seam-fill::before{content:"\f7d3"}.bi-calendar3::before{content:"\f214"}.bi-check-circle-fill::before{content:"\f26a"}.bi-chevron-double-up::before{content:"\f281"}.bi-cup-straw::before{content:"\f2df"}.bi-exclamation-triangle-fill::before{content:"\f33a"}.bi-eye-fill::before{content:"\f33e"}.bi-fire::before{content:"\f7f6"}.bi-flag-fill::before{content:"\f3cb"}.bi-flower1::before{content:"\f3cd"}.bi-gear-fill::before{content:"\f3e2"}.bi-hand-index-thumb-fill::before{content:"\f401"}.bi-heart-fill::before{content:"\f415"}.bi-house-fill::before{content:"\f424"}.bi-leaf-fill::before{content:"\f90b"}.bi-lightbulb-fill::before{content:"\f468"}.bi-list::before{content:"\f479"}.bi-magnet-fill::before{content:"\f778"}.bi-rulers::before{content:"\f523"}.bi-shield-fill::before{content:"\f536"}.bi-star-fill::before{content:"\f586"}.bi-stars::before{content:"\f589"}.bi-stopwatch-fill::before{content:"\f596"}.bi-tree-fill::before{content:"\f5e1"}.bi-wrench::before{content:"\f621"}.bi-trophy-fill::before{content:"\f5e6"}.bi-volume-up-fill::before{content:"\f610"}.bi-wind::before{content:"\f61d"}.bi-x-lg::before{content:"\f659"}.d{opacity:.28}#ppanel label .bi{font-size:1.35em;margin-right:4px}#text .chip .ic .bi{font-size:1.1em}
 
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#9fd3f5;color:#1d2b1f;font:16px/1.45 system-ui,sans-serif;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -45,7 +45,7 @@ button.alt{background:#2f6b45}
 @media (prefers-reduced-motion:reduce){#rain{display:none}}
 @media (max-height:420px){#card{padding:10px 16px;gap:6px;max-width:460px;font-size:14px}#card h1{font-size:22px}#card button{padding:9px}}
 #card p{margin:0}
-#levels{display:flex;gap:6px}#levels button{flex:1;background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:9px 2px;font-size:13px;white-space:nowrap}#resume,#withhelp{display:none}#menu.over #resume.show,#menu.over #withhelp.show{display:block}#withhelp small{display:block;font-size:12px;font-weight:400;opacity:.85}
+#levels{display:flex;gap:6px}#levels button{flex:1;background:#0000;color:#2f6b45;border:2px solid #2f6b45;padding:9px 2px;font-size:13px;white-space:nowrap}#again,#resume,#withhelp{display:none}#menu.over #again:has(.show){display:flex;gap:8px}#menu.over #again .show{display:block;flex:1 1 0;min-width:0}#again small{display:block;font:500 14px/1.25 system-ui,sans-serif;letter-spacing:0}
 #lines{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;z-index:3;background:repeating-linear-gradient(90deg,#fff0 0 19px,#ffffff44 19px 21px,#fff0 21px 47px,#ffffff22 47px 48px);-webkit-mask-image:radial-gradient(ellipse at 50% 55%,#0000 42%,#000 92%);mask-image:radial-gradient(ellipse at 50% 55%,#0000 42%,#000 92%);animation:lns .25s linear infinite}#lines.on{opacity:1}@keyframes lns{to{background-position-x:48px}}
 #sun{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;background:radial-gradient(ellipse at 82% 6%,#fff6b8cc 0,#ffe98a66 24%,#fff0 60%)}#photo{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff;z-index:6}@media (prefers-reduced-motion:reduce){#lines{display:none}}#levels button.on{background:#2f6b45;color:#fff}
 #book{position:fixed;inset:0;z-index:20;background:#fffaf0;overflow:auto;-webkit-overflow-scrolling:touch}#book[hidden]{display:none}#bookin{max-width:560px;margin:0 auto;padding:calc(max(12px,env(safe-area-inset-top)) + 4px) 14px 40px;box-sizing:border-box}#bookhead{display:flex;align-items:center;justify-content:space-between;gap:10px}#bookhead h2{margin:0;font:800 22px system-ui,sans-serif}#bookhead button{width:auto;padding:8px 18px}#bookcnt{color:#456;font:600 14px system-ui,sans-serif;margin:6px 0 4px}.bkh{margin:14px 0 6px;font:800 15px system-ui,sans-serif;color:#2f6b45}.bk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e6dcc4;border-radius:14px;padding:9px 11px;margin:6px 0;font:14px/1.35 system-ui,sans-serif;text-align:left}.bk .ic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#e9dcc0}.bk b{display:block;font-size:15px}.bk small{display:block;color:#6a6a5a;margin-top:2px}.bk.lock{opacity:.6;background:#f1ece0}.bk .ic.ph{position:relative;overflow:hidden;width:88px;height:66px;border-radius:10px}.bk .ic.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bk small.cr{font-size:11px;color:#8a8a7a}.bk .st{color:#d9a21a;font-size:13px;margin-left:6px}.bk .st i{font-style:normal;color:#d9d2c0}.bk small.cr a{color:#5a7d63}
@@ -253,11 +253,11 @@ button:disabled{background:#d9d5c4;color:#4a4638;box-shadow:none}
 
 /* Gegeneinander: Auswahl, Namen, Weitergeben, Tabelle */
 #modes,#players,#plist,#nickbox{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#players .hrow button{flex:1;text-decoration:none}#players button:disabled{opacity:.35}
-#plist input,#nick{font:600 18px var(--disp);text-align:center;border:2px solid var(--pine);border-radius:12px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+#plist input,#nick{font:600 18px var(--disp);text-align:left;border:2px solid var(--paper);border-radius:12px;padding:9px 12px;background:var(--paper);color:var(--ink);min-width:0;width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
 #modes .lead{display:flex;gap:10px;align-items:center;justify-content:center;font-size:15px;line-height:1.3;text-align:left;min-height:44px}#leadon{width:22px;height:22px;flex:none;accent-color:var(--pine)}
 #menu.sub #missions,#menu.sub #bookbtn,#menu.sub #parentbtn,#menu.sub .appver{display:none}#plist{grid-template-columns:repeat(2,minmax(0,1fr))}
 #text .pass{font-size:17px;line-height:1.3;margin:4px 0 8px}#text .pass b{display:block;font:700 32px/1.15 var(--disp);overflow-wrap:anywhere}
-.rtab{width:100%;border-collapse:collapse;font-size:16px;margin:2px 0 6px}.rtab td,.rtab th{padding:5px 4px;border-bottom:1px solid #1c1a1022;text-align:right;font-variant-numeric:tabular-nums}.rtab th{font-size:12px;font-weight:600;border-bottom-color:#1c1a1055}.rtab td{white-space:nowrap}.rtab td:nth-child(2){white-space:normal;text-align:left;width:99%;overflow-wrap:anywhere}
+.rtab{width:100%;border-collapse:collapse;font-size:16px;margin:2px 0 6px}.rtab td,.rtab th{padding:5px 4px;border-bottom:1px solid #1c1a1022;text-align:right;font-variant-numeric:tabular-nums}.rtab th{font-size:14px;font-weight:600;border-bottom-color:#1c1a1055}.rtab td{white-space:nowrap}.rtab td:nth-child(2){white-space:normal;text-align:left;width:99%;overflow-wrap:anywhere}
 #booklist .wish{margin-top:8px;font:600 14px var(--disp);min-height:44px;padding:8px 14px;border:2px solid var(--pine);border-radius:12px;background:transparent;color:var(--pine);box-shadow:none}#booklist .wish.on{background:var(--pine);color:#fff}
 @media (max-height:420px) and (orientation:landscape){#menu.sub #card>#text,#menu.sub #card>#lobby,#menu.sub #card>#touch,#menu.sub #card>#chalshare,#menu.sub #card>#back,#menu.sub #card>#note{grid-column:1/-1}#modes,#plist{grid-template-columns:repeat(3,minmax(0,1fr))}#modes .lead{grid-column:1/-1;min-height:36px}#plist input,#nick{padding:6px 8px}#text .pass{margin:0}#text .pass b{font-size:24px}.rtab{font-size:14px}.rtab td,.rtab th{padding:2px 4px}}
 
@@ -274,9 +274,10 @@ button:disabled{background:transparent;color:var(--paper)}
 #parentin{padding:20px}#parentin h2{padding:14px 20px}
 #parent{background:#14301ee6}
 #hud:has(~#menu:not([hidden])){visibility:hidden}   /* the ride display is not needed behind a card */
-#touch,#sgo,#host,#modes button{position:relative;isolation:isolate;text-align:left}
-#card #touch,#splash #sgo,#card #host,#card #modes button{background:none;border:0;color:var(--ink);border-radius:4px;box-shadow:none;font-size:20px;padding:16px 44px 16px 20px}
-#touch::before,#sgo::before,#host::before,#modes button::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--sign);clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%)}
+#touch,#sgo,#host,#mRound{position:relative;isolation:isolate;text-align:left}
+#card #modes button{font-size:18px;padding:13px 14px;text-align:left}#card #again button{font-size:15px;line-height:1.2;padding:10px;text-align:left}
+#card #touch,#splash #sgo,#card #host,#card #modes #mRound{background:none;border:0;color:var(--ink);border-radius:4px;box-shadow:none;font-size:20px;padding:16px 44px 16px 20px}
+#touch::before,#sgo::before,#host::before,#mRound::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--sign);clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%)}
 #splash #sgo{font-size:clamp(22px,6vw,28px);padding:16px 58px 16px 30px}
 #menu.over #card>#touch{position:sticky;bottom:0;z-index:2;background:var(--ground);box-shadow:0 0 0 8px var(--ground)}
 #text:empty,#note:empty{display:none}
@@ -284,7 +285,7 @@ button:disabled{background:transparent;color:var(--paper)}
 #card>.appver{text-align:left;opacity:.8}#menu.over #card>.appver,#menu.pausing #card>.appver{display:none}
 #levels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #card #levels button{background:transparent;color:var(--paper);border:2px solid #fffbe899;text-align:left;font-size:17px;line-height:1.2;padding:8px 12px;white-space:normal}
-#levels small{display:block;font:500 13px/1.25 system-ui,sans-serif;letter-spacing:0}
+#levels small{display:block;font:500 14px/1.25 system-ui,sans-serif;letter-spacing:0}
 #card #levels button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 #missions{background:var(--deep);color:var(--paper);border:0}
 #card>button,#invite button{text-align:left}#card #parentbtn{opacity:1}
@@ -299,24 +300,24 @@ button:disabled{background:transparent;color:var(--paper)}
 #text .chips:has(.chip:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 #text .chip .ic{display:inline-block;width:25px;font-size:16px;vertical-align:3px}
 #text .chip b{font:700 23px/1.1 var(--disp);white-space:nowrap}
-#text .chip small{display:block;font-size:13px;line-height:1.25}
+#text .chip small{display:block;font-size:14px;line-height:1.25}
 #text .goal{background:var(--ink);color:var(--paper);font:600 15px/1.3 var(--disp);padding:9px 32px 9px 14px;margin:0 0 10px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)}
 #text .sub{font-size:14px;line-height:1.35;margin:4px 0}
 #text .tip{background:var(--deep);border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px;line-height:1.35}
 .rtab td,.rtab th{border-bottom-color:#fffbe855}
 #parentin label{color:var(--paper)}#parentin label .bi{vertical-align:-3px}
 #parentin #ppanel>button,#parentin a,#parentin #px{display:block;width:100%;text-align:left;font:600 16px var(--disp);padding:11px 14px;min-height:48px;border:2px solid var(--paper);border-radius:12px;color:var(--paper);text-decoration:none}
-#parentin #ppanel #resetall{background:var(--paper);color:var(--red)}
+#parentin #resetall{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 14px;border:0;font:500 15px var(--disp);text-align:left;color:#ffc4b8;text-decoration:underline;text-underline-offset:3px}   /* on purpose the quietest button, below 'Schließen' */
 #parentin .appver{text-align:left;opacity:.8}
-button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:focus-visible,#sgo:focus-visible,#host:focus-visible,#modes button:focus-visible{outline-color:var(--paper)}
+button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:focus-visible,#sgo:focus-visible,#host:focus-visible,#mRound:focus-visible{outline-color:var(--paper)}
 /* book: collected = yellow, in progress = pale, unknown steps back into the green (same code as the tricks page) */
 #bookhead button{background:transparent;color:var(--paper);white-space:nowrap}
 #bookcnt,.bkh{color:var(--paper)}.bkh{font-size:22px;margin:24px 0 8px}
 .bk{background:var(--sign);color:var(--ink);border:0;border-radius:12px}
 .bk.part{background:var(--paper)}.bk.lock{background:var(--deep);color:var(--paper)}
 .bk small,.bk small.cr,.bk small.cr a{font-size:13.5px;color:inherit}
-.bk .st{color:inherit}.bk .st i{color:#1c1a1040}
-.bk .nw{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--red);color:#fff;font:700 12px var(--disp);vertical-align:2px}
+.bk small.cr a{display:inline-block;padding:6px 0;margin:-4px 0}
+.bk .nw{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--red);color:#fff;font:700 13px var(--disp);vertical-align:2px}
 /* ride display: second row on one line across the whole plate; controls hint as three gestures */
 #hud{column-gap:0!important}
 #hud #trick,#hud #pw{align-self:stretch}
@@ -327,13 +328,14 @@ button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:
 #ctlhint .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:14px;line-height:1.25;width:min(330px,84vw)}
 #ctlhint .ways span{display:block}#ctlhint .ways b{display:block;font-size:17px;font-weight:600}
 #ctlhint svg{display:block;height:34px;width:34px;margin:0 auto 4px;color:var(--sign)}
-@media (max-width:340px){#hud #score{font-size:13px;min-width:7.6em}#hud #lives{font-size:13px}#hud #score,#hud #lives{padding-right:6px!important}#hud #lives{padding-left:6px!important}#hud #lives .cg{margin-left:4px}}
+@media (max-width:360px){#levels small{font-size:13px}}
+@media (max-width:340px){#hud #trick{font-size:13px}#hud #score{font-size:13px;min-width:7.6em}#hud #lives{font-size:13px}#hud #score,#hud #lives{padding-right:6px!important}#hud #lives{padding-left:6px!important}#hud #lives .cg{margin-left:4px}}
 @media (max-height:420px) and (orientation:landscape){
 #menu.over #card>#touch{box-shadow:0 0 0 4px var(--ground)}
-#card #duo,#card #resume,#card #withhelp{font-size:15px;padding:9px 14px;min-height:44px}
+#card #duo{font-size:15px;padding:9px 14px;min-height:44px}#card #again button{padding:5px 12px}
 #ctlhint{left:12px;transform:none;padding:8px 10px}#ctlhint .ways{width:250px;font-size:13px}#ctlhint .ways b{font-size:15px}#ctlhint svg{height:26px}
 #card>h1,#menu.win #card>h1,#menu.lose #card>h1{padding:6px 16px!important}
-#card #touch,#card #host,#card #modes button{font-size:17px;padding:10px 36px 10px 16px}
+#card #touch,#card #host,#card #modes #mRound{font-size:17px;padding:10px 36px 10px 16px}#card #modes button{font-size:16px;padding:10px 14px}
 #card>#touch{grid-column:1/-1}
 #levels{grid-template-columns:repeat(4,1fr)}#card #levels button{padding:5px 10px;font-size:15px}
 #text .chips,#text .chips:has(.chip:nth-child(4):last-child){grid-template-columns:repeat(6,minmax(0,1fr));margin:2px 0 6px}
@@ -342,5 +344,11 @@ button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:
 #menu.pausing #card>#menubtn{grid-column:span 3}
 #splash #sgo{font-size:20px;padding:11px 46px 11px 22px}
 }
-/* card after a fall, landscape phone: breakdown help and "from the hut" side by side */
-@media (max-height:420px) and (orientation:landscape){#menu.over #card>#withhelp{grid-column:1/-1}#menu.over #card:has(>#resume.show)>#withhelp,#menu.over #card>#withhelp.show+#resume{grid-column:span 2}}
+@media (max-height:420px) and (orientation:landscape){#menu.over #card>#again{grid-column:1/-1}}
+/* The design size is a Pixel 9a (412 px wide) and up: reading text 15 px, hearts and parcels clearly apart. Smaller phones keep the compact values above. */
+@media (min-width:400px) and (min-height:600px){
+#levels small,#text .chip small,#text .sub,#text .tip,.bk,.bk small,.rtab th,#ctlhint .ways{font-size:15px}
+.bk small.cr,.bk small.cr a,#card>.appver,#parentin .appver{font-size:14px}
+#hud #lives{letter-spacing:1px}#hud #lives .cg{font-size:.95em;letter-spacing:1px;margin-left:4px}
+#card #again button,#card #modes button{font-size:16px}#card #modes #mRound{font-size:20px}
+}

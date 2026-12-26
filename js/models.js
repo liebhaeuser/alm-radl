@@ -127,7 +127,7 @@ function pkDeliver(quiet){   // a hut or the village takes the top parcel
   const i = cargoN-1, m = new THREE.Group(); m.position.set(x,y+1.15,0.7); crate(m,1.5); scene.add(m);
   flying.push({m,vx:6,vy:5,vz:-2,sp:5,life:1.0});
   cargoN--; pkDel++; points += 100;   // the load stays wobbly: the next parcel on top takes over the wobble
-  if(!quiet) pop('📦 Zugestellt! ⭐ '+pkDel+' von '+pkMax,1500); return true;
+  if(!quiet) pop('📦 Zugestellt! '+pkDel+' von '+pkMax,1500); return true;
 }
 function cargoTick(dt){
   const on = descending() && !net.race; cargo.visible = on;

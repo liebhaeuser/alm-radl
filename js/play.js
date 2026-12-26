@@ -75,7 +75,7 @@ function rankLine(){   // rank from total points + stamp card of finished delive
 $('rank').textContent = rankLine();
 function resultHtml(o){
   return (o.badge ? `<div class="gbadge">${esc(o.badge)}</div>` : '')+(o.lead ? `<div class="glead">${esc(o.lead)}</div>` : '')
-    +`<div class="chips">${o.chips.map(c=>`<div class="chip"><span class="ic">${c[0]}</span><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div>`).join('')}</div>`
+    +`<div class="chips">${o.chips.map(c=>`<div class="chip">${c[0] ? `<span class="ic">${c[0]}</span>` : ''}<b>${esc(c[1])}</b><small>${esc(c[2])}</small></div>`).join('')}</div>`
     +(o.goal ? `<div class="goal">${esc(o.goal)}</div>` : '')+(o.subs||[]).filter(Boolean).map(t=>`<div class="sub">${esc(t)}</div>`).join('')
     +(o.tip ? `<div class="tip">💡 ${esc(o.tip)}</div>` : '');
 }
@@ -290,7 +290,7 @@ function trickTick(dt,below){
 function stageTick(){
   if(!net.race && state==='run' && !sprintOn && ((descending() && dist>=DESC-150) || (trailLevel && dist>=TRAIL_D-120))){ sprintOn = true; pop(trailLevel ? '🏁 Ziel in Sicht – Endspurt!' : '🏁 Tal in Sicht – Endspurt!',2000); tone(523,0.14,{type:'triangle',vol:0.06}); tone(784,0.14,{type:'triangle',vol:0.06,delay:0.12}); tone(1047,0.3,{type:'triangle',vol:0.07,delay:0.24}); }
   if(descending() && state==='run' && !graceUsed && dist>=1800){ graceUsed = true; safe = Math.max(safe,1.5); }   // one free second and a half shortly before the valley
-  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6, got = PK_STATIONS.includes(HUT_D[i]) && pkDeliver(true); if(heart) lives = rescueOn() ? 3 : lives+1; popQ.length = 0; popFree = 0; pop('🏠 Almhütte! '+(got ? '📦 Zugestellt ⭐ '+pkDel+' von '+pkMax : '+40')+(heart ? (rescueOn() ? ' · alle ❤' : ' · + ❤') : ''),2000); SFX.hut(); jodel(); cowbells(); sparks(34); }
+  if(descending() && state==='run') for(let i=0;i<3;i++) if(!hutTaken[i] && s>=HUT_D[i]/0.6){ hutTaken[i] = true; bookAdd(['f_schwein']); points += 40; const heart = lives<3 && tierK()<6, got = PK_STATIONS.includes(HUT_D[i]) && pkDeliver(true); if(heart) lives = rescueOn() ? 3 : lives+1; popQ.length = 0; popFree = 0; pop('🏠 Almhütte! '+(got ? '📦 Zugestellt '+pkDel+' von '+pkMax : '+40')+(heart ? (rescueOn() ? ' · alle ❤' : ' · + ❤') : ''),2000); SFX.hut(); jodel(); cowbells(); sparks(34); }
 }
 // everything around the path: scenery, huts, sounds, eagle, collection book, clouds
 function worldTick(move,dt){
@@ -524,7 +524,7 @@ function finishDescent(){
   showMenu(flawless ? '🏅 Makellos im Tal!' : daily ? 'Tagesfahrt geschafft!' : startAt ? 'Kurzfahrt geschafft!' : record && hadBt ? 'Neue Bestzeit!' : 'Im Tal!','',resultHtml({
     badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
     lead: part ? (daily ? 'Heute ist die Strecke für alle gleich.' : 'Ein Teilstück zählt nicht als erreichtes Ziel.') : `Ziel ${wins} · Stufe ${played} von ${MAXTIER+1}`,
-    chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🌟',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
+    chips: [['⏱',clock(time),part || !bt ? 'Zeit' : 'Bestzeit '+clock(bt)],['🍎',apples,'Äpfel'],['',rp,'Punkte'],['⭐',(1+pkDel)+'/'+(1+pkMax),'Sterne'],['📦',pkDel+'/'+pkMax,'zugestellt'],['❤',heil+'/3','Herzen']],
     subs: [helps ? `🔧 ${helps} Panne${helps>1?'n':''} geflickt · Bestzeit zählt nur ohne Panne` : helpRide ? '🔧 Mit Pannenhilfe gefahren · Bestzeit zählt nur ohne' : '','Sterne: 1 fürs Ankommen, je 1 pro Paket', pkMax && pkDel===pkMax ? '📦 Alle Pakete zugestellt!' : pkLost ? `📦 ${pkLost} Paket${pkLost>1?'e':''} unterwegs verloren` : '', dl ? dl.trim().replace(/\n/g,' · ') : '', `Strecke ${Math.floor((dist-startAt)/5)} + Äpfel ${applePts} + Rest ${points} · gesamt ${saved}`, !part && helps>1 ? `Für Stufe ${played+1} höchstens 1 Panne auf der Fahrt.` : !part && played<=MAXTIER ? `Die nächste Fahrt ist schwerer (Stufe ${played+1}).` : '', wishLine(), ...trickLines()],
     tip: FACTS[wins%FACTS.length]}));
   { $('touch').textContent = !part && played<=MAXTIER ? 'Nächste Fahrt' : 'Nochmal'; } moreRides(false,false);
@@ -544,13 +544,13 @@ function crash(){
   const rp = runPoints(); bank();
   const nh = [500,1000,1500].find(h=>h>m);
   showMenu(descending() ? (m>=1500 ? 'Fast im Tal!' : 'Gestürzt!') : record && m>=500 ? 'Neuer Rekord!' : 'Gestürzt!','',resultHtml({
-    lead: lastHit ? 'Gestürzt über: '+(HITNAME[lastHit]||lastHit) : '',
-    chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['⭐',rp,'Punkte']].concat(descending() ? [['📦',pkDel+'/'+pkMax,'zugestellt']] : []),
+    lead: (n=>n.charAt(0).toUpperCase()+n.slice(1))(HITNAME[lastHit]||lastHit),   // the title already says 'Gestürzt!'
+    chips: [['📏',m+' m',record ? 'neue Bestweite' : 'Bestweite '+best],['🍎',apples,'Äpfel'],['',rp,'Punkte']].concat(descending() ? [['📦',pkDel+'/'+pkMax,'zugestellt']] : []),
     goal: descending() ? (nh ? `Nächste Almhütte in ${nh-m} m (gibt ein Herz zurück)` : `Nur noch ${DESC-m} m bis ins Tal!`) : trailLevel ? `Ziel bei ${TRAIL_D} m – noch ${Math.max(0,TRAIL_D-m)} m` : `Schaffst du mehr als ${best} m?`,
     subs: [...trickLines(), wishLine()],
     tip: TIPS[lastHit] || FACTS[(played0+wins)%FACTS.length]}));
   $('touch').textContent = 'Nochmal';
-  resumeAt = canResume ? lastHut : 0; $('resume').textContent = '⛰ Ab Hütte ('+lastHut+' m) weiter'; moreRides(canResume,descending() && !daily);
+  resumeAt = canResume ? lastHut : 0; $('resume').innerHTML = `Ab der Hütte<small>bei ${lastHut} m</small>`; moreRides(canResume,descending() && !daily);
 }
 function finishTrail(){
   arrive();
@@ -560,7 +560,7 @@ function finishTrail(){
   showMenu(flawless ? '🏅 Makelloser Trail!' : 'Trail geschafft!','',resultHtml({
     badge: flawless ? `Ziel ohne Sturz! +100 · Abzeichen Nr. ${flawN}` : '',
     lead: `${TRAIL_D} m geschafft · Trail-Ziel ${trailWins}`,
-    chips: [['🍎',apples,'Äpfel'],['⭐',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
+    chips: [['🍎',apples,'Äpfel'],['',rp,'Punkte'],['🏅',flawN,'Abzeichen']],
     subs: [`gesamt ${saved} Punkte`, ...trickLines(), wishLine()],
     tip: FACTS[(trailWins+wins)%FACTS.length]}));
   $('touch').textContent = 'Nochmal'; moreRides(false,false);
