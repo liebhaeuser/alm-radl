@@ -405,10 +405,13 @@ function makeDeer(g,stag,opt={}){   // roe deer (small, white rump) and red deer
   tube(g,fur,[-0.38*s,0.8*s,0],[-0.47*s,0.7*s,0],0.05);
   detach(g,tail,[-0.38*s,0.8*s,0],'tail');
 }
-function makeHunter(g){   // hiker in green loden with a feathered hat and a rifle on the back
+function makeForester(g){   // hiker in green loden with a feathered hat, binoculars and a young spruce for planting in the backpack
   makeHiker(g,0,0x4f6b3a,true,false,0x3f5a35);
   tube(g,0xf2f0e0,[0.12,2.08,0.2],[0.06,2.4,0.24],0.025);
-  tube(g,0x2a2a2a,[-0.3,0.95,-0.3],[0.3,2.15,-0.3],0.07); tube(g,0x6b4a2b,[-0.3,0.95,-0.3],[-0.12,1.32,-0.3],0.11);   // rifle on the back
+  tube(g,0x6b4a2b,[-0.34,1.4,-0.1],[-0.4,1.75,-0.14],0.05);
+  for(const [y,w] of [[1.78,0.44],[2.02,0.34],[2.24,0.22]]) part(g,coneG,0x2f7a45,w,0.34,w,-0.42,y,-0.16);
+  for(const z of [-0.07,0.07]) part(g,cylG,0x22262a,0.1,0.17,0.1,0.3,1.2,z);
+  tube(g,0x4a3321,[0.27,1.28,-0.07],[0.12,1.52,-0.16],0.025); tube(g,0x4a3321,[0.27,1.28,0.07],[0.12,1.52,0.16],0.025);   // binoculars on a strap
 }
 function makeHikerDog(g){
   makeHiker(g,-0.45,0x2457a6,false,false);
@@ -722,7 +725,7 @@ const KINDS = {
   stag:{w:0.8,d:0.4,h:1.9,make:g=>makeDeer(g,true)},
   chamois:{w:0.5,d:0.3,h:1.05,make:g=>makeDeer(g,false,{s:0.95,fur:0x8a6238,head:0xe9dcc0,horn:'chamois'})},
   ibex:{w:0.6,d:0.35,h:1.45,make:g=>makeDeer(g,false,{s:1.2,fur:0x8d7b66,head:0x9b8a74,horn:'ibex'})},
-  hunter:{w:0.4,d:0.35,h:2.2,make:makeHunter},
+  hunter:{w:0.4,d:0.35,h:2.2,make:makeForester},   // the forester; the old name stays, because the course code of races is built from it
   hay:{w:1.1,d:0.6,h:2.2,make(g,v){
     const bale=(x,y)=>{ part(g,cylG,0xd8bd6c,1.1,1.6,1.1,x,y,0).rotation.z = Math.PI/2;
       for(const dx of [-0.4,0.4]) part(g,cylG,0x8a7438,1.13,0.1,1.13,x+dx,y,0).rotation.z = Math.PI/2; };
@@ -813,7 +816,7 @@ let flipDir = -1, lastDown = -9, points = 0, held = 0, big = false, flip = -1, f
 let lastHit = '';
 const TIPS = {cow:'Kühe sind schreckhaft – langsam vorbeifahren.',bull:'Bullen nie reizen – viel Abstand halten.',sheep:'Schafherden weichen langsam aus – gib ihnen Zeit.',flock:'Schafherden weichen langsam aus – gib ihnen Zeit.',goat:'Ziegen sind neugierig – lieber Abstand halten.',hiker:'Wanderer haben Vorrang – früh klingeln, langsam fahren.',hikerdog:'Hunde können plötzlich springen – langsam vorbeifahren.',gate:'Tore auf der Alm immer wieder schließen.',ditch:'Graben: früh hoch wischen oder tippen, dann springst du drüber.',log:'Baumstamm: früh springen, dann kommst du drüber.',tree:'Umgestürzter Baum: nach unten wischen, dann duckst du dich drunter.',narrow:'Auf dem schmalen Holzsteg genau in der Mitte bleiben.',logbridge:'Auf dem Baumsteg ruhig lenken und geradeaus schauen.',stone:'Auf Schotter und Steinen rutscht das Rad leichter.',rock:'Auf Schotter und Steinen rutscht das Rad leichter.',root:'Wurzeln: früh springen oder ausweichen.',puddle:'Bei Nässe ist der Bremsweg länger – früh bremsen.',tractor:'Traktoren sind breit – auf Almwegen Platz lassen.',trailer:'Traktoren sind breit – auf Almwegen Platz lassen.',milk:'Fahrzeuge auf dem Almweg haben es eilig – Platz lassen.',roe:'Wild wechselt plötzlich den Weg – Tempo raus.',stag:'Wild wechselt plötzlich den Weg – Tempo raus.',game:'Wild wechselt plötzlich den Weg – Tempo raus.',hay:'Heuballen: rechtzeitig springen.',can:'Milchkannen: rechtzeitig ausweichen.'};
 const FACTS = ['Im Herbst holen die Sennerinnen und Senner das Vieh beim Almabtrieb zurück ins Tal.','Murmeltiere pfeifen bei Gefahr und halten monatelang Winterschlaf.','Edelweiß steht unter Naturschutz – nur anschauen und fotografieren!','Mit Helm fährt man sicher – auch am Berg.','Aus der Milch der Almkühe wird Bergkäse gemacht.','Bergab immer früh bremsen – auf Schotter wird der Bremsweg länger.'];
-const HITNAME = {tree:'umgestürzter Baum',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',pig:'Schwein',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',can:'Milchkanne',hunter:'Jäger',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',narrow:'schmaler Holzsteg',game:'Wild',puddle:'Pfütze',log:'Baumstamm',hay:'Heuballen',crate:'Kiste',root:'Wurzel',roller:'Walze',egg:'Ei',bigpuddle:'große Pfütze'};
+const HITNAME = {tree:'umgestürzter Baum',ditch:'Graben',gate:'Gatter',hen:'Huhn',rooster:'Hahn',stone:'Stein',rock:'Felsen',cow:'Kuh',sheep:'Schaf',goat:'Ziege',pig:'Schwein',bull:'Bulle',hiker:'Wanderer',hikerdog:'Hund',tractor:'Traktor',trailer:'Anhänger',milk:'Milchlaster',roe:'Reh',stag:'Hirsch',chamois:'Gämse',ibex:'Steinbock',marmot:'Murmeltier',can:'Milchkanne',hunter:'Förster',flock:'Schafherde',seesaw:'Wippe',logbridge:'Baumsteg',narrow:'schmaler Holzsteg',game:'Wild',puddle:'Pfütze',log:'Baumstamm',hay:'Heuballen',crate:'Kiste',root:'Wurzel',roller:'Walze',egg:'Ei',bigpuddle:'große Pfütze'};
 let flawN = +readStore('almradl-flawless')||0, trailWins = +readStore('almradl-trailwins')||0, resumeAt = 0;
 let ctlRuns = +readStore('almradl-ctlhint')||0, ctlShow = false;
 let helps = 0;   // breakdowns repaired in this ride (stages 1-3)

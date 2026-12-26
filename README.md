@@ -22,7 +22,7 @@ Bei jedem Start wird zufällig ein Mädchen oder ein Bub gewählt. Zu zweit fahr
 - Im hohen Rampensprung nach unten wischen: freihändig (+50)
 - Im hohen Rampensprung zweimal nach unten wischen: Rückwärtssalto (+150)
 - Hohe Sprünge gibt es von Rampe, Holzsteg, Milchlaster und Wippe (hoch wischen, wenn das Brett kippt)
-- Jeder Trick zählt beim ersten Mal in einer Fahrt doppelt. Neben einer Kuh oder vor Wanderern und Jägern, die zum Fahrer schauen, zählt er auch doppelt, die Leute winken; beides zusammen dreifach
+- Jeder Trick zählt beim ersten Mal in einer Fahrt doppelt. Neben einer Kuh oder vor Wanderern und Förstern, die zum Fahrer schauen, zählt er auch doppelt, die Leute winken; beides zusammen dreifach
 
 Fertig vor dem Aufsetzen = saubere Landung (+25 % Punkte, 0,8 s lang 15 % mehr Tempo), sonst wackelig (halbe Punkte). In Rennen sind alle Tricks frei; dort zählt nur das Tempo der sauberen Landung.
 
@@ -67,7 +67,7 @@ Tricks werden mit Punkten (Strecke, Äpfel, Trickpunkte, über alle Fahrten gesa
 - Es kann Nebel aufziehen.
 - Ein Baumstamm über einer trockenen Erdrinne liegt längs der Fahrtrichtung: einfach hinüberfahren (Bonus), seitlich abrutschen kostet ein Herz.
 - Ein Weiderost (Kuhgitter) liegt flach auf dem Weg: drüberspringen.
-- Ab etwa 100 m (Trail ab 50 m) huschen Rehe über den Weg, später auch Hirsche; ab 100 m kann ein Jäger queren. Rehe kann man überspringen, Hirsch und Jäger nicht.
+- Ab etwa 100 m (Trail ab 50 m) huschen Rehe über den Weg, später auch Hirsche; ab 100 m kann ein Förster queren. Rehe kann man überspringen, Hirsch und Förster nicht.
 
 ## Kleinigkeiten am Weg
 - Manche Hühner legen ein Ei auf den Weg, das dort liegen bleibt (wer drüberfährt, zerdrückt es, das tut nicht weh). Hühner gibt es braun, weiß und dunkel.

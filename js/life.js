@@ -58,7 +58,7 @@ function addTractor(z,lx,dist){
   const th = add(rnd()<0.4 && on('trailer') ? 'trailer' : 'tractor',lx,z); th.vz = -(3+rnd()*2.2);
 }
 function addMilk(z,lx){ const th = add('milk',lx,z); th.vz = -(3+rnd()*2); }
-function addGame(z,dist){   // deer dash across the path, a hunter strolls over
+function addGame(z,dist){   // deer dash across the path, a forester strolls over
   const dir = rnd()<0.5 ? -1 : 1, pick = rnd();
   let kind = pick<0.3 && on('hunter') ? 'hunter' : pick<0.5 && on('stag') ? 'stag' : pick<0.68 && on('stag') ? 'chamois' : pick<0.8 && on('stag') ? 'ibex' : 'roe';
   if(!zoneOk(kind)) kind = ['roe','chamois','stag','ibex'].find(k=>zoneOk(k)) || 'roe';   // only species that live at this altitude
