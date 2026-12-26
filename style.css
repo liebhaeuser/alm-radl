@@ -382,4 +382,4 @@ button:focus-visible,#parentin a:focus-visible{outline-color:var(--sign)}#touch:
 @media (min-height:421px){#menu.pausing #card{grid-template-columns:minmax(0,1fr) auto auto}#menu.pausing #card>#mute{grid-column:2}#menu.pausing #card>#parentbtn{grid-column:3}}
 #hud #lives .hs{letter-spacing:2px}
 @media (max-height:420px) and (orientation:landscape){#menu.pausing #card>#menubtn{grid-column:span 2}}
-#menu.win #card>#bookbtn{position:relative}#menu.win #bookbtn .dot{position:absolute;top:-6px;right:-6px;margin:0}
+#menu.win #card>#bookbtn{position:relative;padding-left:10px}#menu.win #bookbtn .dot{position:absolute;top:4px;right:4px;margin:0}   /* inside the button: the sticky button above covers everything over its edge */
